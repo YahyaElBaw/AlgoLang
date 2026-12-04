@@ -1,0 +1,99 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Algo",
+  "scopeName": "source.algo",
+  "fileTypes": [".algo"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#chars" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#builtins" },
+    { "include": "#operators" },
+    { "include": "#identifiers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.algo",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.algo",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.algo",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.algo",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "chars": {
+      "name": "string.quoted.single.algo",
+      "match": "'([^'\\\\]|\\\\.)'"
+    },
+    "numbers": {
+      "name": "constant.numeric.algo",
+      "match": "\\b[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?\\b"
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.algo",
+          "match": "(?i)\\b(Algorithme|Const|Var|D[eé]but|Fin|De|Pas)\\b"
+        },
+        {
+          "name": "keyword.control.conditional.algo",
+          "match": "(?i)\\b(Si|Alors|Sinon\\s*Si|Sinon|Fin\\s*Si)\\b"
+        },
+        {
+          "name": "keyword.control.loop.algo",
+          "match": "(?i)\\b(Tant\\s*Que|Faire|Fin\\s*Tant\\s*Que|Pour|Fin\\s*Pour|R[eé]p[eé]ter|Jusqu['’][aà])\\b|\\b[aà]\\b"
+        },
+        {
+          "name": "keyword.control.return.algo",
+          "match": "(?i)\\bRetourner\\b"
+        },
+        {
+          "name": "keyword.declaration.algo",
+          "match": "(?i)\\b(Fonction|Fin\\s*Fonction|Proc[eé]dure|Fin\\s*Proc[eé]dure)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.algo",
+          "match": "(?i)\\b(et|ou|non|div|mod)\\b"
+        },
+        {
+          "name": "constant.language.algo",
+          "match": "(?i)\\b(Vrai|Faux)\\b"
+        }
+      ]
+    },
+    "types": {
+      "name": "storage.type.algo",
+      "match": "(?i)\\b(Entier|R[eé]el|Bool[eé]en|Caract[eè]re|Cha[iî]ne|Tableau)\\b"
+    },
+    "builtins": {
+      "name": "support.function.algo",
+      "match": "(?i)\\b([EÉeé]crire|Lire|long)\\b"
+    },
+    "operators": {
+      "name": "keyword.operator.algo",
+      "match": "(←|<-|:=|≠|<>|!=|≤|<=|≥|>=|\\.\\.|\\+|-|\\*|/|=|<|>)"
+    },
+    "identifiers": {
+      "name": "variable.other.algo",
+      "match": "\\b[a-zA-Z_À-ÖØ-öø-ÿ][a-zA-Z0-9_À-ÖØ-öø-ÿ]*\\b"
+    }
+  }
+}

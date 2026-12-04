@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install LLVM 18
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build llvm-18-dev
+      - name: Configure & Build
+        run: |
+          cmake -S . -B build -G Ninja -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm
+          cmake --build build -j
+      - name: Run Smoke Tests & CTest
+        run: |
+          if [ -f tests/run_tests.sh ]; then ctest --test-dir build --output-on-failure -V; fi
+          test "$(./build/algo run examples/max.algo)" = "8"
+          ./build/algoc examples/factorielle.algo -O2 -o /tmp/fact
+          printf '10\n' | /tmp/fact | grep -q '10! = 3628800'
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: >-
+            mingw-w64-ucrt-x86_64-llvm
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            diffutils
+            grep
+      - name: Configure & Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DLLVM_DIR=/ucrt64/lib/cmake/llvm
+          cmake --build build -j
+      - name: Run Smoke Tests & CTest
+        run: |
+          if [ -f tests/run_tests.sh ]; then ctest --test-dir build --output-on-failure -V; fi
+          test "$(./build/algo.exe run examples/max.algo | tr -d '\r')" = "8"
+          ./build/algoc.exe examples/factorielle.algo -O2 -o /tmp/fact.exe
+          printf '10\n' | /tmp/fact.exe | tr -d '\r' | grep -q '10! = 3628800'

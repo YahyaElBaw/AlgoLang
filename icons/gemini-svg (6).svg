@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 240" width="1640" height="480">
+  <defs>
+    <style>
+      700&amp;display=swap');
+      .algo { font-family: 'Poppins', 'Inter', 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: 96px; fill: #FFFFFF; letter-spacing: -1px; }
+      .lang { font-family: 'Poppins', 'Inter', 'Segoe UI', Arial, sans-serif; font-weight: 400; font-size: 96px; fill: #FFFFFF; letter-spacing: -1px; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="820" height="240" fill="#1E3A8A" />
+  <g transform="translate(24, 12) scale(0.90)">
+    <path d="M 82.2 35.5 Q 84 32 85.8 35.5 L 104 82 Q 105 85 101.5 85 L 66.5 85 Q 63 85 64 82 Z" fill="#F59E0B" />
+    <path d="M 59 98 L 81 98 L 49 198 C 47 204 42 206 36 206 C 29 206 25 201 27 195 Z" fill="#FFFFFF" />
+    <path d="M 87 98 L 109 98 L 138 186 L 194 186 C 200.6 186 206 191.4 206 198 C 206 204.6 200.6 208 194 208 L 130 208 C 124 208 120 205 118 199 Z" fill="#FFFFFF" />
+    <rect x="52" y="138" width="64" height="22" fill="#FFFFFF" />
+    <path d="M 128 45 C 128 38.4 133.4 33 140 33 C 146.6 33 152 38.4 152 45 L 152 168 L 128 96 Z" fill="#FFFFFF" />
+  </g>
+  <text x="255" y="156">
+    <tspan class="algo">Algo</tspan><tspan class="lang">Lang</tspan>
+  </text>
+</svg>

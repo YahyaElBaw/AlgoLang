@@ -1,0 +1,117 @@
+{
+  "name": "algolang",
+  "displayName": "Algo (LLVM)",
+  "description": "Language support and one-click Run/Build for Algo (.algo) on LLVM",
+  "version": "1.0.0",
+  "publisher": "algolang",
+  "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YahyaElBaw/AlgoLang.git"
+  },
+  "homepage": "https://github.com/YahyaElBaw/AlgoLang",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "activationEvents": [
+    "onLanguage:algo"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "algo",
+        "aliases": ["Algo", "AlgoLang", "algo", "algorithmique"],
+        "extensions": [".algo"],
+        "icon": {
+          "light": "./icons/algo-light.svg",
+          "dark": "./icons/algo-dark.svg"
+        },
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "algo",
+        "scopeName": "source.algo",
+        "path": "./syntaxes/algo.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "algo",
+        "path": "./snippets/algo.json"
+      }
+    ],
+    "configuration": {
+      "title": "Algo",
+      "properties": {
+        "algo.executablePath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the `algo` CLI executable (leave empty to auto-detect workspace build/algo or PATH)."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "algolang.run",
+        "title": "Algo: Run File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "algolang.build",
+        "title": "Algo: Build Executable",
+        "icon": "$(package)"
+      },
+      {
+        "command": "algolang.emitLLVM",
+        "title": "Algo: Show LLVM IR",
+        "icon": "$(file-code)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "algolang.run",
+        "key": "ctrl+shift+r",
+        "when": "editorLangId == algo"
+      },
+      {
+        "command": "algolang.build",
+        "key": "ctrl+shift+b",
+        "when": "editorLangId == algo"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "algolang.run",
+          "group": "navigation",
+          "when": "editorLangId == algo"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "algolang.run",
+          "group": "navigation",
+          "when": "editorLangId == algo"
+        },
+        {
+          "command": "algolang.build",
+          "group": "navigation",
+          "when": "editorLangId == algo"
+        },
+        {
+          "command": "algolang.emitLLVM",
+          "group": "navigation",
+          "when": "editorLangId == algo"
+        }
+      ]
+    }
+  }
+}

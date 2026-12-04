@@ -1,0 +1,91 @@
+{
+  "Algorithm skeleton": {
+    "prefix": ["algo", "algorithme", "debut"],
+    "body": [
+      "Algorithme ${1:Nom}",
+      "Var ${2:x} : ${3:Entier}",
+      "Début",
+      "\t$0",
+      "Fin"
+    ],
+    "description": "Algorithme ... Début ... Fin"
+  },
+  "If statement": {
+    "prefix": ["si", "if"],
+    "body": [
+      "Si $1 Alors",
+      "\t$0",
+      "FinSi"
+    ],
+    "description": "Si ... Alors ... FinSi"
+  },
+  "If-Else statement": {
+    "prefix": ["sisi", "ifelse"],
+    "body": [
+      "Si $1 Alors",
+      "\t$2",
+      "Sinon",
+      "\t$3",
+      "FinSi"
+    ],
+    "description": "Si ... Alors ... Sinon ... FinSi"
+  },
+  "While loop": {
+    "prefix": ["tantque", "while"],
+    "body": [
+      "TantQue $1 Faire",
+      "\t$0",
+      "FinTantQue"
+    ],
+    "description": "TantQue ... Faire ... FinTantQue"
+  },
+  "For loop": {
+    "prefix": ["pour", "for"],
+    "body": [
+      "Pour ${1:i} de ${2:1} a ${3:n} Faire",
+      "\t$0",
+      "FinPour"
+    ],
+    "description": "Pour ... de ... a ... Faire ... FinPour"
+  },
+  "Repeat-Until": {
+    "prefix": ["repeter", "repeat"],
+    "body": [
+      "Répéter",
+      "\t$0",
+      "Jusqu'à $1"
+    ],
+    "description": "Répéter ... Jusqu'à"
+  },
+  "Function": {
+    "prefix": ["fonction", "func"],
+    "body": [
+      "Fonction ${1:nom}(${2:n : Entier}) : ${3:Entier}",
+      "Début",
+      "\t$0",
+      "\tRetourner ${4:0}",
+      "FinFonction"
+    ],
+    "description": "Fonction ... FinFonction"
+  },
+  "Procedure": {
+    "prefix": ["procedure", "proc"],
+    "body": [
+      "Procédure ${1:nom}(${2:Var x : Entier})",
+      "Début",
+      "\t$0",
+      "FinProcédure"
+    ],
+    "description": "Procédure ... FinProcédure"
+  },
+  "Write": {
+    "prefix": ["ecrire", "print"],
+    "body": ["Écrire($1)"],
+    "description": "Écrire(...)"
+  },
+  "Read": {
+    "prefix": ["lire", "input"],
+    "body": ["Lire($1)"],
+    "description": "Lire(...)"
+  }
+}

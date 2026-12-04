@@ -1,0 +1,9 @@
+build/
+*.o
+*.ll
+*.exe
+*.vsix
+*.pdf
+tests/
+test*.algo
+*.in

@@ -1,0 +1,14 @@
+Algorithme MaxDemo
+
+Fonction max(a, b : Entier) : Entier
+Début
+    Si a > b Alors
+        Retourner a
+    Sinon
+        Retourner b
+    FinSi
+FinFonction
+
+Début
+    Écrire(max(3, 8))
+Fin

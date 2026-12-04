@@ -1,0 +1,5 @@
+{
+  "terminal.integrated.env.windows": {
+    "PATH": "${env:LOCALAPPDATA}\\Programs\\Algo\\bin;C:\\msys64\\ucrt64\\bin;${env:PATH}"
+  }
+}

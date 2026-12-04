@@ -1,0 +1,73 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Algo: Run current file",
+      "type": "shell",
+      "windows": {
+        "command": "${workspaceFolder}/build/algo.exe",
+        "args": ["run", "${file}"]
+      },
+      "linux": {
+        "command": "${workspaceFolder}/build/algo",
+        "args": ["run", "${file}"]
+      },
+      "osx": {
+        "command": "${workspaceFolder}/build/algo",
+        "args": ["run", "${file}"]
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "clear": true
+      }
+    },
+    {
+      "label": "Algo: Build current file",
+      "type": "shell",
+      "windows": {
+        "command": "${workspaceFolder}/build/algo.exe",
+        "args": ["build", "${file}"]
+      },
+      "linux": {
+        "command": "${workspaceFolder}/build/algo",
+        "args": ["build", "${file}"]
+      },
+      "osx": {
+        "command": "${workspaceFolder}/build/algo",
+        "args": ["build", "${file}"]
+      },
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Algo: Build compiler & run tests",
+      "type": "shell",
+      "windows": {
+        "command": "cmake --build build -j; if ($LASTEXITCODE -eq 0) { ctest --test-dir build --output-on-failure }",
+        "options": {
+          "env": {
+            "PATH": "C:\\msys64\\ucrt64\\bin;C:\\msys64\\usr\\bin;${env:PATH}"
+          }
+        }
+      },
+      "linux": {
+        "command": "cmake --build build -j && ctest --test-dir build --output-on-failure"
+      },
+      "osx": {
+        "command": "cmake --build build -j && ctest --test-dir build --output-on-failure"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ]
+}

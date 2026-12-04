@@ -1,0 +1,83 @@
+cmake_minimum_required(VERSION 3.20)
+project(algo LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+if(WIN32)
+    enable_language(RC)
+endif()
+
+# Point CMake at LLVM with -DLLVM_DIR=/path/to/lib/cmake/llvm if it is not found.
+find_package(LLVM REQUIRED CONFIG)
+message(STATUS "LLVM ${LLVM_PACKAGE_VERSION} (${LLVM_DIR})")
+if(LLVM_VERSION_MAJOR LESS 18)
+    message(FATAL_ERROR "Algo needs LLVM 18 or newer")
+endif()
+
+# Runtime library linked into every compiled Algo program (and into algoc for --run JIT)
+add_library(algort STATIC runtime/algo_rt.c)
+set_target_properties(algort PROPERTIES
+    PREFIX "lib"
+    OUTPUT_NAME "algort"
+    ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+)
+target_include_directories(algort PUBLIC "${CMAKE_SOURCE_DIR}/runtime")
+
+# The compiler
+add_executable(algoc
+    src/main.cpp src/Diag.cpp src/AST.cpp src/Lexer.cpp
+    src/Parser.cpp src/Sema.cpp src/CodeGen.cpp)
+
+target_include_directories(algoc PRIVATE ${LLVM_INCLUDE_DIRS})
+separate_arguments(LLVM_DEFS NATIVE_COMMAND ${LLVM_DEFINITIONS})
+target_compile_definitions(algoc PRIVATE ${LLVM_DEFS} ALGO_RUNTIME_LIB="$<TARGET_FILE:algort>")
+target_link_libraries(algoc PRIVATE algort)
+if(MINGW)
+    target_link_options(algoc PRIVATE -Wl,--stack,16777216)
+endif()
+
+if(LLVM_LINK_LLVM_DYLIB)
+    target_link_libraries(algoc PRIVATE LLVM) # one shared libLLVM (Debian/Ubuntu, Homebrew, MSYS2)
+else()
+    llvm_map_components_to_libnames(LLVM_LIBS core support passes target orcjit
+        ${LLVM_NATIVE_ARCH}codegen ${LLVM_NATIVE_ARCH}asmparser ${LLVM_NATIVE_ARCH}info)
+    target_link_libraries(algoc PRIVATE ${LLVM_LIBS})
+endif()
+
+# Standalone user-facing launcher (`algo run file.algo`, `algo build`, `algo ir`)
+add_executable(algo src/algo_cli.cpp)
+if(MINGW)
+    target_link_options(algo PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
+
+if(WIN32)
+    target_sources(algoc PRIVATE src/algo.rc)
+    target_sources(algo PRIVATE src/algo.rc)
+endif()
+
+include(GNUInstallDirs)
+install(TARGETS algoc algo RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(TARGETS algort ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+install(FILES icons/algo.ico DESTINATION "${CMAKE_INSTALL_DATADIR}/icons")
+
+if(EXISTS "${CMAKE_SOURCE_DIR}/tests/run_tests.sh")
+    enable_testing()
+    if(WIN32)
+        find_program(SH_EXECUTABLE sh HINTS "C:/msys64/usr/bin" "C:/Program Files/Git/usr/bin")
+        if(SH_EXECUTABLE)
+            add_test(NAME algo-tests
+                COMMAND "${SH_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/run_tests.sh" "$<TARGET_FILE:algoc>"
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/tests")
+        else()
+            message(WARNING "No POSIX shell 'sh' found; skipping ctest registration for run_tests.sh")
+        endif()
+    else()
+        add_test(NAME algo-tests
+            COMMAND sh "${CMAKE_SOURCE_DIR}/tests/run_tests.sh" "$<TARGET_FILE:algoc>"
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/tests")
+    endif()
+endif()

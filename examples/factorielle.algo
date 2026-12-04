@@ -1,0 +1,18 @@
+Algorithme Factorielle
+
+Fonction fact(n : Entier) : Entier
+Var r, i : Entier
+Début
+    r ← 1
+    Pour i de 2 a n Faire
+        r ← r * i
+    FinPour
+    Retourner r
+FinFonction
+
+Var n : Entier
+Début
+    Écrire("Donnez n : ")
+    Lire(n)
+    Écrire(n, "! = ", fact(n))
+Fin
