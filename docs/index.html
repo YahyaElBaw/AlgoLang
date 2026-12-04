@@ -1,0 +1,4055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlgoLang Documentation — French Algorithmique Compiled on LLVM 18+</title>
+  <meta name="description" content="Official documentation for AlgoLang (algo / algoc): a compiled French algorithmique programming language built in C++17 on LLVM 18+ with ORC LLJIT and native code generation." />
+  <link rel="icon" type="image/svg+xml" href="./assets/algo.svg" />
+  <link rel="apple-touch-icon" href="./assets/algo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('algo-docs-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FAFBFD;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --surface-subtle: #F8FAFC;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --ink: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --cobalt: #1E3A8A;
+      --cobalt-hover: #172554;
+      --cobalt-soft: rgba(30, 58, 138, 0.08);
+      --cobalt-border: rgba(30, 58, 138, 0.24);
+      --amber: #B45309;
+      --amber-on-soft: #92400E;
+      --amber-bright: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.11);
+      --amber-border: rgba(217, 119, 6, 0.34);
+      --emerald: #047857;
+      --emerald-soft: rgba(16, 185, 129, 0.10);
+      --crimson: #B91C1C;
+      --crimson-soft: rgba(220, 38, 38, 0.08);
+
+      --code-bg: #0B1120;
+      --code-header: #0F172A;
+      --code-border: #1E293B;
+      --code-ink: #E2E8F0;
+      --code-kw: #93C5FD;
+      --code-type: #34D399;
+      --code-str: #FBBF24;
+      --code-num: #FDE68A;
+      --code-cmt: #8494AA;
+      --code-op: #CBD5E1;
+      --code-fn: #A5B4FC;
+
+      --header-h: 64px;
+      --sidebar-w: 268px;
+      --toc-w: 224px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 30px -10px rgba(15, 23, 42, 0.10), 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+
+      --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-muted: #1E293B;
+      --surface-subtle: #0F172A;
+      --border: #1E293B;
+      --border-strong: #334155;
+      --ink: #F1F5F9;
+      --ink-secondary: #94A3B8;
+      --ink-muted: #8B9BB4;
+      --cobalt: #60A5FA;
+      --cobalt-hover: #93C5FD;
+      --cobalt-soft: rgba(96, 165, 250, 0.12);
+      --cobalt-border: rgba(96, 165, 250, 0.30);
+      --amber: #FBBF24;
+      --amber-on-soft: #FBBF24;
+      --amber-bright: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.11);
+      --amber-border: rgba(251, 191, 36, 0.30);
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.12);
+      --crimson: #FCA5A5;
+      --crimson-soft: rgba(248, 113, 113, 0.12);
+
+      --code-bg: #070B14;
+      --code-header: #0D1424;
+      --code-border: #1E293B;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.50);
+      --shadow-lg: 0 28px 60px -12px rgba(0, 0, 0, 0.72);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 28px);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--ink);
+      background-color: var(--bg);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: var(--cobalt);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--amber-bright);
+      outline-offset: 2px;
+    }
+
+    code, pre, kbd, .mono, .seg-btn {
+      font-family: var(--font-mono);
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+    }
+
+    /* Inline code */
+    p code, li code, td code, th code, .inline-code {
+      font-size: 0.86em;
+      padding: 0.15em 0.42em;
+      border-radius: 5px;
+      background-color: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-weight: 500;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .nw {
+      white-space: nowrap;
+    }
+
+    #cli td:first-child code,
+    #diagnostics td:nth-child(2) code {
+      display: inline-block;
+    }
+
+    #cli td:first-child code {
+      white-space: nowrap;
+    }
+
+    #diagnostics td:nth-child(2) code {
+      background: transparent;
+      border: none;
+      padding: 0;
+      border-radius: 0;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: inset 0 -1px 0 var(--border-strong);
+      color: var(--ink-secondary);
+    }
+
+    /* Reading progress line */
+    .scroll-progress {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cobalt), var(--amber-bright));
+      z-index: 42;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h);
+      background: var(--surface);
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .menu-btn:hover {
+      background: var(--surface-muted);
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand-link:hover {
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+    .brand-mark--dark { display: none; }
+    [data-theme="dark"] .brand-mark--light { display: none; }
+    [data-theme="dark"] .brand-mark--dark { display: block; }
+
+    .brand-wordmark {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid var(--cobalt-border);
+      white-space: nowrap;
+    }
+    .version-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber-bright);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .search-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-width: 220px;
+      height: 36px;
+      padding: 0 10px 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .search-trigger:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .search-trigger-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      text-decoration: none;
+    }
+
+    .theme-icon-sun { display: none; }
+    [data-theme="dark"] .theme-icon-moon { display: none; }
+    [data-theme="dark"] .theme-icon-sun { display: block; }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .header-cta {
+      color: #0B1120;
+    }
+    .header-cta:hover {
+      background: var(--cobalt-hover);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    /* 3-Column Documentation Shell */
+    .docs-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--toc-w);
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      position: sticky;
+      top: var(--header-h);
+      height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+      padding: 28px 16px 40px 0;
+      border-right: 1px solid var(--border);
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .sidebar-head-mobile {
+      display: none;
+    }
+
+    .nav-group {
+      margin-bottom: 24px;
+    }
+
+    .nav-group-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink-muted);
+      padding: 0 12px 8px;
+    }
+    .nav-group-label::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--amber-bright);
+      border-radius: 1px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 0.89rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border-left: 2px solid transparent;
+      transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .nav-link:hover {
+      color: var(--ink);
+      background: var(--surface-muted);
+      text-decoration: none;
+    }
+    .nav-link.is-active {
+      color: var(--cobalt);
+      background: var(--cobalt-soft);
+      border-left-color: var(--amber-bright);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .sidebar-footer {
+      margin-top: 28px;
+      padding: 14px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Main Content Column */
+    .main-col {
+      min-width: 0;
+      padding: 36px 0 88px;
+    }
+
+    .content-measure {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Right Mini-TOC */
+    .toc-col {
+      position: sticky;
+      top: var(--header-h);
+      padding: 36px 0 40px;
+      max-height: calc(100vh - var(--header-h));
+      overflow-y: auto;
+    }
+
+    .toc-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 0 12px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .toc-link {
+      display: block;
+      font-size: 0.81rem;
+      line-height: 1.4;
+      color: var(--ink-muted);
+      padding: 2px 0;
+      position: relative;
+      transition: color 0.12s ease;
+    }
+    .toc-link:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .toc-link.is-active {
+      color: var(--cobalt);
+      font-weight: 600;
+    }
+    .toc-link.is-active::before {
+      content: "";
+      position: absolute;
+      left: -13px;
+      top: 3px;
+      bottom: 3px;
+      width: 2px;
+      background: var(--amber-bright);
+    }
+
+    .toc-meta {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toc-meta a {
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .toc-meta a:hover {
+      color: var(--cobalt);
+    }
+
+    /* Editorial Hero */
+    .hero-editorial {
+      position: relative;
+      padding: 32px 32px 28px;
+      margin-bottom: 48px;
+      background-color: var(--surface);
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 48%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 48%, transparent) 1px, transparent 1px);
+      background-size: 28px 28px;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cobalt);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .hero-editorial::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle at top right, var(--amber-soft), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      margin-bottom: 12px;
+    }
+    .hero-eyebrow-rule {
+      width: 20px;
+      height: 2px;
+      background: var(--amber-bright);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(2rem, 3.8vw, 2.75rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin: 0 0 14px;
+      color: var(--ink);
+    }
+    .hero-title em {
+      font-style: italic;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+
+    .hero-lead {
+      font-size: 1.06rem;
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      margin: 0 0 22px;
+      max-width: 58ch;
+    }
+
+    .hero-plaque {
+      flex-shrink: 0;
+      width: 118px;
+      padding: 14px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .hero-plaque img {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: block;
+    }
+    .hero-plaque-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      line-height: 1.25;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 8px;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    [data-theme="dark"] .btn-primary {
+      color: #0B1120;
+    }
+    .btn-primary:hover {
+      background: var(--cobalt-hover);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid var(--border-strong);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+      text-decoration: none;
+    }
+
+    .hero-specs {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .spec-key {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+    .spec-val {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Section Headings & Editorial Rhythm */
+    .doc-section {
+      padding: 12px 0 44px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+      scroll-margin-top: calc(var(--header-h) + 24px);
+    }
+    .doc-section:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .doc-section.is-target-pulse {
+      animation: sectionPulse 1.4s ease;
+    }
+    @keyframes sectionPulse {
+      0% { background: var(--amber-soft); border-radius: 8px; }
+      100% { background: transparent; }
+    }
+
+    .section-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(1.55rem, 2.6vw, 1.95rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2 .anchor-hash {
+      opacity: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      color: var(--ink-muted);
+      font-weight: 500;
+      transition: opacity 0.15s ease;
+    }
+    h2:hover .anchor-hash,
+    h2 .anchor-hash:focus {
+      opacity: 1;
+      text-decoration: none;
+    }
+
+    h3 {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 1.12rem;
+      line-height: 1.35;
+      margin: 28px 0 10px;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0 0 16px;
+      color: var(--ink-secondary);
+    }
+    p strong, li strong {
+      color: var(--ink);
+    }
+
+    ul, ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      color: var(--ink-secondary);
+    }
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* Swiss Editorial Margin Callouts */
+    .callout {
+      margin: 20px 0 24px;
+      padding: 15px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cobalt);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .callout--amber {
+      border-left-color: var(--amber-bright);
+      background: linear-gradient(90deg, var(--amber-soft), var(--surface) 42%);
+    }
+    .callout--danger {
+      border-left-color: var(--crimson);
+      background: linear-gradient(90deg, var(--crimson-soft), var(--surface) 42%);
+    }
+    .callout--success {
+      border-left-color: var(--emerald);
+      background: linear-gradient(90deg, var(--emerald-soft), var(--surface) 42%);
+    }
+
+    .callout-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+      color: var(--cobalt);
+    }
+    .callout--amber .callout-title { color: var(--amber-on-soft); }
+    .callout--danger .callout-title { color: var(--crimson); }
+    .callout--success .callout-title { color: var(--emerald); }
+
+    .callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Editorial Definition / Feature Split */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 20px 0 24px;
+    }
+
+    .editorial-box {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+    .editorial-box-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    .editorial-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+    .editorial-box p {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    /* Code Blocks */
+    .code-panel {
+      margin: 18px 0 24px;
+      border-radius: var(--radius-md);
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 14px;
+      background: var(--code-header);
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #94A3B8;
+    }
+
+    .code-bar-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lang-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(147, 197, 253, 0.14);
+      color: #93C5FD;
+      font-weight: 600;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+    }
+    .lang-tag--amber {
+      background: rgba(251, 191, 36, 0.14);
+      color: #FBBF24;
+    }
+    .lang-tag--green {
+      background: rgba(52, 211, 153, 0.14);
+      color: #34D399;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      background: rgba(255, 255, 255, 0.04);
+      color: #CBD5E1;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.10);
+      color: #FFFFFF;
+      border-color: #475569;
+    }
+    .copy-btn.is-copied {
+      color: #34D399;
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.10);
+    }
+
+    .code-panel pre {
+      margin: 0;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-size: 0.855rem;
+      line-height: 1.6;
+      color: var(--code-ink);
+      tab-size: 4;
+    }
+
+    /* Token Syntax Classes */
+    .tk-kw { color: var(--code-kw); font-weight: 600; }
+    .tk-type { color: var(--code-type); font-weight: 500; }
+    .tk-str { color: var(--code-str); }
+    .tk-num { color: var(--code-num); }
+    .tk-cmt { color: var(--code-cmt); font-style: italic; }
+    .tk-fn { color: var(--code-fn); }
+    .tk-op { color: #F8FAFC; }
+    .tk-reg { color: #A78BFA; }
+    .tk-lbl { color: #38BDF8; font-weight: 600; }
+    .tk-flag { color: #FBBF24; }
+
+    /* Clean Swiss Tables */
+    .table-wrap {
+      margin: 18px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--surface-muted);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-secondary);
+      vertical-align: top;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover td {
+      background: var(--surface-subtle);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .badge--cobalt {
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+    }
+    .badge--amber {
+      background: var(--amber-soft);
+      color: var(--amber-on-soft);
+    }
+    .badge--emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+    .badge--crimson {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+
+    /* OS Installation Tabs */
+    .os-tabs {
+      margin: 18px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .os-tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px 10px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .os-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .os-tab:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.45);
+    }
+    [data-theme="dark"] .os-tab:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .os-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--cobalt);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .os-panel {
+      padding: 20px;
+      display: none;
+    }
+    .os-panel.is-active {
+      display: block;
+    }
+    .os-panel .code-panel:last-child {
+      margin-bottom: 0;
+    }
+
+    /* IDE Extension Showcase Mockup */
+    .ide-frame {
+      margin: 20px 0 24px;
+      border-radius: var(--radius-md);
+      background: #0B1120;
+      border: 1px solid #1E293B;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      color: #E2E8F0;
+    }
+
+    .ide-titlebar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #0F172A;
+      border-bottom: 1px solid #1E293B;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .ide-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #1E293B;
+      color: #F8FAFC;
+    }
+    .ide-tab img {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+    }
+
+    .ide-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ide-play-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 5px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #34D399;
+      font-weight: 600;
+    }
+
+    .ide-body {
+      padding: 14px 18px;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+
+    .ide-codelens {
+      color: #8494AA;
+      font-size: 0.74rem;
+      padding-left: 34px;
+      user-select: none;
+    }
+    .ide-codelens span {
+      color: #93C5FD;
+    }
+
+    .ide-line {
+      display: flex;
+      gap: 16px;
+    }
+    .ide-ln {
+      width: 18px;
+      text-align: right;
+      color: #7A8AA0;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .ide-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 14px;
+      background: #1E3A8A;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+    }
+    .ide-statusbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Pipeline SVG Wrapper */
+    .diagram-frame {
+      margin: 22px 0 24px;
+      padding: 20px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    .pipeline-svg {
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      display: block;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+    .stage-item {
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .stage-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stage-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--amber);
+    }
+    .stage-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    .stage-item p {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    /* Interactive Algo -> LLVM IR & Output Explorer */
+    .explorer-shell {
+      margin: 20px 0 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .explorer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .explorer-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .exp-tab {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .exp-tab:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.5);
+    }
+    [data-theme="dark"] .exp-tab:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .exp-tab[aria-selected="true"] {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+    [data-theme="dark"] .exp-tab[aria-selected="true"] {
+      color: #0B1120;
+    }
+
+    .explorer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--amber-soft);
+      color: var(--amber-on-soft);
+    }
+    .seg-btn--ir[aria-pressed="true"] {
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+    }
+
+    .explorer-panes {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      background: var(--code-bg);
+    }
+
+    .exp-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .exp-pane:first-child {
+      border-right: 1px solid var(--code-border);
+    }
+
+    .exp-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: var(--code-header);
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #94A3B8;
+    }
+    .exp-pane-head > span:first-child {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .exp-pane pre {
+      margin: 0;
+      padding: 16px;
+      overflow: auto;
+      max-height: 460px;
+      font-size: 0.81rem;
+      line-height: 1.56;
+      color: var(--code-ink);
+      scrollbar-width: thin;
+      scrollbar-color: #475569 #0B1120;
+    }
+    .exp-pane pre::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .exp-pane pre::-webkit-scrollbar-track {
+      background: #0B1120;
+    }
+    .exp-pane pre::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    .exp-pane pre::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    .exp-insight {
+      padding: 11px 16px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .exp-insight-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--amber-soft);
+      color: var(--amber-on-soft);
+      white-space: nowrap;
+    }
+
+    .exp-terminal {
+      background: #060911;
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: 0.81rem;
+      line-height: 1.55;
+      color: #E2E8F0;
+    }
+    .exp-term-cmd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #93C5FD;
+      margin-bottom: 6px;
+    }
+    .exp-term-out {
+      margin: 0;
+      color: #34D399;
+      white-space: pre-wrap;
+    }
+
+    /* Footer */
+    .docs-footer {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+    .docs-footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .docs-footer-brand img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+    }
+    .docs-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    /* Search Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 76px 16px 24px;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .search-modal {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 110px);
+    }
+
+    .search-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      outline: none;
+    }
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-results {
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .search-result {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--ink);
+      border: 1px solid transparent;
+      text-align: left;
+      background: transparent;
+      width: 100%;
+      cursor: pointer;
+      font-family: var(--font-sans);
+    }
+    .search-result:hover,
+    .search-result.is-selected {
+      background: var(--cobalt-soft);
+      border-color: var(--cobalt-border);
+      text-decoration: none;
+    }
+
+    .search-res-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .search-res-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+    .search-res-cat {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+    }
+    .search-res-desc {
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .search-empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+    }
+
+    .search-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    /* Mobile Drawer Backdrop */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 58;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+    }
+    .drawer-backdrop.is-open {
+      display: block;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1200px) {
+      .docs-shell {
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+        gap: 28px;
+      }
+      .toc-col {
+        display: none;
+      }
+    }
+
+    @media (max-width: 959px) {
+      .docs-shell {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 18px;
+      }
+      .header-inner {
+        padding: 0 16px;
+        gap: 12px;
+      }
+      .menu-btn {
+        display: inline-flex;
+        flex-shrink: 0;
+      }
+      .search-trigger {
+        min-width: 168px;
+        gap: 10px;
+      }
+      .search-trigger kbd {
+        display: none;
+      }
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 290px;
+        max-width: 85vw;
+        height: 100vh;
+        z-index: 65;
+        background: var(--surface);
+        padding: 18px 16px 32px;
+        border-right: 1px solid var(--border);
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+      }
+      .sidebar.is-open {
+        transform: translateX(0);
+      }
+      .sidebar-head-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 14px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      .hero-editorial {
+        padding: 22px 18px;
+      }
+      .hero-top-row {
+        flex-direction: column-reverse;
+      }
+      .hero-plaque {
+        flex-direction: row;
+        width: auto;
+        padding: 8px 12px;
+      }
+      .hero-plaque img {
+        width: 36px;
+        height: 36px;
+      }
+      .hero-specs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .split-grid,
+      .stage-grid,
+      .explorer-panes {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .exp-pane:first-child {
+        border-right: none;
+        border-bottom: 1px solid var(--code-border);
+      }
+    }
+
+    @media (max-width: 719px) {
+      .version-pill {
+        display: none;
+      }
+      .header-cta {
+        display: none;
+      }
+      .search-trigger {
+        min-width: auto;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .header-inner {
+        padding: 0 12px;
+        gap: 8px;
+      }
+      .header-left {
+        gap: 8px;
+      }
+      .header-right {
+        gap: 6px;
+      }
+      .brand-link {
+        gap: 7px;
+      }
+      .brand-wordmark {
+        font-size: 1.12rem;
+      }
+      .search-trigger {
+        width: 36px;
+        min-width: 36px;
+        padding: 0;
+        justify-content: center;
+      }
+      .search-trigger-left span {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+
+    /* Subtle initial entrance on hero */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-editorial {
+      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button class="menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation menu" aria-controls="leftSidebar" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <a href="#overview" class="brand-link" aria-label="AlgoLang Documentation Home">
+          <img src="./assets/algo-light.svg" alt="AlgoLang logo" class="brand-mark brand-mark--light" />
+          <img src="./assets/algo-dark.svg" alt="AlgoLang logo" class="brand-mark brand-mark--dark" />
+          <span class="brand-wordmark">AlgoLang</span>
+        </a>
+
+        <span class="version-pill" title="AlgoLang v1.0.0 compiled on LLVM 18+">
+          <span class="dot" aria-hidden="true"></span>
+          v1.0.0 &bull; LLVM 18+
+        </span>
+      </div>
+
+      <div class="header-right">
+        <button class="search-trigger" id="openSearchBtn" type="button" aria-label="Search documentation (Ctrl+K)">
+          <span class="search-trigger-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <span>Search docs...</span>
+          </span>
+          <kbd>Ctrl+K</kbd>
+        </button>
+
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Toggle light or dark theme" aria-pressed="false" title="Toggle theme">
+          <svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="theme-icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" />
+            <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+            <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+          </svg>
+        </button>
+
+        <a class="icon-btn" href="https://github.com/YahyaElBaw/AlgoLang" target="_blank" rel="noopener noreferrer" aria-label="AlgoLang on GitHub" title="GitHub Repository">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.37.5 0 5.78 0 12.292c0 5.211 3.438 9.63 8.205 11.188.6.111.82-.254.82-.567 0-.28-.01-1.022-.015-2.005-3.338.711-4.042-1.582-4.042-1.582-.546-1.361-1.335-1.725-1.335-1.725-1.087-.731.084-.716.084-.716 1.205.082 1.838 1.215 1.838 1.215 1.07 1.803 2.809 1.282 3.495.981.108-.763.417-1.282.76-1.577-2.665-.295-5.466-1.309-5.466-5.827 0-1.287.465-2.339 1.235-3.164-.135-.298-.54-1.497.105-3.121 0 0 1.005-.316 3.3 1.209.96-.262 1.98-.392 3-.398 1.02.006 2.04.136 3 .398 2.28-1.525 3.285-1.209 3.285-1.209.645 1.624.24 2.823.12 3.121.765.825 1.23 1.877 1.23 3.164 0 4.53-2.805 5.527-5.475 5.817.42.354.81 1.077.81 2.182 0 1.578-.015 2.846-.015 3.229 0 .309.21.678.825.56C20.565 21.917 24 17.495 24 12.292 24 5.78 18.627.5 12 .5z"/>
+          </svg>
+        </a>
+
+        <a class="header-cta" href="#installation">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- 3-Column Documentation Layout -->
+  <div class="docs-shell">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar" id="leftSidebar" aria-label="Documentation sections">
+      <div class="sidebar-head-mobile">
+        <span class="brand-link">
+          <img src="./assets/algo-light.svg" alt="" class="brand-mark brand-mark--light" />
+          <img src="./assets/algo-dark.svg" alt="" class="brand-mark brand-mark--dark" />
+          <span class="brand-wordmark">AlgoLang</span>
+        </span>
+        <button class="icon-btn" id="closeMobileMenuBtn" type="button" aria-label="Close navigation menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <nav>
+        <div class="nav-group">
+          <div class="nav-group-label">Getting Started</div>
+          <ul class="nav-list">
+            <li><a class="nav-link is-active" href="#overview"><span>Overview</span><span class="nav-num">01</span></a></li>
+            <li><a class="nav-link" href="#installation"><span>Installation</span><span class="nav-num">02</span></a></li>
+            <li><a class="nav-link" href="#cli"><span>Quick Start &amp; CLI</span><span class="nav-num">03</span></a></li>
+            <li><a class="nav-link" href="#ide-extension"><span>IDE Extension</span><span class="nav-num">04</span></a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Language Guide</div>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#lexical-rules"><span>Lexical Rules &amp; Spelling</span><span class="nav-num">05</span></a></li>
+            <li><a class="nav-link" href="#types-arrays"><span>Types &amp; Arrays</span><span class="nav-num">06</span></a></li>
+            <li><a class="nav-link" href="#operators"><span>Operators &amp; Precedence</span><span class="nav-num">07</span></a></li>
+            <li><a class="nav-link" href="#control-flow"><span>Control Flow</span><span class="nav-num">08</span></a></li>
+            <li><a class="nav-link" href="#subprograms"><span>Subprograms &amp; Scope</span><span class="nav-num">09</span></a></li>
+            <li><a class="nav-link" href="#io-builtins"><span>I/O &amp; Built-ins</span><span class="nav-num">10</span></a></li>
+          </ul>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Compiler &amp; Internals</div>
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#pipeline"><span>8-Stage Pipeline</span><span class="nav-num">11</span></a></li>
+            <li><a class="nav-link" href="#ir-explorer"><span>Interactive IR Explorer</span><span class="nav-num">12</span></a></li>
+            <li><a class="nav-link" href="#diagnostics"><span>Diagnostics &amp; Errors</span><span class="nav-num">13</span></a></li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div><strong>Binaries:</strong> <code>algo</code> &bull; <code>algoc</code> &bull; <code>libalgort.a</code></div>
+        <div><strong>Target:</strong> Native Host + ORC <code>LLJIT</code></div>
+      </div>
+    </aside>
+
+    <!-- Center Editorial Content -->
+    <main class="main-col" id="mainContent">
+      <div class="content-measure">
+
+        <!-- 01. OVERVIEW / HERO -->
+        <section class="doc-section" id="overview" data-section-title="Overview">
+          <div class="hero-editorial">
+            <div class="hero-top-row">
+              <div>
+                <div class="hero-eyebrow">
+                  <span class="hero-eyebrow-rule" aria-hidden="true"></span>
+                  <span>Specification &amp; Compiler Reference</span>
+                </div>
+                <h1 class="hero-title">Write French <em>Algorithmique</em>. Compile Straight to LLVM Machine Code.</h1>
+                <p class="hero-lead">
+                  <strong>AlgoLang</strong> (<code>algo</code> / <code>algoc</code>) is a C++17 compiler built on <strong>LLVM 18+</strong>.
+                  First-year Computer Science students write the exact <code>Algorithme &hellip; Début &hellip; Fin</code> pseudocode taught on paper—no translation to C or Pascal—and execute it natively at C speed or instantly in-process via LLVM ORC <code>LLJIT</code>.
+                </p>
+              </div>
+              <div class="hero-plaque" title="Official AlgoLang Brand Mark">
+                <img src="./assets/algo.png" alt="AlgoLang Official Emblem" />
+                <span class="hero-plaque-label">.algo source<br />LLVM 18+</span>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <a class="btn-primary" href="#installation">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" />
+                </svg>
+                Install AlgoLang
+              </a>
+              <a class="btn-secondary" href="#ir-explorer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                Explore Algo &rarr; LLVM IR
+              </a>
+              <a class="btn-secondary" href="https://github.com/YahyaElBaw/AlgoLang" target="_blank" rel="noopener noreferrer">
+                View on GitHub
+              </a>
+            </div>
+
+            <div class="hero-specs">
+              <div class="spec-item">
+                <span class="spec-key">Front End</span>
+                <span class="spec-val">C++17 Recursive Descent</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">CodeGen &amp; JIT</span>
+                <span class="spec-val">LLVM 18+ IR &amp; ORC LLJIT</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Runtime</span>
+                <span class="spec-val">C Static Lib (<code>libalgort.a</code>)</span>
+              </div>
+              <div class="spec-item">
+                <span class="spec-key">Safety</span>
+                <span class="spec-val">Bounds, Zero-Div, Return Traps</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="split-grid">
+            <div class="editorial-box">
+              <div class="editorial-box-label">Zero-Translation Design</div>
+              <h4>Paper Pseudocode IS the Source</h4>
+              <p>AlgoLang never transpiles to C. The front end builds an AST, runs static semantic verification, emits typed LLVM IR directly via <code>llvm::IRBuilder</code>, and optimizes with <code>PassBuilder</code>.</p>
+            </div>
+            <div class="editorial-box">
+              <div class="editorial-box-label">Pedagogical Precision</div>
+              <h4>Strict Diagnostics in French</h4>
+              <p>Forgiving where keyboards differ (<code>←</code> or <code>&lt;-</code>, accents optional in keywords and identifiers), yet strict on types, variable scoping, and runtime bounds.</p>
+            </div>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-bar">
+              <span class="code-bar-title"><span class="lang-tag">ALGO</span> examples/factorielle.algo</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code data-lang="algo">Algorithme Factorielle
+
+Fonction fact(n : Entier) : Entier
+Var r, i : Entier
+Début
+    r ← 1
+    Pour i de 2 a n Faire
+        r ← r * i
+    FinPour
+    Retourner r
+FinFonction
+
+Var n : Entier
+Début
+    Écrire("Donnez n : ")
+    Lire(n)
+    Écrire(n, "! = ", fact(n))
+Fin</code></pre>
+          </div>
+        </section>
+
+        <!-- 02. INSTALLATION -->
+        <section class="doc-section" id="installation" data-section-title="Installation">
+          <div class="section-kicker">02 &bull; Getting Started</div>
+          <h2>Installation <a class="anchor-hash" href="#installation" aria-label="Link to Installation">#</a></h2>
+          <p>
+            AlgoLang requires a C++17 compiler, CMake (&ge; 3.20), and <strong>LLVM 18 or newer</strong> (headers, <code>PassBuilder</code>, native target backend, and ORC <code>LLJIT</code>). Select your platform below to build and install <code>algo</code>, <code>algoc</code>, and <code>libalgort.a</code>.
+          </p>
+
+          <div class="os-tabs" data-tabs="os">
+            <div class="os-tablist" role="tablist" aria-label="Operating system installation instructions">
+              <button class="os-tab" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="os-panel-win" id="os-tab-win">
+                Windows (MSYS2 UCRT64)
+              </button>
+              <button class="os-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="os-panel-linux" id="os-tab-linux">
+                Linux (Ubuntu / Debian)
+              </button>
+              <button class="os-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="os-panel-mac" id="os-tab-mac">
+                macOS (Homebrew)
+              </button>
+            </div>
+
+            <div class="os-panel is-active" role="tabpanel" id="os-panel-win" aria-labelledby="os-tab-win">
+              <p><strong>Step 1.</strong> Inside an <strong>MSYS2 UCRT64</strong> shell, install LLVM 18+, GCC, CMake, Ninja, and test utilities:</p>
+              <div class="code-panel">
+                <div class="code-bar">
+                  <span class="code-bar-title"><span class="lang-tag">MSYS2</span> UCRT64 Package Install</span>
+                  <button class="copy-btn" type="button" data-copy>Copy</button>
+                </div>
+                <pre><code data-lang="sh">pacman -S mingw-w64-ucrt-x86_64-llvm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja diffutils grep</code></pre>
+              </div>
+
+              <p><strong>Step 2.</strong> Run the Windows installer script from the repository root (PowerShell):</p>
+              <div class="code-panel">
+                <div class="code-bar">
+                  <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> scripts\install.ps1</span>
+                  <button class="copy-btn" type="button" data-copy>Copy</button>
+                </div>
+                <pre><code data-lang="sh">powershell -ExecutionPolicy Bypass -File scripts\install.ps1</code></pre>
+              </div>
+              <p style="margin-bottom:0;font-size:0.9rem;">
+                <code>install.ps1</code> builds with Ninja, installs binaries into <code>%LOCALAPPDATA%\Programs\Algo</code>, appends <code>bin</code> and <code>C:\msys64\ucrt64\bin</code> to your User <code>PATH</code>, and registers the <code>.algo</code> Windows Explorer file association, custom <code>algo.ico</code> icon, and <em>Run with Algo</em> context menu (pass <code class="nw">-SkipFileAssoc</code> to skip registry changes).
+              </p>
+            </div>
+
+            <div class="os-panel" role="tabpanel" id="os-panel-linux" aria-labelledby="os-tab-linux">
+              <p>Install toolchain packages and run the POSIX install script (installs to <code>/usr/local</code> by default, or pass a custom prefix as the first argument):</p>
+              <div class="code-panel">
+                <div class="code-bar">
+                  <span class="code-bar-title"><span class="lang-tag">BASH</span> Ubuntu 24.04 / Debian</span>
+                  <button class="copy-btn" type="button" data-copy>Copy</button>
+                </div>
+                <pre><code data-lang="sh">sudo apt install build-essential cmake llvm-18-dev
+sudo ./scripts/install.sh</code></pre>
+              </div>
+              <p style="margin-bottom:0;font-size:0.9rem;">
+                On Linux, <code>algo_rt.c</code> links with <code>cc</code> / <code>gcc</code> / <code>clang</code> and <code class="nw">-lm</code> when building native executables.
+              </p>
+            </div>
+
+            <div class="os-panel" role="tabpanel" id="os-panel-mac" aria-labelledby="os-tab-mac">
+              <p>Install LLVM and CMake via Homebrew, point CMake to Homebrew's LLVM prefix, and compile:</p>
+              <div class="code-panel">
+                <div class="code-bar">
+                  <span class="code-bar-title"><span class="lang-tag">ZSH</span> macOS Homebrew</span>
+                  <button class="copy-btn" type="button" data-copy>Copy</button>
+                </div>
+                <pre><code data-lang="sh">brew install llvm cmake
+cmake -S . -B build -DLLVM_DIR=$(brew --prefix llvm)/lib/cmake/llvm
+cmake --build build -j</code></pre>
+              </div>
+              <p style="margin-bottom:0;font-size:0.9rem;">
+                Optionally run <code>sudo cmake --install build --prefix /usr/local</code> to place <code>algo</code> and <code>algoc</code> on your global <code>PATH</code>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03. QUICK START & CLI -->
+        <section class="doc-section" id="cli" data-section-title="Quick Start & CLI">
+          <div class="section-kicker">03 &bull; Getting Started</div>
+          <h2>Quick Start &amp; CLI Reference <a class="anchor-hash" href="#cli" aria-label="Link to Quick Start and CLI">#</a></h2>
+          <p>
+            AlgoLang provides two complementary executables: <code>algo</code> (a lightweight launcher with zero LLVM DLL startup overhead until needed, ideal for terminals and IDE tasks) and <code>algoc</code> (the core LLVM compiler driver).
+          </p>
+
+          <div class="code-panel">
+            <div class="code-bar">
+              <span class="code-bar-title"><span class="lang-tag lang-tag--amber">CLI</span> Common Workflows</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code data-lang="sh"># Instant in-process execution via LLVM ORC LLJIT
+algo run examples/factorielle.algo
+algo examples/factorielle.algo            # shorthand for `algo run`
+algoc --run examples/factorielle.algo     # direct compiler driver
+
+# Compile to a native executable (defaults to -O2)
+algo build examples/factorielle.algo -o fact
+./fact                                    # (or fact.exe on Windows)
+
+# Inspect generated LLVM IR on stdout (default) or to a .ll file
+algo ir examples/max.algo
+algo ir examples/max.algo -O0 -o max_O0.ll</code></pre>
+          </div>
+
+          <h3>Compiler Flags (<code>algoc</code> &amp; <code>algo</code>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Command / Flag</th>
+                  <th>Applies To</th>
+                  <th>Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>algo run &lt;file.algo&gt;</code></td>
+                  <td><code>algo</code></td>
+                  <td>Translates to <code>algoc --run &lt;file.algo&gt;</code>; compiles to IR and executes <code>main</code> in-memory via ORC <code>LLJIT</code> without writing temporary files.</td>
+                </tr>
+                <tr>
+                  <td><code>algo build &lt;file.algo&gt;</code></td>
+                  <td><code>algo</code></td>
+                  <td>Forwards directly to <code>algoc</code> to produce a native executable, object file, or IR file.</td>
+                </tr>
+                <tr>
+                  <td><code>algo ir &lt;file.algo&gt;</code></td>
+                  <td><code>algo</code></td>
+                  <td>Runs <code>algoc --emit-llvm -o -</code> (unless <code>-o</code> is specified), printing textual LLVM IR directly to stdout.</td>
+                </tr>
+                <tr>
+                  <td><code>-o &lt;output&gt;</code></td>
+                  <td><code>algoc</code></td>
+                  <td>Output path for executable, <code>.o</code> object file, or <code>.ll</code> IR (or <code>-</code> for stdout with <code>--emit-llvm</code>). On Windows, native binaries automatically receive <code>.exe</code>.</td>
+                </tr>
+                <tr>
+                  <td><code class="nw">-O0</code>, <code class="nw">-O1</code>, <code class="nw">-O2</code>, <code class="nw">-O3</code></td>
+                  <td><code>algoc</code> / <code>algo</code></td>
+                  <td>LLVM <code>PassBuilder</code> optimization level. Defaults to <code class="nw">-O2</code>. Use <code class="nw">-O0</code> to preserve unoptimized stack allocations and explicit control blocks.</td>
+                </tr>
+                <tr>
+                  <td><code class="nw">-c</code></td>
+                  <td><code>algoc</code></td>
+                  <td>Compile and emit native object file (<code>.o</code>) only; skips the system linker step.</td>
+                </tr>
+                <tr>
+                  <td><code class="nw">--emit-llvm</code></td>
+                  <td><code>algoc</code></td>
+                  <td>Emit textual LLVM IR after the requested optimization pipeline instead of machine code.</td>
+                </tr>
+                <tr>
+                  <td><code class="nw">--run</code> / <code class="nw">-r</code></td>
+                  <td><code>algoc</code></td>
+                  <td>Execute immediately in-process via LLVM ORC <code>LLJIT</code> (maps all <code>algo_*</code> runtime functions via <code>absoluteSymbols</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 04. IDE EXTENSION -->
+        <section class="doc-section" id="ide-extension" data-section-title="IDE Extension">
+          <div class="section-kicker">04 &bull; Getting Started</div>
+          <h2>VS Code &amp; Antigravity IDE Extension <a class="anchor-hash" href="#ide-extension" aria-label="Link to IDE Extension">#</a></h2>
+          <p>
+            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.0.0.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
+          </p>
+
+          <div class="ide-frame" aria-label="Preview of AlgoLang IDE extension interface">
+            <div class="ide-titlebar">
+              <div class="ide-tab">
+                <img src="./assets/algo.svg" alt=".algo file icon" />
+                <span>factorielle.algo</span>
+              </div>
+              <div class="ide-actions">
+                <span class="ide-play-pill">&#9654; Run (Ctrl+Shift+R)</span>
+              </div>
+            </div>
+            <div class="ide-body">
+              <div class="ide-codelens"><span>&#9654; Run</span> &nbsp;|&nbsp; <span>&#9881; Build</span></div>
+              <div class="ide-line"><span class="ide-ln">1</span><span><span class="tk-kw">Algorithme</span> Factorielle</span></div>
+              <div class="ide-line"><span class="ide-ln">2</span><span><span class="tk-kw">Fonction</span> <span class="tk-fn">fact</span>(n : <span class="tk-type">Entier</span>) : <span class="tk-type">Entier</span></span></div>
+              <div class="ide-line"><span class="ide-ln">3</span><span><span class="tk-kw">Var</span> r, i : <span class="tk-type">Entier</span></span></div>
+              <div class="ide-codelens"><span>&#9654; Run</span> &nbsp;|&nbsp; <span>&#9881; Build</span></div>
+              <div class="ide-line"><span class="ide-ln">4</span><span><span class="tk-kw">Début</span></span></div>
+              <div class="ide-line"><span class="ide-ln">5</span><span>&nbsp;&nbsp;&nbsp;&nbsp;r &larr; <span class="tk-num">1</span></span></div>
+              <div class="ide-line"><span class="ide-ln">6</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tk-kw">Pour</span> i <span class="tk-kw">de</span> <span class="tk-num">2</span> <span class="tk-kw">à</span> n <span class="tk-kw">Faire</span> r &larr; r * i <span class="tk-kw">FinPour</span></span></div>
+              <div class="ide-line"><span class="ide-ln">7</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tk-kw">Retourner</span> r</span></div>
+              <div class="ide-line"><span class="ide-ln">8</span><span><span class="tk-kw">FinFonction</span></span></div>
+            </div>
+            <div class="ide-statusbar">
+              <span>Algo (LLVM) &bull; UTF-8</span>
+              <span class="ide-statusbar-right">
+                <span>&#9654; Algo Run</span>
+                <span>Language: Algo</span>
+              </span>
+            </div>
+          </div>
+
+          <ul>
+            <li><strong>One-Click &amp; Keyboard Execution</strong>: Top-right editor <code>▶</code> button (<code>Ctrl+Shift+R</code>) runs via <code>algo run</code>; <code>Ctrl+Shift+B</code> builds a native executable; right-click context menu also offers <em>Show LLVM IR</em>.</li>
+            <li><strong>CodeLens &amp; Status Bar</strong>: Inline <code>▶ Run | ⚙ Build</code> CodeLens anchors directly above <code>Algorithme</code> and <code>Début</code>, plus a persistent bottom-right <code>▶ Algo Run</code> status bar action.</li>
+            <li><strong>Language Support</strong>: Custom light/dark <code>.algo</code> file icons, TextMate grammar (<code>source.algo</code>), bracket auto-closing, and code snippets for loops, conditionals, functions, and procedures.</li>
+          </ul>
+
+          <div class="code-panel">
+            <div class="code-bar">
+              <span class="code-bar-title"><span class="lang-tag">SHELL</span> Package or Install Extension Locally</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code data-lang="sh">cd editor/vscode-algo
+vsce package
+code --install-extension algolang-1.0.0.vsix</code></pre>
+          </div>
+        </section>
+
+        <!-- 05. LEXICAL RULES & SPELLING -->
+        <section class="doc-section" id="lexical-rules" data-section-title="Lexical Rules & Spelling">
+          <div class="section-kicker">05 &bull; Language Guide</div>
+          <h2>Lexical Rules &amp; Accepted Spelling <a class="anchor-hash" href="#lexical-rules" aria-label="Link to Lexical Rules">#</a></h2>
+          <p>
+            AlgoLang's lexer (<code>src/Lexer.cpp</code>) reads UTF-8 source files (automatically stripping an optional UTF-8 BOM <code>EF BB BF</code>) and folds both ASCII case and Latin-1 accented letters (<code>U+00C0..U+00FF</code>) into lowercase ASCII during identifier and keyword matching.
+          </p>
+
+          <ul>
+            <li><strong>Case &amp; Accent Equivalence</strong>: <code>Écrire</code>, <code>Ecrire</code>, and <code>ecrire</code> are identical tokens. Likewise, <code>élève</code>, <code>eleve</code>, and <code>ELEVE</code> all refer to the same variable.</li>
+            <li><strong>Comments</strong>: Single-line <code>// comment</code> and multi-line <code>/* comment */</code> (unterminated <code>/*</code> raises a lexical error).</li>
+            <li><strong>Optional Semicolons</strong>: Statements, <code>Var</code> lines, and <code>Const</code> declarations allow optional <code>;</code> separators (helpful for single-line statements such as <code>t[1] ← 9; t[2] ← 3</code>).</li>
+            <li><strong>Two-Word Same-Line Keyword Merging</strong>: The lexer merges two-word forms when written on the same line:
+              <code>Fin Si</code> &rarr; <code>FinSi</code>,
+              <code>Tant que</code> &rarr; <code>TantQue</code>,
+              <code>Sinon Si</code> &rarr; <code>SinonSi</code>,
+              <code>Fin Pour</code> &rarr; <code>FinPour</code>,
+              <code>Fin TantQue</code> &rarr; <code>FinTantQue</code>,
+              <code>Fin Fonction</code> &rarr; <code>FinFonction</code>,
+              <code>Fin Procédure</code> &rarr; <code>FinProcédure</code>.
+            </li>
+          </ul>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Construct</th>
+                  <th>Unicode Form</th>
+                  <th>ASCII / Alternative Forms</th>
+                  <th>Lexical Rule</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Assignment</td>
+                  <td><code>←</code></td>
+                  <td><code>&lt;-</code>, <code>:=</code></td>
+                  <td>Tokens <code>Assign</code>. See ambiguity warning below.</td>
+                </tr>
+                <tr>
+                  <td>Not equal</td>
+                  <td><code>≠</code></td>
+                  <td><code>&lt;&gt;</code>, <code>!=</code></td>
+                  <td>All three tokenize to <code>Tok::Ne</code>.</td>
+                </tr>
+                <tr>
+                  <td>Less / Greater or equal</td>
+                  <td><code>≤</code>, <code>≥</code></td>
+                  <td><code>&lt;=</code>, <code>&gt;=</code></td>
+                  <td>Tokenize to <code>Tok::Le</code> and <code>Tok::Ge</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>Pour</code> upper bound</td>
+                  <td><code>à</code></td>
+                  <td><code>a</code></td>
+                  <td><code>a</code> remains a valid identifier elsewhere; recognized as bound delimiter inside <code>Pour</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>Répéter</code> terminator</td>
+                  <td><code>Jusqu'à</code></td>
+                  <td><code>jusqu'a</code>, <code>jusqu’à</code></td>
+                  <td>Accepts straight ASCII apostrophe <code>'</code> and typographic curly apostrophe <code>’</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout--amber">
+            <div class="callout-title">Lexical Pitfall &bull; Assignment vs. Negative Comparison</div>
+            <p>
+              Because <code>&lt;-</code> is lexed greedily as an assignment token, <code>a&lt;-1</code> parses as <code>a ← 1</code>! Always write spaces when comparing against a negative number: <code>a &lt; -1</code>.
+            </p>
+          </div>
+
+          <div class="callout callout--danger">
+            <div class="callout-title">Strict Single-Spelling Keywords</div>
+            <p>
+              AlgoLang enforces one canonical French keyword per concept (ignoring case and accents) to keep student code consistent. Legacy textbook synonyms such as <code>Afficher</code> (use <code>Écrire</code>), <code>Saisir</code> (use <code>Lire</code>), <code>Variables</code> (use <code>Var</code>), and <code>Constante</code> (use <code>Const</code>) are intentionally rejected.
+            </p>
+          </div>
+        </section>
+
+        <!-- 06. TYPES & ARRAYS -->
+        <section class="doc-section" id="types-arrays" data-section-title="Types & Arrays">
+          <div class="section-kicker">06 &bull; Language Guide</div>
+          <h2>Types &amp; Arrays <a class="anchor-hash" href="#types-arrays" aria-label="Link to Types and Arrays">#</a></h2>
+          <p>
+            AlgoLang is statically typed. Every local variable is deterministically initialized on entry—scalars to zero/empty/false and arrays via <code>llvm.memset</code>—so uninitialized memory reads never occur.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Algo Type</th>
+                  <th>LLVM Representation</th>
+                  <th>Default Value</th>
+                  <th>Literals &amp; Semantics</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Entier</code></td>
+                  <td><code>i64</code> (signed 64-bit)</td>
+                  <td><code>0</code></td>
+                  <td>Decimal integers (<code>42</code>, <code>-7</code>). Implicitly widens to <code>Réel</code> where needed.</td>
+                </tr>
+                <tr>
+                  <td><code>Réel</code></td>
+                  <td><code>double</code> (IEEE 754)</td>
+                  <td><code>0.0</code></td>
+                  <td>Decimal or scientific notation (<code>3.14</code>, <code>1.5e-3</code>). Note: <code>1..10</code> lexes as <code>1</code> and <code>..</code>, not a real.</td>
+                </tr>
+                <tr>
+                  <td><code>Booléen</code></td>
+                  <td><code>i1</code></td>
+                  <td><code>Faux</code></td>
+                  <td><code>Vrai</code> or <code>Faux</code>. Supports <code>=</code> and <code>≠</code>, but ordering (<code>&lt;</code>, <code>≤</code>, <code>&gt;</code>, <code>≥</code>) is rejected by Sema.</td>
+                </tr>
+                <tr>
+                  <td><code>Caractère</code></td>
+                  <td><code>i8</code> (ASCII byte)</td>
+                  <td><code>'\0'</code></td>
+                  <td>Single-quoted ASCII character (<code>'A'</code>, <code>'\n'</code>, <code>'\t'</code>, <code>'\0'</code>). Non-ASCII character literals are rejected at lex time.</td>
+                </tr>
+                <tr>
+                  <td><code>Chaîne</code></td>
+                  <td><code>ptr</code> (NUL-terminated UTF-8)</td>
+                  <td><code>""</code> (null/empty)</td>
+                  <td>Double-quoted UTF-8 text (<code>"élève"</code>). Supports <code>+</code> concatenation and lexicographic comparison.</td>
+                </tr>
+                <tr>
+                  <td><code>Tableau[lo..hi] de T</code></td>
+                  <td><code>[N x T]</code></td>
+                  <td>Zero-initialized (<code>llvm.memset</code>)</td>
+                  <td>Compile-time integer bounds (literals or previously declared integer <code>Const</code>), with <code>hi &ge; lo</code>. Bounds may be 0-based, 1-based, or negative (e.g., <code>Tableau[-3..3] de Entier</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Multi-Dimensional Arrays &amp; Indexing</h3>
+          <p>
+            Multi-dimensional arrays such as <code>Tableau[1..3, 1..4] de Réel</code> desugar into nested array types (<code>Tableau[1..3] de Tableau[1..4] de Réel</code>). Both indexing syntaxes—<code>m[i, j]</code> and <code>m[i][j]</code>—are valid and identical.
+          </p>
+          <ul>
+            <li><strong>Constant declarations</strong>: <code>Const N = 10</code> or <code>TITRE = "Tri"</code> support literal values (integer, negative integer, real, string, char, boolean). Prior integer constants can define array bounds.</li>
+            <li><strong>Bounds checking</strong>: Every array access computes <code>offset = index - lo</code> and performs a single unsigned check <code>offset &lt; (hi - lo + 1)</code>, trapping via <code>algo_error_bounds</code> on any out-of-range index.</li>
+            <li><strong>Whole-array rules</strong>: Arrays are always passed by reference to subprograms, and whole-array assignment (<code>t1 ← t2</code>) is forbidden; copy element-by-element instead.</li>
+          </ul>
+        </section>
+
+        <!-- 07. OPERATORS & PRECEDENCE -->
+        <section class="doc-section" id="operators" data-section-title="Operators & Precedence">
+          <div class="section-kicker">07 &bull; Language Guide</div>
+          <h2>Operators &amp; Precedence <a class="anchor-hash" href="#operators" aria-label="Link to Operators and Precedence">#</a></h2>
+          <p>
+            AlgoLang defines 8 operator precedence levels (from highest to lowest). Notice in particular that comparisons bind <em>tighter</em> than <code>et</code> and <code>ou</code>, matching mathematical intuition in expressions like <code>0 ≤ x et x ≤ 100</code>.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Level</th>
+                  <th>Operators</th>
+                  <th>Associativity</th>
+                  <th>Type Rules &amp; Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge--cobalt">1 (Highest)</span></td>
+                  <td><code>t[i]</code>, <code>f(x)</code></td>
+                  <td>Left</td>
+                  <td>Array indexing (<code>Entier</code> index) and subprogram / built-in calls.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">2</span></td>
+                  <td>Unary <code>-</code>, <code>+</code></td>
+                  <td>Right</td>
+                  <td>Applies to numeric types (<code>Entier</code> or <code>Réel</code>).</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">3</span></td>
+                  <td><code>*</code>, <code>/</code>, <code>div</code>, <code>mod</code></td>
+                  <td>Left</td>
+                  <td><code>/</code> always promotes operands to <code>Réel</code> and yields <code>Réel</code>. <code>div</code> and <code>mod</code> require <code>Entier</code> operands and trap at runtime on zero divisor.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">4</span></td>
+                  <td><code>+</code>, <code>-</code></td>
+                  <td>Left</td>
+                  <td>Numeric arithmetic (mixed <code>Entier</code> + <code>Réel</code> yields <code>Réel</code> via <code>IntToReal</code>). <code>+</code> also concatenates two <code>Chaîne</code> values.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--amber">5</span></td>
+                  <td><code>=</code>, <code>≠</code>, <code>&lt;</code>, <code>≤</code>, <code>&gt;</code>, <code>≥</code></td>
+                  <td><strong>Non-associative</strong></td>
+                  <td>Yields <code>Booléen</code>. Chained comparisons like <code>a &lt; b &lt; c</code> are syntax errors. Ordering is disallowed on <code>Booléen</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">6</span></td>
+                  <td><code>non</code></td>
+                  <td>Right</td>
+                  <td>Logical negation on <code>Booléen</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--emerald">7</span></td>
+                  <td><code>et</code></td>
+                  <td>Left</td>
+                  <td>Short-circuit logical AND (<code>et.droite</code> / <code>et.fin</code> PHI node): right-hand side is not evaluated if left-hand side is <code>Faux</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--emerald">8 (Lowest)</span></td>
+                  <td><code>ou</code></td>
+                  <td>Left</td>
+                  <td>Short-circuit logical OR (<code>ou.droite</code> / <code>ou.fin</code> PHI node): right-hand side is not evaluated if left-hand side is <code>Vrai</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <div class="callout-title">Short-Circuit Safety</div>
+            <p>
+              Because <code>et</code> and <code>ou</code> generate conditional branches rather than eager evaluation, expressions such as <code>Si i ≤ N et t[i] &gt; 0 Alors</code> safely avoid out-of-bounds array indexing when <code>i &gt; N</code>.
+            </p>
+          </div>
+        </section>
+
+        <!-- 08. CONTROL FLOW -->
+        <section class="doc-section" id="control-flow" data-section-title="Control Flow">
+          <div class="section-kicker">08 &bull; Language Guide</div>
+          <h2>Control Flow <a class="anchor-hash" href="#control-flow" aria-label="Link to Control Flow">#</a></h2>
+          <p>
+            Condition expressions in <code>Si</code>, <code>SinonSi</code>, <code>TantQue</code>, and <code>Jusqu'à</code> must strictly evaluate to <code>Booléen</code>—integers are never implicitly treated as booleans.
+          </p>
+
+          <div class="code-panel">
+            <div class="code-bar">
+              <span class="code-bar-title"><span class="lang-tag">ALGO</span> Conditionals &amp; Loops</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code data-lang="algo">// 1. Conditional branching (SinonSi and Sinon are optional)
+Si note ≥ 16 Alors
+    Écrire("Très bien")
+SinonSi note ≥ 10 Alors
+    Écrire("Admis")
+Sinon
+    Écrire("Ajourné")
+FinSi
+
+// 2. Counted loop (de or ←, a or à, optional Pas)
+Pour i de 10 à 1 Pas -2 Faire
+    Écrire(i)
+FinPour
+
+// 3. Pre-test while loop
+TantQue x &gt; 0 Faire
+    x ← x div 2
+FinTantQue
+
+// 4. Post-test repeat-until loop (stops when condition becomes Vrai)
+Répéter
+    Lire(n)
+Jusqu'à n ≥ 1 et n ≤ 10</code></pre>
+          </div>
+
+          <div class="callout callout--amber">
+            <div class="callout-title">Exact <code>Pour</code> Loop Semantics</div>
+            <p>
+              The loop counter, start bound, end bound, and <code>Pas</code> step must all have type <code>Entier</code>. Both the upper/lower bound and the <code>Pas</code> expression are evaluated <strong>exactly once</strong> before the loop begins. At each iteration, CodeGen checks the sign of the step: if <code>step &ge; 0</code> it continues while <code>i &le; end</code>; if <code>step &lt; 0</code> it continues while <code>i &ge; end</code>.
+            </p>
+          </div>
+        </section>
+
+        <!-- 09. SUBPROGRAMS & SCOPE -->
+        <section class="doc-section" id="subprograms" data-section-title="Subprograms & Scope">
+          <div class="section-kicker">09 &bull; Language Guide</div>
+          <h2>Subprograms &amp; Scope <a class="anchor-hash" href="#subprograms" aria-label="Link to Subprograms and Scope">#</a></h2>
+          <p>
+            AlgoLang supports value-returning <code>Fonction</code> definitions and void <code>Procédure</code> definitions. Subprogram headers and <code>Const</code> declarations are registered globally in a first pass, enabling <strong>forward calls</strong> and <strong>mutual recursion</strong> without forward prototypes.
+          </p>
+
+          <div class="code-panel">
+            <div class="code-bar">
+              <span class="code-bar-title"><span class="lang-tag">ALGO</span> By-Value, By-Reference (Var), &amp; Mutual Recursion</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code data-lang="algo">Algorithme SousProgrammes
+
+Procédure echanger(Var a, b : Entier)
+Var tmp : Entier
+Début
+    tmp ← a
+    a ← b
+    b ← tmp
+FinProcédure
+
+Fonction pair(n : Entier) : Booléen
+Début
+    Si n = 0 Alors Retourner Vrai FinSi
+    Retourner impair(n - 1)   // forward call to impair
+FinFonction
+
+Fonction impair(n : Entier) : Booléen
+Début
+    Si n = 0 Alors Retourner Faux FinSi
+    Retourner pair(n - 1)     // mutual recursion
+FinFonction</code></pre>
+          </div>
+
+          <ul>
+            <li><strong>Pass-by-value vs. pass-by-reference (<code>Var</code>)</strong>: Scalar parameters default to pass-by-value. Prefixing a parameter group with <code>Var</code> (e.g. <code>Var a, b : Entier</code>) passes its stack address and requires an assignable variable (LValue) of the exact matching type at call sites.</li>
+            <li><strong>Arrays always pass by reference</strong>: Parameters of type <code>Tableau[..] de T</code> are always passed by pointer, with or without <code>Var</code>, and require exact type &amp; bound compatibility.</li>
+            <li><strong>Strict local variable scope</strong>: <code>Var</code> declarations in the main <code>Algorithme</code> belong exclusively to the main algorithm—subprograms cannot access main's local variables, while global <code>Const</code> values are visible everywhere.</li>
+            <li><strong>Return enforcement</strong>: <code>Retourner expr</code> returns from a <code>Fonction</code>; bare <code>Retourner</code> returns early from a <code>Procédure</code>; using <code>Retourner</code> in the main algorithm is a compile-time error. If a <code>Fonction</code> reaches <code>FinFonction</code> without executing <code>Retourner</code>, it traps at runtime with exit code <code>2</code>.</li>
+            <li><strong>Closing keywords</strong>: Both <code>FinFonction</code>/<code>FinProcédure</code> and standalone <code>Fin</code> are accepted to close a subprogram body.</li>
+          </ul>
+        </section>
+
+        <!-- 10. I/O & BUILT-INS -->
+        <section class="doc-section" id="io-builtins" data-section-title="I/O & Built-ins">
+          <div class="section-kicker">10 &bull; Language Guide</div>
+          <h2>I/O &amp; Built-in Functions <a class="anchor-hash" href="#io-builtins" aria-label="Link to I/O and Built-ins">#</a></h2>
+          <p>
+            Console input/output and UTF-8 string utilities are backed by <code>runtime/algo_rt.c</code> (<code>libalgort.a</code>). On Windows, a constructor function sets both console input and output code pages to UTF-8 (<code>CP_UTF8</code>) before <code>main</code> runs.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Primitive</th>
+                  <th>Signature / Behavior</th>
+                  <th>Runtime Details (<code>algo_rt.c</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Écrire(e1, e2, &hellip;)</code></td>
+                  <td>Prints scalar expressions sequentially with <strong>no separator</strong> and writes a trailing newline (<code>\n</code> + flush).</td>
+                  <td>Formats <code>Entier</code> (<code>%lld</code>), <code>Réel</code> (<code>%.15g</code>), <code>Booléen</code> (<code>Vrai</code>/<code>Faux</code>), <code>Caractère</code>, and <code>Chaîne</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>Lire(v1, v2, &hellip;)</code></td>
+                  <td>Reads one or more scalar LValues from standard input (flushes <code>stdout</code> first).</td>
+                  <td>
+                    <code>Entier</code>/<code>Réel</code>/<code>Booléen</code> read whitespace-delimited tokens. <code>Réel</code> automatically converts the French decimal comma (<code>3,14</code> &rarr; <code>3.14</code>). <code>Booléen</code> accepts <code>Vrai</code>/<code>Faux</code>/<code>1</code>/<code>0</code> (case-insensitive). <code>Chaîne</code> skips leading whitespace and reads the rest of the line.
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>long(ch)</code></td>
+                  <td>Returns <code>Entier</code> count of UTF-8 characters (not raw bytes) in <code>ch</code>.</td>
+                  <td><code>long("élève")</code> returns <code>5</code> (skips UTF-8 continuation bytes <code>(b &amp; 0xC0) != 0x80</code>). Can be shadowed if you define your own <code>Fonction long</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 11. 8-STAGE COMPILER PIPELINE -->
+        <section class="doc-section" id="pipeline" data-section-title="8-Stage Compiler Pipeline">
+          <div class="section-kicker">11 &bull; Compiler &amp; Internals</div>
+          <h2>8-Stage Compiler Pipeline <a class="anchor-hash" href="#pipeline" aria-label="Link to 8-Stage Pipeline">#</a></h2>
+          <p>
+            Every <code>.algo</code> file flows through a deterministic 8-stage pipeline—from UTF-8 lexical folding and recursive-descent parsing through LLVM's <code>PassBuilder</code> and either native linking or instant ORC <code>LLJIT</code> execution.
+          </p>
+
+          <div class="diagram-frame">
+            <svg class="pipeline-svg" viewBox="0 0 1000 288" role="img" aria-label="AlgoLang 8-stage compiler architecture diagram from Lexer to Native Binary or ORC LLJIT">
+              <defs>
+                <marker id="arrowCobalt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cobalt)" />
+                </marker>
+                <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber-bright)" />
+                </marker>
+              </defs>
+
+              <!-- Top Row: Stages 1..4 -->
+              <!-- 1. Lexer -->
+              <rect x="12" y="20" width="214" height="88" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
+              <text x="26" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">01 &bull; src/Lexer.cpp</text>
+              <text x="26" y="65" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Lexer</text>
+              <text x="26" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="var(--ink-secondary)">UTF-8 fold, BOM, 2-word merge</text>
+
+              <line x1="226" y1="64" x2="256" y2="64" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
+
+              <!-- 2. Parser -->
+              <rect x="262" y="20" width="214" height="88" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
+              <text x="276" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">02 &bull; src/Parser.cpp</text>
+              <text x="276" y="65" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Parser</text>
+              <text x="276" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="var(--ink-secondary)">Recursive descent &rarr; AST</text>
+
+              <line x1="476" y1="64" x2="506" y2="64" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
+
+              <!-- 3. Sema -->
+              <rect x="512" y="20" width="214" height="88" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
+              <text x="526" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">03 &bull; src/Sema.cpp</text>
+              <text x="526" y="65" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Semantic Analysis</text>
+              <text x="526" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="var(--ink-secondary)">Types, IntToReal, non-cascading</text>
+
+              <line x1="726" y1="64" x2="756" y2="64" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
+
+              <!-- 4. CodeGen -->
+              <rect x="762" y="20" width="224" height="88" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
+              <text x="776" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">04 &bull; src/CodeGen.cpp</text>
+              <text x="776" y="65" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">LLVM IR CodeGen</text>
+              <text x="776" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="var(--ink-secondary)">IRBuilder, memset, bounds traps</text>
+
+              <!-- Vertical connector down from 04 to 05 -->
+              <path d="M 874 108 L 874 134 L 119 134 L 119 156" fill="none" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
+
+              <!-- Bottom Row: Stages 5..8 -->
+              <!-- 5. Optimizer -->
+              <rect x="12" y="162" width="214" height="92" rx="10" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.5" />
+              <text x="26" y="184" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--cobalt)">05 &bull; PassBuilder</text>
+              <text x="26" y="206" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">LLVM Optimizer</text>
+              <text x="26" y="226" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--ink-secondary)">-O0 .. -O3 (default -O2)</text>
+              <text x="26" y="242" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--ink-muted)">--emit-llvm stops here</text>
+
+              <line x1="226" y1="208" x2="256" y2="208" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
+
+              <!-- 6. TargetMachine -->
+              <rect x="262" y="162" width="214" height="92" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
+              <text x="276" y="184" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">06 &bull; TargetMachine</text>
+              <text x="276" y="206" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Code Generator</text>
+              <text x="276" y="226" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--ink-secondary)">Native machine object (.o)</text>
+              <text x="276" y="242" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--ink-muted)">-c stops here</text>
+
+              <line x1="476" y1="208" x2="506" y2="208" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
+
+              <!-- 7. Linker -->
+              <rect x="512" y="162" width="214" height="92" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
+              <text x="526" y="184" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">07 &bull; cc / gcc / clang</text>
+              <text x="526" y="206" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Linker</text>
+              <text x="526" y="226" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--ink-secondary)">Links libalgort.a + libm</text>
+              <text x="526" y="242" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--ink-muted)">8 MB stack on Windows</text>
+
+              <line x1="726" y1="208" x2="756" y2="208" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
+
+              <!-- 8. Native Binary / LLJIT -->
+              <rect x="762" y="150" width="224" height="52" rx="9" fill="var(--surface-subtle)" stroke="var(--cobalt)" stroke-width="1.5" />
+              <text x="776" y="172" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--cobalt)">08A &bull; algo build</text>
+              <text x="776" y="191" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700" fill="var(--ink)">Native Binary</text>
+
+              <rect x="762" y="212" width="224" height="52" rx="9" fill="var(--amber-soft)" stroke="var(--amber-bright)" stroke-width="1.5" />
+              <text x="776" y="234" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber-on-soft)">08B &bull; algo run</text>
+              <text x="776" y="253" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700" fill="var(--ink)">ORC LLJIT (In-Process)</text>
+
+              <!-- Direct JIT bypass arrow from Optimizer -->
+              <path d="M 190 254 L 190 274 L 740 274 L 740 238 L 756 238" fill="none" stroke="var(--amber-bright)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowAmber)" />
+            </svg>
+          </div>
+
+          <div class="stage-grid">
+            <div class="stage-item">
+              <div class="stage-item-head"><span class="stage-title">1. Lexer</span><span class="stage-num">src/Lexer.cpp</span></div>
+              <p>Skips UTF-8 BOM, strips <code>//</code> and <code>/* */</code> comments, folds Latin-1 accents to ASCII, distinguishes <code>1.5</code> from <code>1..10</code>, and merges same-line two-word keywords.</p>
+            </div>
+            <div class="stage-item">
+              <div class="stage-item-head"><span class="stage-title">2. Parser</span><span class="stage-num">src/Parser.cpp</span></div>
+              <p>Hand-written recursive descent parser implementing the 8 precedence tiers, <code>t[i, j]</code> desugaring, and French syntax error diagnostics.</p>
+            </div>
+            <div class="stage-item">
+              <div class="stage-item-head"><span class="stage-title">3. Semantic Analysis</span><span class="stage-num">src/Sema.cpp</span></div>
+              <p>Registers global <code>Const</code> and <code>Subprogram</code> headers for mutual recursion, inserts <code>IntToReal</code> coercions, enforces <code>Var</code>/array LValues, and recovers cleanly via <code>TypeKind::Error</code>.</p>
+            </div>
+            <div class="stage-item">
+              <div class="stage-item-head"><span class="stage-title">4. CodeGen</span><span class="stage-num">src/CodeGen.cpp</span></div>
+              <p>Places all <code>alloca</code>s in entry blocks (enabling <code>mem2reg</code>), emits <code>llvm.memset</code> for arrays, short-circuits <code>et</code>/<code>ou</code>, checks bounds &amp; zero division, and verifies the module.</p>
+            </div>
+            <div class="stage-item">
+              <div class="stage-item-head"><span class="stage-title">5. Optimizer</span><span class="stage-num">src/main.cpp</span></div>
+              <p>Runs LLVM's new Pass Manager (<code>PassBuilder</code>) at <code class="nw">-O0</code> through <code class="nw">-O3</code> (default <code class="nw">-O2</code>). <code class="nw">algo ir</code> / <code class="nw">--emit-llvm</code> outputs IR immediately after this stage.</p>
+            </div>
+            <div class="stage-item">
+              <div class="stage-item-head"><span class="stage-title">6. Code Generator</span><span class="stage-num">TargetMachine</span></div>
+              <p>Lowers optimized IR to host native object code (<code>.o</code>) using PIC relocation via <code>TargetMachine::addPassesToEmitFile</code>.</p>
+            </div>
+            <div class="stage-item">
+              <div class="stage-item-head"><span class="stage-title">7. Linker</span><span class="stage-num">libalgort.a</span></div>
+              <p>Invokes <code>cc</code>, <code>gcc</code>, or <code>clang</code> to link the object file with <code>libalgort.a</code> and <code class="nw">-lm</code> (plus <code class="nw">-Wl,--stack,8388608</code> on Windows), then deletes temporary <code>.o</code>.</p>
+            </div>
+            <div class="stage-item">
+              <div class="stage-item-head"><span class="stage-title">8. Native Binary / ORC LLJIT</span><span class="stage-num">algo run</span></div>
+              <p><code class="nw">algo build</code> writes a standalone native binary; <code class="nw">algo run</code> binds <code>algo_*</code> runtime symbols into an <code>LLJIT</code> dylib and invokes <code>__algo_jit_main</code> in-process.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 12. INTERACTIVE ALGO -> LLVM IR & OUTPUT EXPLORER -->
+        <section class="doc-section" id="ir-explorer" data-section-title="Interactive IR Explorer">
+          <div class="section-kicker">12 &bull; Compiler &amp; Internals</div>
+          <h2>Interactive Algo &rarr; LLVM IR &amp; Output Explorer <a class="anchor-hash" href="#ir-explorer" aria-label="Link to Interactive IR Explorer">#</a></h2>
+          <p>
+            Inspect real LLVM IR emitted directly by <code>algoc</code>. Switch between canonical examples, toggle live between <strong>Unicode</strong> (<code class="nw">← ≠ ≤ ≥ à</code>) and <strong>ASCII</strong> (<code class="nw">&lt;- &lt;&gt; &lt;= &gt;= a</code>) spellings, and compare unoptimized <code class="nw">-O0</code> IR against <code class="nw">-O2</code> optimization passes.
+          </p>
+
+          <div class="explorer-shell" id="irExplorer">
+            <div class="explorer-toolbar">
+              <div class="explorer-tabs" role="tablist" aria-label="AlgoLang compiler examples">
+                <button class="exp-tab" type="button" role="tab" aria-selected="true" tabindex="0" data-example="factorielle">Factorielle</button>
+                <button class="exp-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-example="max">Max (-O0 vs -O2)</button>
+                <button class="exp-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-example="tableaux">Tableaux (Tri à bulles)</button>
+                <button class="exp-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-example="chaines">Chaînes &amp; UTF-8</button>
+              </div>
+
+              <div class="explorer-controls">
+                <div class="seg-group" role="group" aria-label="Source spelling mode">
+                  <button class="seg-btn" type="button" data-spelling="unicode" aria-pressed="true" title="Unicode symbols &amp; French accents">Unicode (← à)</button>
+                  <button class="seg-btn" type="button" data-spelling="ascii" aria-pressed="false" title="ASCII equivalents">ASCII (&lt;- a)</button>
+                </div>
+                <div class="seg-group" role="group" aria-label="LLVM Optimization level">
+                  <button class="seg-btn seg-btn--ir" type="button" data-opt="O0" aria-pressed="true">-O0</button>
+                  <button class="seg-btn seg-btn--ir" type="button" data-opt="O2" aria-pressed="false">-O2</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="explorer-panes">
+              <div class="exp-pane">
+                <div class="exp-pane-head">
+                  <span id="expSrcFilename"><span class="lang-tag">ALGO</span> factorielle.algo</span>
+                  <button class="copy-btn" type="button" id="copyExpSrc">Copy Algo</button>
+                </div>
+                <pre><code id="expSrcCode"></code></pre>
+              </div>
+              <div class="exp-pane">
+                <div class="exp-pane-head">
+                  <span id="expIrLabel"><span class="lang-tag lang-tag--green">LLVM IR</span> algo ir -O0</span>
+                  <button class="copy-btn" type="button" id="copyExpIr">Copy IR</button>
+                </div>
+                <pre><code id="expIrCode"></code></pre>
+              </div>
+            </div>
+
+            <div class="exp-insight">
+              <span class="exp-insight-tag" id="expInsightBadge">-O0 IR</span>
+              <span id="expInsightText"></span>
+            </div>
+
+            <div class="exp-terminal">
+              <div class="exp-term-cmd">
+                <span id="expTermCmd">$ algo run examples/factorielle.algo</span>
+                <span class="badge badge--emerald">exit 0</span>
+              </div>
+              <pre class="exp-term-out" id="expTermOut"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 13. DIAGNOSTICS & RUNTIME ERRORS -->
+        <section class="doc-section" id="diagnostics" data-section-title="Diagnostics & Runtime Errors">
+          <div class="section-kicker">13 &bull; Compiler &amp; Internals</div>
+          <h2>Diagnostics, Exit Codes &amp; Runtime Errors <a class="anchor-hash" href="#diagnostics" aria-label="Link to Diagnostics and Runtime Errors">#</a></h2>
+          <p>
+            AlgoLang reports every error in clear French with exact source coordinates (<code>fichier.algo:ligne:colonne: erreur : &hellip;</code>). While lexical and syntax errors halt at the first invalid token, semantic analysis (<code>Sema</code>) uses non-cascading error recovery to report multiple independent mistakes in one pass.
+          </p>
+
+          <h3>Exit Codes</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Exit Code</th>
+                  <th>Phase</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge--emerald">0</span></td>
+                  <td>Success</td>
+                  <td>Compilation or execution completed without errors.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--amber">1</span></td>
+                  <td>Compile-time or <code>Lire</code></td>
+                  <td>Lexical, syntax, or semantic error during compilation; or invalid standard input passed to <code>Lire</code> at runtime.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--crimson">2</span></td>
+                  <td>Runtime Trap</td>
+                  <td>Array index out of bounds, integer <code>div</code>/<code>mod</code> by zero, or a <code>Fonction</code> terminating without executing <code>Retourner</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>French Error Messages Reference</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>Sample Diagnostic Message</th>
+                  <th>Trigger Condition</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge--cobalt">Lexer</span></td>
+                  <td><code>un Caractère doit être un caractère ASCII</code></td>
+                  <td>Non-ASCII byte inside single-quoted <code>'...'</code> literal.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">Parser</span></td>
+                  <td><code>instruction attendu, mais trouvé « &lt; »</code></td>
+                  <td>Chained comparison such as <code>a &lt; b &lt; c</code> or unexpected token.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">Sema</span></td>
+                  <td><code>impossible de modifier une constante</code></td>
+                  <td>Assigning to a symbol declared with <code>Const</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">Sema</span></td>
+                  <td><code>« div » et « mod » attendent des Entiers</code></td>
+                  <td>Using <code>div</code> or <code>mod</code> with <code>Réel</code> or non-integer operands.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">Sema</span></td>
+                  <td><code>les Booléens ne s'ordonnent pas</code></td>
+                  <td>Applying <code>&lt;</code>, <code>≤</code>, <code>&gt;</code>, or <code>≥</code> to <code>Booléen</code> expressions.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">Sema</span></td>
+                  <td><code>l'affectation d'un tableau entier n'est pas permise</code></td>
+                  <td>Direct assignment <code>t1 ← t2</code> where <code>t1</code> is a <code>Tableau</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--cobalt">Sema</span></td>
+                  <td><code>argument 1 de « f » : une variable est attendue</code></td>
+                  <td>Passing a literal or expression to a <code>Var</code> or <code>Tableau</code> parameter.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--amber">Runtime (1)</span></td>
+                  <td><code>erreur d'exécution : saisie invalide (un Entier attendu)</code></td>
+                  <td>Invalid token supplied to <code>Lire(...)</code> on stdin.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--crimson">Runtime (2)</span></td>
+                  <td><code>erreur d'exécution (ligne 10) : indice 4 hors des bornes [1..3]</code></td>
+                  <td><code>algo_error_bounds</code> triggered when accessing outside <code>[lo..hi]</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--crimson">Runtime (2)</span></td>
+                  <td><code>erreur d'exécution (ligne 4) : division par zéro</code></td>
+                  <td><code>algo_error_div_zero</code> triggered when right operand of <code>div</code>/<code>mod</code> is <code>0</code>.</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge--crimson">Runtime (2)</span></td>
+                  <td><code>erreur d'exécution : la fonction « f » (ligne 3) s'est terminée sans « Retourner »</code></td>
+                  <td><code>algo_error_no_return</code> reached at the end of a non-void <code>Fonction</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="docs-footer">
+          <div class="docs-footer-brand">
+            <img src="./assets/algo.svg" alt="AlgoLang emblem" />
+            <span><strong>AlgoLang</strong> &mdash; Compiled French <em>Algorithmique</em> on LLVM 18+</span>
+          </div>
+          <div class="docs-footer-links">
+            <a href="#overview">Top</a>
+            <a href="#ir-explorer">IR Explorer</a>
+            <a href="https://github.com/YahyaElBaw/AlgoLang" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+          </div>
+        </footer>
+
+      </div>
+    </main>
+
+    <!-- Right "On This Page" Mini-TOC -->
+    <aside class="toc-col" aria-label="On this page">
+      <div class="toc-title">On This Page</div>
+      <ul class="toc-list" id="tocList">
+        <li><a class="toc-link is-active" href="#overview">Overview</a></li>
+        <li><a class="toc-link" href="#installation">Installation</a></li>
+        <li><a class="toc-link" href="#cli">Quick Start &amp; CLI</a></li>
+        <li><a class="toc-link" href="#ide-extension">IDE Extension</a></li>
+        <li><a class="toc-link" href="#lexical-rules">Lexical Rules &amp; Spelling</a></li>
+        <li><a class="toc-link" href="#types-arrays">Types &amp; Arrays</a></li>
+        <li><a class="toc-link" href="#operators">Operators &amp; Precedence</a></li>
+        <li><a class="toc-link" href="#control-flow">Control Flow</a></li>
+        <li><a class="toc-link" href="#subprograms">Subprograms &amp; Scope</a></li>
+        <li><a class="toc-link" href="#io-builtins">I/O &amp; Built-ins</a></li>
+        <li><a class="toc-link" href="#pipeline">8-Stage Pipeline</a></li>
+        <li><a class="toc-link" href="#ir-explorer">Interactive IR Explorer</a></li>
+        <li><a class="toc-link" href="#diagnostics">Diagnostics &amp; Errors</a></li>
+      </ul>
+
+      <div class="toc-meta">
+        <a href="https://github.com/YahyaElBaw/AlgoLang" target="_blank" rel="noopener noreferrer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.37.5 0 5.78 0 12.292c0 5.211 3.438 9.63 8.205 11.188.6.111.82-.254.82-.567 0-.28-.01-1.022-.015-2.005-3.338.711-4.042-1.582-4.042-1.582-.546-1.361-1.335-1.725-1.335-1.725-1.087-.731.084-.716.084-.716 1.205.082 1.838 1.215 1.838 1.215 1.07 1.803 2.809 1.282 3.495.981.108-.763.417-1.282.76-1.577-2.665-.295-5.466-1.309-5.466-5.827 0-1.287.465-2.339 1.235-3.164-.135-.298-.54-1.497.105-3.121 0 0 1.005-.316 3.3 1.209.96-.262 1.98-.392 3-.398 1.02.006 2.04.136 3 .398 2.28-1.525 3.285-1.209 3.285-1.209.645 1.624.24 2.823.12 3.121.765.825 1.23 1.877 1.23 3.164 0 4.53-2.805 5.527-5.475 5.817.42.354.81 1.077.81 2.182 0 1.578-.015 2.846-.015 3.229 0 .309.21.678.825.56C20.565 21.917 24 17.495 24 12.292 24 5.78 18.627.5 12 .5z"/>
+          </svg>
+          YahyaElBaw/AlgoLang
+        </a>
+        <a href="#ir-explorer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
+          </svg>
+          Try Interactive IR
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="search-modal">
+      <div class="search-input-row">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--cobalt);flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input class="search-input" id="searchInput" type="search" placeholder="Search keywords, types, CLI flags, LLVM IR, errors (accent-insensitive)..." autocomplete="off" />
+        <button class="copy-btn" type="button" id="closeSearchBtn" aria-label="Close search">ESC</button>
+      </div>
+      <div class="search-results" id="searchResults" role="listbox"></div>
+      <div class="search-foot">
+        <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> navigate &nbsp;&bull;&nbsp; <kbd>Enter</kbd> jump</span>
+        <span>Accent-insensitive just like <code>Lexer.cpp</code></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------------
+         1. Utilities: HTML Escape & Syntax Highlighters
+      --------------------------------------------------------------- */
+      function escHtml(s) {
+        return s
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function foldLatin(s) {
+        return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      }
+
+      var ALGO_KWS = new Set([
+        'algorithme', 'const', 'var', 'debut', 'fin', 'de',
+        'si', 'alors', 'sinon', 'sinonsi', 'finsi',
+        'tantque', 'faire', 'fintantque',
+        'pour', 'pas', 'finpour',
+        'repeter', 'jusqua',
+        'fonction', 'finfonction', 'procedure', 'finprocedure',
+        'retourner', 'lire', 'ecrire',
+        'et', 'ou', 'non', 'div', 'mod', 'vrai', 'faux'
+      ]);
+      var ALGO_TYPES = new Set(['entier', 'reel', 'booleen', 'caractere', 'chaine', 'tableau']);
+
+      function highlightAlgo(raw) {
+        // Token-by-token scanner so HTML tags are never injected inside strings/comments
+        var out = '';
+        var i = 0, n = raw.length;
+        var inPourHeader = false;
+        while (i < n) {
+          var ch = raw[i];
+          if (ch === '\n') inPourHeader = false;
+          // Line comment
+          if (ch === '/' && raw[i + 1] === '/') {
+            var end = raw.indexOf('\n', i);
+            if (end === -1) end = n;
+            out += '<span class="tk-cmt">' + escHtml(raw.slice(i, end)) + '</span>';
+            i = end;
+            continue;
+          }
+          // Block comment
+          if (ch === '/' && raw[i + 1] === '*') {
+            var close = raw.indexOf('*/', i + 2);
+            end = close === -1 ? n : close + 2;
+            out += '<span class="tk-cmt">' + escHtml(raw.slice(i, end)) + '</span>';
+            i = end;
+            continue;
+          }
+          // String literal
+          if (ch === '"') {
+            var j = i + 1;
+            while (j < n && raw[j] !== '"' && raw[j] !== '\n') {
+              if (raw[j] === '\\' && j + 1 < n) j += 2;
+              else j++;
+            }
+            if (j < n && raw[j] === '"') j++;
+            out += '<span class="tk-str">' + escHtml(raw.slice(i, j)) + '</span>';
+            i = j;
+            continue;
+          }
+          // Char literal (avoid capturing apostrophe inside Jusqu'à)
+          if (ch === "'" && (i === 0 || !/[a-zA-Z]/.test(raw[i - 1]))) {
+            var k = i + 1;
+            if (k < n && raw[k] === '\\') k += 2;
+            else k++;
+            if (k < n && raw[k] === "'") k++;
+            out += '<span class="tk-str">' + escHtml(raw.slice(i, k)) + '</span>';
+            i = k;
+            continue;
+          }
+          // Numbers
+          if (/[0-9]/.test(ch)) {
+            var m = raw.slice(i).match(/^\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/);
+            if (m) {
+              out += '<span class="tk-num">' + escHtml(m[0]) + '</span>';
+              i += m[0].length;
+              continue;
+            }
+          }
+          // Words (UTF-8 letters including accented + Jusqu'à)
+          if (/[A-Za-z_\u00C0-\u00FF]/.test(ch)) {
+            var wm = raw.slice(i).match(/^(?:[jJ][uU][sS][qQ][uU]['\u2019][aA\u00E0\u00C0]|[A-Za-z_\u00C0-\u00FF][A-Za-z0-9_\u00C0-\u00FF]*)/);
+            if (wm) {
+              var word = wm[0];
+              var folded = foldLatin(word).replace(/['\u2019]/g, '');
+              var isPourBoundA = (word === 'à' || word === 'À' || (inPourHeader && (word === 'a' || word === 'A')));
+              if (folded === 'pour') inPourHeader = true;
+              if (folded === 'faire') inPourHeader = false;
+              if (ALGO_TYPES.has(folded)) {
+                out += '<span class="tk-type">' + escHtml(word) + '</span>';
+              } else if (ALGO_KWS.has(folded) || isPourBoundA) {
+                out += '<span class="tk-kw">' + escHtml(word) + '</span>';
+              } else if (raw[i + word.length] === '(') {
+                out += '<span class="tk-fn">' + escHtml(word) + '</span>';
+              } else {
+                out += escHtml(word);
+              }
+              i += word.length;
+              continue;
+            }
+          }
+          // Operators
+          if (raw.slice(i, i + 2) === '<-' || raw.slice(i, i + 2) === ':=' || raw.slice(i, i + 2) === '<>' ||
+              raw.slice(i, i + 2) === '!=' || raw.slice(i, i + 2) === '<=' || raw.slice(i, i + 2) === '>=') {
+            out += '<span class="tk-op">' + escHtml(raw.slice(i, i + 2)) + '</span>';
+            i += 2;
+            continue;
+          }
+          if (ch === '\u2190' || ch === '\u2260' || ch === '\u2264' || ch === '\u2265') {
+            out += '<span class="tk-op">' + escHtml(ch) + '</span>';
+            i++;
+            continue;
+          }
+          out += escHtml(ch);
+          i++;
+        }
+        return out;
+      }
+
+      var IR_KWS = new Set([
+        'define', 'declare', 'internal', 'private', 'unnamed_addr', 'local_unnamed_addr',
+        'constant', 'zeroinitializer', 'noundef', 'nonnull', 'inbounds', 'align',
+        'alloca', 'store', 'load', 'call', 'tail', 'ret', 'br', 'label', 'unreachable',
+        'icmp', 'fcmp', 'sgt', 'sge', 'slt', 'sle', 'eq', 'ne', 'ult', 'ugt',
+        'select', 'add', 'sub', 'mul', 'sdiv', 'srem', 'fadd', 'fsub', 'fmul', 'fdiv',
+        'getelementptr', 'zext', 'trunc', 'sitofp', 'phi', 'lshr', 'and', 'to', 'attributes'
+      ]);
+      var IR_TYPES = new Set(['i1', 'i8', 'i32', 'i64', 'double', 'ptr', 'void']);
+
+      function highlightIR(raw) {
+        var lines = raw.split('\n');
+        return lines.map(function (line) {
+          // Split trailing ; comment if outside string
+          var cmtIdx = -1, inStr = false;
+          for (var c = 0; c < line.length; c++) {
+            if (line[c] === '"' && line[c - 1] !== '\\') inStr = !inStr;
+            if (!inStr && line[c] === ';') { cmtIdx = c; break; }
+          }
+          var codePart = cmtIdx === -1 ? line : line.slice(0, cmtIdx);
+          var cmtPart = cmtIdx === -1 ? '' : line.slice(cmtIdx);
+
+          // Label definition at line start
+          var labelMatch = codePart.match(/^([A-Za-z0-9_.]+:)(.*)$/);
+          var formatted = '';
+          if (labelMatch) {
+            formatted += '<span class="tk-lbl">' + escHtml(labelMatch[1]) + '</span>';
+            codePart = labelMatch[2];
+          }
+
+          var idx = 0, len = codePart.length;
+          while (idx < len) {
+            var ch = codePart[idx];
+            if (ch === '"') {
+              var end = idx + 1;
+              while (end < len && codePart[end] !== '"') {
+                if (codePart[end] === '\\' && end + 1 < len) end += 2;
+                else end++;
+              }
+              if (end < len) end++;
+              formatted += '<span class="tk-str">' + escHtml(codePart.slice(idx, end)) + '</span>';
+              idx = end;
+              continue;
+            }
+            if (ch === '%' || ch === '@') {
+              var gm = codePart.slice(idx).match(/^[@%][A-Za-z0-9_.-]+/);
+              if (gm) {
+                formatted += '<span class="' + (ch === '@' ? 'tk-fn' : 'tk-reg') + '">' + escHtml(gm[0]) + '</span>';
+                idx += gm[0].length;
+                continue;
+              }
+            }
+            if (/[A-Za-z_]/.test(ch)) {
+              var wm = codePart.slice(idx).match(/^[A-Za-z_][A-Za-z0-9_.]*/);
+              if (wm) {
+                var w = wm[0];
+                if (IR_TYPES.has(w)) formatted += '<span class="tk-type">' + escHtml(w) + '</span>';
+                else if (IR_KWS.has(w)) formatted += '<span class="tk-kw">' + escHtml(w) + '</span>';
+                else formatted += escHtml(w);
+                idx += w.length;
+                continue;
+              }
+            }
+            if (/[0-9]/.test(ch)) {
+              var nm = codePart.slice(idx).match(/^\d+(?:\.\d+)?(?:e[+-]?\d+)?/);
+              if (nm) {
+                formatted += '<span class="tk-num">' + escHtml(nm[0]) + '</span>';
+                idx += nm[0].length;
+                continue;
+              }
+            }
+            formatted += escHtml(ch);
+            idx++;
+          }
+          if (cmtPart) {
+            formatted += '<span class="tk-cmt">' + escHtml(cmtPart) + '</span>';
+          }
+          return formatted;
+        }).join('\n');
+      }
+
+      function highlightShell(raw) {
+        return raw.split('\n').map(function (line) {
+          var hashIdx = line.indexOf('#');
+          var cmd = hashIdx === -1 ? line : line.slice(0, hashIdx);
+          var cmt = hashIdx === -1 ? '' : line.slice(hashIdx);
+          var styled = escHtml(cmd)
+            .replace(/^(\s*)(algo|algoc|sudo|pacman|powershell|cmake|brew|cd|vsce|code|\.\/[a-zA-Z0-9_./-]+)\b/, '$1<span class="tk-kw">$2</span>')
+            .replace(/(\s)(--?[A-Za-z0-9_-]+)/g, '$1<span class="tk-flag">$2</span>');
+          if (cmt) styled += '<span class="tk-cmt">' + escHtml(cmt) + '</span>';
+          return styled;
+        }).join('\n');
+      }
+
+      // Highlight all static code blocks
+      document.querySelectorAll('pre code[data-lang]').forEach(function (el) {
+        var raw = el.textContent;
+        el.dataset.raw = raw;
+        var lang = el.getAttribute('data-lang');
+        if (lang === 'algo') el.innerHTML = highlightAlgo(raw);
+        else if (lang === 'sh') el.innerHTML = highlightShell(raw);
+      });
+
+      /* ---------------------------------------------------------------
+         2. Theme Toggle (Light / Dark) with localStorage
+      --------------------------------------------------------------- */
+      var themeBtn = document.getElementById('themeToggleBtn');
+      function syncThemeButton() {
+        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      }
+      syncThemeButton();
+
+      themeBtn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try { localStorage.setItem('algo-docs-theme', next); } catch (e) {}
+        syncThemeButton();
+      });
+
+      /* ---------------------------------------------------------------
+         3. Mobile Navigation Drawer
+      --------------------------------------------------------------- */
+      var sidebar = document.getElementById('leftSidebar');
+      var drawerBackdrop = document.getElementById('drawerBackdrop');
+      var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      var closeMobileMenuBtn = document.getElementById('closeMobileMenuBtn');
+
+      var lastFocusedBeforeDrawer = null;
+      function setDrawerOpen(open) {
+        if (open) lastFocusedBeforeDrawer = document.activeElement;
+        sidebar.classList.toggle('is-open', open);
+        drawerBackdrop.classList.toggle('is-open', open);
+        mobileMenuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          setTimeout(function () { closeMobileMenuBtn.focus(); }, 20);
+        } else if (lastFocusedBeforeDrawer && typeof lastFocusedBeforeDrawer.focus === 'function') {
+          lastFocusedBeforeDrawer.focus();
+          lastFocusedBeforeDrawer = null;
+        }
+      }
+
+      mobileMenuBtn.addEventListener('click', function () { setDrawerOpen(true); });
+      closeMobileMenuBtn.addEventListener('click', function () { setDrawerOpen(false); });
+      drawerBackdrop.addEventListener('click', function () { setDrawerOpen(false); });
+      sidebar.querySelectorAll('.nav-link').forEach(function (lnk) {
+        lnk.addEventListener('click', function () {
+          if (window.innerWidth < 960) setDrawerOpen(false);
+        });
+      });
+
+      /* ---------------------------------------------------------------
+         4. Copy-to-Clipboard Buttons
+      --------------------------------------------------------------- */
+      function copyText(text, btn) {
+        function confirm() {
+          var prev = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.classList.add('is-copied');
+          setTimeout(function () {
+            btn.textContent = prev;
+            btn.classList.remove('is-copied');
+          }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(confirm).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          confirm();
+        }
+      }
+
+      document.querySelectorAll('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = btn.closest('.code-panel');
+          var code = panel ? panel.querySelector('pre code') : null;
+          if (!code) return;
+          copyText(code.dataset.raw || code.textContent, btn);
+        });
+      });
+
+      /* ---------------------------------------------------------------
+         5. Tablists (OS Installation Tabs + Arrow-Key Navigation)
+      --------------------------------------------------------------- */
+      function initTablist(tablistSelector, onActivate) {
+        var list = document.querySelector(tablistSelector);
+        if (!list) return;
+        var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+        function activate(tab, focusTab) {
+          tabs.forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.setAttribute('tabindex', active ? '0' : '-1');
+          });
+          if (focusTab) tab.focus();
+          onActivate(tab);
+        }
+        tabs.forEach(function (tab, idx) {
+          tab.addEventListener('click', function () { activate(tab, false); });
+          tab.addEventListener('keydown', function (e) {
+            var nextIdx = null;
+            if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = tabs.length - 1;
+            if (nextIdx !== null) {
+              e.preventDefault();
+              activate(tabs[nextIdx], true);
+            }
+          });
+        });
+      }
+
+      var osPanels = document.querySelectorAll('.os-panel');
+      initTablist('.os-tablist', function (tab) {
+        osPanels.forEach(function (p) { p.classList.remove('is-active'); });
+        var target = document.getElementById(tab.getAttribute('aria-controls'));
+        if (target) target.classList.add('is-active');
+      });
+
+      /* ---------------------------------------------------------------
+         6. Interactive "Algo -> LLVM IR & Output" Explorer
+      --------------------------------------------------------------- */
+      var EXAMPLES = {
+        factorielle: {
+          filename: 'examples/factorielle.algo',
+          cmd: '$ algo run examples/factorielle.algo',
+          output: 'Donnez n : \n5          <-- stdin\n5! = 120',
+          unicode: [
+            'Algorithme Factorielle',
+            '',
+            'Fonction fact(n : Entier) : Entier',
+            'Var r, i : Entier',
+            'Début',
+            '    r ← 1',
+            '    Pour i de 2 à n Faire',
+            '        r ← r * i',
+            '    FinPour',
+            '    Retourner r',
+            'FinFonction',
+            '',
+            'Var n : Entier',
+            'Début',
+            '    Écrire("Donnez n : ")',
+            '    Lire(n)',
+            '    Écrire(n, "! = ", fact(n))',
+            'Fin'
+          ].join('\n'),
+          ascii: [
+            'Algorithme Factorielle',
+            '',
+            'Fonction fact(n : Entier) : Entier',
+            'Var r, i : Entier',
+            'Debut',
+            '    r <- 1',
+            '    Pour i de 2 a n Faire',
+            '        r <- r * i',
+            '    FinPour',
+            '    Retourner r',
+            'FinFonction',
+            '',
+            'Var n : Entier',
+            'Debut',
+            '    Ecrire("Donnez n : ")',
+            '    Lire(n)',
+            '    Ecrire(n, "! = ", fact(n))',
+            'Fin'
+          ].join('\n'),
+          irO0: [
+            '@0 = private unnamed_addr constant [5 x i8] c"fact\\00", align 1',
+            '@chaine = private unnamed_addr constant [12 x i8] c"Donnez n : \\00", align 1',
+            '@chaine.1 = private unnamed_addr constant [5 x i8] c"! = \\00", align 1',
+            '',
+            'define internal i64 @algo_fact(i64 %n) {',
+            'entree:',
+            '  %i = alloca i64, align 8',
+            '  %r = alloca i64, align 8',
+            '  %n1 = alloca i64, align 8',
+            '  store i64 %n, ptr %n1, align 8',
+            '  store i64 0, ptr %r, align 8',
+            '  store i64 0, ptr %i, align 8',
+            '  store i64 1, ptr %r, align 8',
+            '  %n2 = load i64, ptr %n1, align 8',
+            '  store i64 2, ptr %i, align 8',
+            '  br label %pour.cond',
+            '',
+            'pour.cond:',
+            '  %i3 = load i64, ptr %i, align 8',
+            '  %0 = icmp sge i64 %i3, %n2',
+            '  %1 = icmp sle i64 %i3, %n2',
+            '  %2 = select i1 true, i1 %1, i1 %0',
+            '  br i1 %2, label %pour.corps, label %finpour',
+            '',
+            'pour.corps:',
+            '  %r4 = load i64, ptr %r, align 8',
+            '  %i5 = load i64, ptr %i, align 8',
+            '  %3 = mul i64 %r4, %i5',
+            '  store i64 %3, ptr %r, align 8',
+            '  %4 = load i64, ptr %i, align 8',
+            '  %5 = add i64 %4, 1',
+            '  store i64 %5, ptr %i, align 8',
+            '  br label %pour.cond',
+            '',
+            'finpour:',
+            '  %r6 = load i64, ptr %r, align 8',
+            '  ret i64 %r6',
+            '',
+            'apres.retourner:',
+            '  call void @algo_error_no_return(ptr @0, i32 3)',
+            '  unreachable',
+            '}',
+            '',
+            'define i32 @main() {',
+            'entree:',
+            '  %n = alloca i64, align 8',
+            '  store i64 0, ptr %n, align 8',
+            '  call void @algo_write_str(ptr @chaine)',
+            '  call void @algo_write_newline()',
+            '  %0 = call i64 @algo_read_int()',
+            '  store i64 %0, ptr %n, align 8',
+            '  %n1 = load i64, ptr %n, align 8',
+            '  call void @algo_write_int(i64 %n1)',
+            '  call void @algo_write_str(ptr @chaine.1)',
+            '  %n2 = load i64, ptr %n, align 8',
+            '  %1 = call i64 @algo_fact(i64 %n2)',
+            '  call void @algo_write_int(i64 %1)',
+            '  call void @algo_write_newline()',
+            '  ret i32 0',
+            '}'
+          ].join('\n'),
+          irO2: [
+            '@chaine = private unnamed_addr constant [12 x i8] c"Donnez n : \\00", align 1',
+            '@chaine.1 = private unnamed_addr constant [5 x i8] c"! = \\00", align 1',
+            '',
+            'define noundef i32 @main() local_unnamed_addr {',
+            'entree:',
+            '  tail call void @algo_write_str(ptr nonnull @chaine)',
+            '  tail call void @algo_write_newline()',
+            '  %0 = tail call i64 @algo_read_int()',
+            '  tail call void @algo_write_int(i64 %0)',
+            '  tail call void @algo_write_str(ptr nonnull @chaine.1)',
+            '  %.not10.i = icmp slt i64 %0, 2',
+            '  br i1 %.not10.i, label %algo_fact.exit, label %pour.corps.i',
+            '',
+            'pour.corps.i:',
+            '  %i.012.i = phi i64 [ %2, %pour.corps.i ], [ 2, %entree ]',
+            '  %r.011.i = phi i64 [ %1, %pour.corps.i ], [ 1, %entree ]',
+            '  %1 = mul i64 %r.011.i, %i.012.i',
+            '  %2 = add i64 %i.012.i, 1',
+            '  %.not.i = icmp sgt i64 %2, %0',
+            '  br i1 %.not.i, label %algo_fact.exit, label %pour.corps.i',
+            '',
+            'algo_fact.exit:',
+            '  %r.0.lcssa.i = phi i64 [ 1, %entree ], [ %1, %pour.corps.i ]',
+            '  tail call void @algo_write_int(i64 %r.0.lcssa.i)',
+            '  tail call void @algo_write_newline()',
+            '  ret i32 0',
+            '}'
+          ].join('\n'),
+          insightO0: 'Every local variable is zero-initialized via entry-block allocas; the Pour loop emits explicit sign-aware direction checks and a dead-code @algo_error_no_return trap.',
+          insightO2: 'LLVM PassBuilder promotes allocas to SSA phi nodes, inlines @algo_fact straight into @main, and strips the unreachable @algo_error_no_return block.'
+        },
+        max: {
+          filename: 'examples/max.algo',
+          cmd: '$ algo run examples/max.algo',
+          output: '8',
+          unicode: [
+            'Algorithme MaxDemo',
+            '',
+            'Fonction max(a, b : Entier) : Entier',
+            'Début',
+            '    Si a > b Alors',
+            '        Retourner a',
+            '    Sinon',
+            '        Retourner b',
+            '    FinSi',
+            'FinFonction',
+            '',
+            'Début',
+            '    Écrire(max(3, 8))',
+            'Fin'
+          ].join('\n'),
+          ascii: [
+            'Algorithme MaxDemo',
+            '',
+            'Fonction max(a, b : Entier) : Entier',
+            'Debut',
+            '    Si a > b Alors',
+            '        Retourner a',
+            '    Sinon',
+            '        Retourner b',
+            '    FinSi',
+            'FinFonction',
+            '',
+            'Debut',
+            '    Ecrire(max(3, 8))',
+            'Fin'
+          ].join('\n'),
+          irO0: [
+            '@0 = private unnamed_addr constant [4 x i8] c"max\\00", align 1',
+            '',
+            'define internal i64 @algo_max(i64 %a, i64 %b) {',
+            'entree:',
+            '  %b2 = alloca i64, align 8',
+            '  %a1 = alloca i64, align 8',
+            '  store i64 %a, ptr %a1, align 8',
+            '  store i64 %b, ptr %b2, align 8',
+            '  %a3 = load i64, ptr %a1, align 8',
+            '  %b4 = load i64, ptr %b2, align 8',
+            '  %0 = icmp sgt i64 %a3, %b4',
+            '  br i1 %0, label %alors, label %sinon',
+            '',
+            'finsi:',
+            '  call void @algo_error_no_return(ptr @0, i32 3)',
+            '  unreachable',
+            '',
+            'alors:',
+            '  %a5 = load i64, ptr %a1, align 8',
+            '  ret i64 %a5',
+            '',
+            'sinon:',
+            '  %b6 = load i64, ptr %b2, align 8',
+            '  ret i64 %b6',
+            '}',
+            '',
+            'define i32 @main() {',
+            'entree:',
+            '  %0 = call i64 @algo_max(i64 3, i64 8)',
+            '  call void @algo_write_int(i64 %0)',
+            '  call void @algo_write_newline()',
+            '  ret i32 0',
+            '}'
+          ].join('\n'),
+          irO2: [
+            'define noundef i32 @main() local_unnamed_addr {',
+            'entree:',
+            '  tail call void @algo_write_int(i64 8)',
+            '  tail call void @algo_write_newline()',
+            '  ret i32 0',
+            '}',
+            '',
+            'declare void @algo_write_int(i64) local_unnamed_addr',
+            'declare void @algo_write_newline() local_unnamed_addr'
+          ].join('\n'),
+          insightO0: 'Notice the internal prefix @algo_max (preventing clashes with C symbols) and French block names (%entree, %alors, %sinon, %finsi).',
+          insightO2: 'At -O2, LLVM inlines @algo_max(3, 8), proves 3 > 8 is false, eliminates dead branches, and folds the entire call to tail call void @algo_write_int(i64 8)!'
+        },
+        tableaux: {
+          filename: 'tri_bulles.algo',
+          cmd: '$ algo run tri_bulles.algo',
+          output: '1\n3\n7\n9',
+          unicode: [
+            'Algorithme TriBulles',
+            'Const N = 4',
+            '',
+            'Procédure trier(Var t : Tableau[1..N] de Entier)',
+            'Var i, j, tmp : Entier',
+            'Début',
+            '    Pour i de 1 à N - 1 Faire',
+            '        Pour j de 1 à N - i Faire',
+            '            Si t[j] > t[j + 1] Alors',
+            '                tmp ← t[j]',
+            '                t[j] ← t[j + 1]',
+            '                t[j + 1] ← tmp',
+            '            FinSi',
+            '        FinPour',
+            '    FinPour',
+            'FinProcédure',
+            '',
+            'Var t : Tableau[1..N] de Entier',
+            '    i : Entier',
+            'Début',
+            '    t[1] ← 9; t[2] ← 3; t[3] ← 7; t[4] ← 1',
+            '    trier(t)',
+            '    Pour i de 1 à N Faire Écrire(t[i]) FinPour',
+            'Fin'
+          ].join('\n'),
+          ascii: [
+            'Algorithme TriBulles',
+            'Const N = 4',
+            '',
+            'Procedure trier(Var t : Tableau[1..N] de Entier)',
+            'Var i, j, tmp : Entier',
+            'Debut',
+            '    Pour i de 1 a N - 1 Faire',
+            '        Pour j de 1 a N - i Faire',
+            '            Si t[j] > t[j + 1] Alors',
+            '                tmp <- t[j]',
+            '                t[j] <- t[j + 1]',
+            '                t[j + 1] <- tmp',
+            '            FinSi',
+            '        FinPour',
+            '    FinPour',
+            'FinProcedure',
+            '',
+            'Var t : Tableau[1..N] de Entier',
+            '    i : Entier',
+            'Debut',
+            '    t[1] <- 9; t[2] <- 3; t[3] <- 7; t[4] <- 1',
+            '    trier(t)',
+            '    Pour i de 1 a N Faire Ecrire(t[i]) FinPour',
+            'Fin'
+          ].join('\n'),
+          irO0: [
+            'define internal void @algo_trier(ptr %t) {',
+            'entree:',
+            '  %tmp = alloca i64, align 8',
+            '  %j = alloca i64, align 8',
+            '  %i = alloca i64, align 8',
+            '  ; ...',
+            'pour.corps4:',
+            '  %j7 = load i64, ptr %j, align 8',
+            '  %decalage = sub i64 %j7, 1',
+            '  %7 = icmp ult i64 %decalage, 4',
+            '  br i1 %7, label %verif.ok, label %verif.echec',
+            '',
+            'verif.ok:',
+            '  %elem = getelementptr inbounds [4 x i64], ptr %t, i64 0, i64 %decalage',
+            '  %13 = load i64, ptr %elem, align 8',
+            '  ; ...',
+            '',
+            'verif.echec:',
+            '  call void @algo_error_bounds(i64 %j7, i64 1, i64 4, i32 9)',
+            '  unreachable',
+            '}',
+            '',
+            'define i32 @main() {',
+            'entree:',
+            '  %i = alloca i64, align 8',
+            '  %t = alloca [4 x i64], align 8',
+            '  call void @llvm.memset.p0.i64(ptr align 8 %t, i8 0, i64 32, i1 false)',
+            '  store i64 0, ptr %i, align 8',
+            '  ; ... t[1] <- 9; t[2] <- 3; t[3] <- 7; t[4] <- 1; trier(t)',
+            '}'
+          ].join('\n'),
+          irO2: [
+            'define noundef i32 @main() local_unnamed_addr {',
+            'algo_trier.exit:',
+            '  tail call void @algo_write_int(i64 1)',
+            '  tail call void @algo_write_newline()',
+            '  tail call void @algo_write_int(i64 3)',
+            '  tail call void @algo_write_newline()',
+            '  tail call void @algo_write_int(i64 7)',
+            '  tail call void @algo_write_newline()',
+            '  tail call void @algo_write_int(i64 9)',
+            '  tail call void @algo_write_newline()',
+            '  ret i32 0',
+            '}'
+          ].join('\n'),
+          insightO0: 'Arrays zero-initialize via @llvm.memset and pass by pointer (ptr %t). Every access emits a single unsigned bounds check (icmp ult %decalage, 4) trapping to @algo_error_bounds.',
+          insightO2: 'At -O2, SROA + loop unrolling + constant propagation evaluate the entire 4-element bubble sort at compile time, emitting four direct write calls for 1, 3, 7, 9!'
+        },
+        chaines: {
+          filename: 'chaines_utf8.algo',
+          cmd: '$ algo run chaines_utf8.algo',
+          output: 'élève brillant (5 car., 14 total)\nVrai | Vrai',
+          unicode: [
+            'Algorithme ChainesUTF8',
+            'Var s1, s2, msg : Chaîne',
+            '    n : Entier',
+            'Début',
+            '    s1 ← "élève"',
+            '    s2 ← " brillant"',
+            '    msg ← s1 + s2',
+            '    n ← long(s1)',
+            '    Écrire(msg, " (", n, " car., ", long(msg), " total)")',
+            '    Écrire("abc" < "abd", " | ", s1 = "élève")',
+            'Fin'
+          ].join('\n'),
+          ascii: [
+            'Algorithme ChainesUTF8',
+            'Var s1, s2, msg : Chaine',
+            '    n : Entier',
+            'Debut',
+            '    s1 <- "élève"',
+            '    s2 <- " brillant"',
+            '    msg <- s1 + s2',
+            '    n <- long(s1)',
+            '    Ecrire(msg, " (", n, " car., ", long(msg), " total)")',
+            '    Ecrire("abc" < "abd", " | ", s1 = "élève")',
+            'Fin'
+          ].join('\n'),
+          irO0: [
+            '@chaine = private unnamed_addr constant [8 x i8] c"\\C3\\A9l\\C3\\A8ve\\00", align 1',
+            '@chaine.1 = private unnamed_addr constant [10 x i8] c" brillant\\00", align 1',
+            '@chaine.5 = private unnamed_addr constant [4 x i8] c"abc\\00", align 1',
+            '@chaine.6 = private unnamed_addr constant [4 x i8] c"abd\\00", align 1',
+            '',
+            'define i32 @main() {',
+            'entree:',
+            '  %n = alloca i64, align 8',
+            '  %msg = alloca ptr, align 8',
+            '  %s2 = alloca ptr, align 8',
+            '  %s1 = alloca ptr, align 8',
+            '  ; ... initialize locals, store @chaine and @chaine.1',
+            '  %0 = call ptr @algo_str_concat(ptr %s11, ptr %s22)',
+            '  store ptr %0, ptr %msg, align 8',
+            '  %1 = call i64 @algo_str_len(ptr %s13)  ; UTF-8 codepoint count = 5',
+            '  store i64 %1, ptr %n, align 8',
+            '  ; ... Écrire(msg, " (", n, " car., ", long(msg), " total)")',
+            '  %3 = call i32 @algo_str_cmp(ptr @chaine.5, ptr @chaine.6)',
+            '  %4 = icmp slt i32 %3, 0',
+            '  %5 = zext i1 %4 to i32',
+            '  call void @algo_write_bool(i32 %5)',
+            '  ret i32 0',
+            '}'
+          ].join('\n'),
+          irO2: [
+            '@chaine.1 = private unnamed_addr constant [10 x i8] c" brillant\\00", align 1',
+            '@chaine.5 = private unnamed_addr constant [4 x i8] c"abc\\00", align 1',
+            '@chaine.6 = private unnamed_addr constant [4 x i8] c"abd\\00", align 1',
+            '@chaine.8 = private unnamed_addr constant [8 x i8] c"\\C3\\A9l\\C3\\A8ve\\00", align 1',
+            '',
+            'define noundef i32 @main() local_unnamed_addr {',
+            'entree:',
+            '  %0 = tail call ptr @algo_str_concat(ptr nonnull @chaine.8, ptr nonnull @chaine.1)',
+            '  %1 = tail call i64 @algo_str_len(ptr nonnull @chaine.8)',
+            '  tail call void @algo_write_str(ptr %0)',
+            '  tail call void @algo_write_str(ptr nonnull @chaine.2)',
+            '  tail call void @algo_write_int(i64 %1)',
+            '  tail call void @algo_write_str(ptr nonnull @chaine.3)',
+            '  %2 = tail call i64 @algo_str_len(ptr %0)',
+            '  tail call void @algo_write_int(i64 %2)',
+            '  tail call void @algo_write_str(ptr nonnull @chaine.4)',
+            '  tail call void @algo_write_newline()',
+            '  %3 = tail call i32 @algo_str_cmp(ptr nonnull @chaine.5, ptr nonnull @chaine.6)',
+            '  %.lobit = lshr i32 %3, 31',
+            '  tail call void @algo_write_bool(i32 %.lobit)',
+            '  tail call void @algo_write_str(ptr nonnull @chaine.7)',
+            '  %4 = tail call i32 @algo_str_cmp(ptr nonnull @chaine.8, ptr nonnull @chaine.8)',
+            '  %5 = icmp eq i32 %4, 0',
+            '  %6 = zext i1 %5 to i32',
+            '  tail call void @algo_write_bool(i32 %6)',
+            '  tail call void @algo_write_newline()',
+            '  ret i32 0',
+            '}'
+          ].join('\n'),
+          insightO0: 'Notice "élève" is stored as 8 UTF-8 bytes ([8 x i8]), while @algo_str_len skips continuation bytes so long("élève") returns 5 characters.',
+          insightO2: 'At -O2, duplicate global constants merge (@chaine + @chaine.8) and sign-bit extraction (lshr i32 %3, 31) tests "abc" < "abd" without branching.'
+        }
+      };
+
+      var expState = { example: 'factorielle', spelling: 'unicode', opt: 'O0' };
+      var expSrcCode = document.getElementById('expSrcCode');
+      var expIrCode = document.getElementById('expIrCode');
+      var expSrcFilename = document.getElementById('expSrcFilename');
+      var expIrLabel = document.getElementById('expIrLabel');
+      var expInsightBadge = document.getElementById('expInsightBadge');
+      var expInsightText = document.getElementById('expInsightText');
+      var expTermCmd = document.getElementById('expTermCmd');
+      var expTermOut = document.getElementById('expTermOut');
+
+      function renderExplorer() {
+        var ex = EXAMPLES[expState.example];
+        var src = expState.spelling === 'unicode' ? ex.unicode : ex.ascii;
+        var ir = expState.opt === 'O0' ? ex.irO0 : ex.irO2;
+
+        expSrcFilename.innerHTML = '<span class="lang-tag">ALGO</span> ' + escHtml(ex.filename);
+        expIrLabel.innerHTML = '<span class="lang-tag lang-tag--green">LLVM IR</span> algo ir -' + expState.opt;
+        expSrcCode.dataset.raw = src;
+        expSrcCode.innerHTML = highlightAlgo(src);
+        expIrCode.dataset.raw = ir;
+        expIrCode.innerHTML = highlightIR(ir);
+
+        expInsightBadge.textContent = '-' + expState.opt + ' Pass';
+        expInsightText.textContent = expState.opt === 'O0' ? ex.insightO0 : ex.insightO2;
+        expTermCmd.textContent = ex.cmd;
+        expTermOut.textContent = ex.output;
+      }
+
+      initTablist('.explorer-tabs', function (tab) {
+        expState.example = tab.getAttribute('data-example');
+        renderExplorer();
+      });
+
+      document.querySelectorAll('[data-spelling]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-spelling]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          btn.setAttribute('aria-pressed', 'true');
+          expState.spelling = btn.getAttribute('data-spelling');
+          renderExplorer();
+        });
+      });
+
+      document.querySelectorAll('[data-opt]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-opt]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          btn.setAttribute('aria-pressed', 'true');
+          expState.opt = btn.getAttribute('data-opt');
+          renderExplorer();
+        });
+      });
+
+      document.getElementById('copyExpSrc').addEventListener('click', function () {
+        copyText(expSrcCode.dataset.raw || '', this);
+      });
+      document.getElementById('copyExpIr').addEventListener('click', function () {
+        copyText(expIrCode.dataset.raw || '', this);
+      });
+
+      renderExplorer();
+
+      /* ---------------------------------------------------------------
+         7. Scroll-Spy + Reading Progress
+      --------------------------------------------------------------- */
+      var sections = Array.prototype.slice.call(document.querySelectorAll('.doc-section'));
+      var sidebarLinks = Array.prototype.slice.call(document.querySelectorAll('.sidebar .nav-link'));
+      var tocLinks = Array.prototype.slice.call(document.querySelectorAll('#tocList .toc-link'));
+      var progressBar = document.getElementById('scrollProgress');
+
+      function setActiveId(id) {
+        sidebarLinks.forEach(function (l) {
+          l.classList.toggle('is-active', l.getAttribute('href') === '#' + id);
+        });
+        tocLinks.forEach(function (l) {
+          l.classList.toggle('is-active', l.getAttribute('href') === '#' + id);
+        });
+      }
+
+      var scrollTicking = false;
+      function updateScroll() {
+        scrollTicking = false;
+        var scrollTop = window.scrollY || document.documentElement.scrollTop;
+        var docH = document.documentElement.scrollHeight - window.innerHeight;
+        if (docH > 0) {
+          progressBar.style.width = Math.min(100, Math.max(0, (scrollTop / docH) * 100)).toFixed(1) + '%';
+        }
+        var currentId = sections[0] ? sections[0].id : 'overview';
+        var offset = 120;
+        for (var i = 0; i < sections.length; i++) {
+          var rect = sections[i].getBoundingClientRect();
+          if (rect.top <= offset) currentId = sections[i].id;
+        }
+        if (window.innerHeight + scrollTop >= document.documentElement.scrollHeight - 24 && sections.length) {
+          currentId = sections[sections.length - 1].id;
+        }
+        setActiveId(currentId);
+      }
+
+      window.addEventListener('scroll', function () {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateScroll);
+        }
+      }, { passive: true });
+      updateScroll();
+
+      /* ---------------------------------------------------------------
+         8. Instant Client-Side Search Modal (Ctrl+K / '/')
+      --------------------------------------------------------------- */
+      var SEARCH_INDEX = [
+        { id: 'overview', cat: 'Overview', title: 'AlgoLang Overview & Zero-Translation Design', desc: 'C++17 compiler on LLVM 18+ executing French algorithmique directly via native binaries or ORC LLJIT.' },
+        { id: 'installation', cat: 'Install', title: 'Windows Installation (MSYS2 UCRT64 + install.ps1)', desc: 'pacman mingw-w64-ucrt-x86_64-llvm, gcc, cmake, ninja; install.ps1 installs to %LOCALAPPDATA%\\Programs\\Algo and registers .algo icon.' },
+        { id: 'installation', cat: 'Install', title: 'Linux Installation (Ubuntu / Debian)', desc: 'sudo apt install build-essential cmake llvm-18-dev and sudo ./scripts/install.sh.' },
+        { id: 'installation', cat: 'Install', title: 'macOS Installation (Homebrew)', desc: 'brew install llvm cmake with -DLLVM_DIR=$(brew --prefix llvm)/lib/cmake/llvm.' },
+        { id: 'cli', cat: 'CLI', title: 'algo run & algoc --run (ORC LLJIT)', desc: 'Instant in-process execution via LLVM ORC LLJIT without creating temporary files.' },
+        { id: 'cli', cat: 'CLI', title: 'algo build & algoc Flags (-O0..-O3, -c, -o, --emit-llvm)', desc: 'Compile native executables, emit .o object files, or print textual LLVM IR with algo ir.' },
+        { id: 'ide-extension', cat: 'IDE', title: 'VS Code & Antigravity IDE Extension (algolang-1.0.0.vsix)', desc: 'Ctrl+Shift+R Run, Ctrl+Shift+B Build, CodeLens above Algorithme/Début, status bar button, .algo icon.' },
+        { id: 'lexical-rules', cat: 'Lexical', title: 'UTF-8 Folding, Case/Accent Equivalence & BOM', desc: 'Écrire = ecrire, élève = ELEVE, Latin-1 folding U+00C0..U+00FF, optional UTF-8 BOM, // and /* */ comments.' },
+        { id: 'lexical-rules', cat: 'Lexical', title: 'Accepted Spelling: ←, <-, :=, ≠, <>, !=, ≤, ≥, à, Jusqu\'à', desc: 'Unicode and ASCII operator synonyms, same-line two-word merges (Fin Si, Tant que, Sinon Si), a<-1 vs a < -1.' },
+        { id: 'lexical-rules', cat: 'Lexical', title: 'Rejected Synonyms (Afficher, Saisir, Variables, Constante)', desc: 'Strict single-spelling keywords: use Écrire, Lire, Var, Const, Retourner.' },
+        { id: 'types-arrays', cat: 'Types', title: 'Scalar Types: Entier, Réel, Booléen, Caractère, Chaîne', desc: 'Mapped to LLVM i64, double, i1, i8, ptr (UTF-8). Zero-initialized on entry; Caractère requires ASCII.' },
+        { id: 'types-arrays', cat: 'Types', title: 'Arrays: Tableau[lo..hi] de T & Multi-Dimensional Indexing', desc: 'Constant or negative bounds (Tableau[-3..3]), 2D syntax t[i, j], llvm.memset zero-init, whole-array assignment forbidden.' },
+        { id: 'operators', cat: 'Operators', title: '8-Level Operator Precedence & Short-Circuit et / ou', desc: 't[i]/f(x), unary -/+, */div/mod, +/-, non-associative comparisons, non, short-circuit et, short-circuit ou.' },
+        { id: 'operators', cat: 'Operators', title: 'Division (/ vs div / mod) & Entier → Réel Coercion', desc: '/ always returns Réel; div and mod require Entier operands and trap on zero.' },
+        { id: 'control-flow', cat: 'Control', title: 'Si / SinonSi / Sinon / FinSi Conditionals', desc: 'Boolean condition required; optional SinonSi and Sinon branches.' },
+        { id: 'control-flow', cat: 'Control', title: 'Loops: Pour ... Pas, TantQue, Répéter ... Jusqu\'à', desc: 'Pour evaluates bounds & Pas once (step >= 0 checks i <= end, step < 0 checks i >= end); Répéter stops when true.' },
+        { id: 'subprograms', cat: 'Subprograms', title: 'Fonction, Procédure, Var Pass-by-Reference & Scope', desc: 'Forward & mutual recursion, Var & array pass-by-address, strict local Var scope, Retourner rules.' },
+        { id: 'io-builtins', cat: 'Built-ins', title: 'Écrire, Lire (French Decimal Comma 3,14), & long(ch)', desc: 'Écrire prints without separator + newline; Lire parses Vrai/Faux/1/0 & rest-of-line strings; long counts UTF-8 chars.' },
+        { id: 'pipeline', cat: 'Compiler', title: '8-Stage Compiler Pipeline (Lexer to Native / LLJIT)', desc: 'Lexer.cpp, Parser.cpp, Sema.cpp, CodeGen.cpp, PassBuilder, TargetMachine, libalgort.a linker, LLJIT.' },
+        { id: 'ir-explorer', cat: 'Interactive', title: 'Interactive Algo → LLVM IR & Output Explorer', desc: 'Compare Factorielle, Max, Tableaux (Tri à bulles), and Chaînes in Unicode/ASCII and -O0/-O2.' },
+        { id: 'diagnostics', cat: 'Errors', title: 'Exit Codes (0, 1, 2) & French Runtime/Compile Error Table', desc: 'Bounds error, division par zéro, missing Retourner trap, invalid Lire input, Sema non-cascading recovery.' }
+      ];
+
+      var searchModal = document.getElementById('searchModal');
+      var searchInput = document.getElementById('searchInput');
+      var searchResults = document.getElementById('searchResults');
+      var openSearchBtn = document.getElementById('openSearchBtn');
+      var closeSearchBtn = document.getElementById('closeSearchBtn');
+      var selectedIdx = 0;
+      var currentMatches = [];
+      var lastFocusedBeforeSearch = null;
+
+      function openSearch() {
+        lastFocusedBeforeSearch = document.activeElement;
+        searchModal.classList.add('is-open');
+        searchInput.value = '';
+        renderSearch('');
+        setTimeout(function () { searchInput.focus(); }, 20);
+      }
+
+      function closeSearch(restoreFocus) {
+        searchModal.classList.remove('is-open');
+        if (restoreFocus !== false && lastFocusedBeforeSearch && typeof lastFocusedBeforeSearch.focus === 'function') {
+          lastFocusedBeforeSearch.focus();
+        }
+        lastFocusedBeforeSearch = null;
+      }
+
+      function jumpToSection(id) {
+        closeSearch(false);
+        var el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          el.classList.remove('is-target-pulse');
+          void el.offsetWidth;
+          el.classList.add('is-target-pulse');
+        }
+      }
+
+      function renderSearch(query) {
+        var q = foldLatin(query.trim());
+        currentMatches = !q
+          ? SEARCH_INDEX.slice(0, 8)
+          : SEARCH_INDEX.filter(function (item) {
+              return foldLatin(item.title + ' ' + item.desc + ' ' + item.cat).indexOf(q) !== -1;
+            });
+        selectedIdx = 0;
+
+        if (!currentMatches.length) {
+          searchResults.innerHTML = '<div class="search-empty">No matching documentation sections for <strong>' + escHtml(query) + '</strong>.</div>';
+          return;
+        }
+
+        searchResults.innerHTML = currentMatches.map(function (item, idx) {
+          return (
+            '<button type="button" class="search-result' + (idx === 0 ? ' is-selected' : '') + '" role="option" data-idx="' + idx + '">' +
+              '<div class="search-res-top">' +
+                '<span class="search-res-title">' + escHtml(item.title) + '</span>' +
+                '<span class="search-res-cat">' + escHtml(item.cat) + '</span>' +
+              '</div>' +
+              '<div class="search-res-desc">' + escHtml(item.desc) + '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        searchResults.querySelectorAll('.search-result').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var idx = Number(btn.getAttribute('data-idx'));
+            if (currentMatches[idx]) jumpToSection(currentMatches[idx].id);
+          });
+        });
+      }
+
+      function updateSearchSelection() {
+        var nodes = searchResults.querySelectorAll('.search-result');
+        nodes.forEach(function (n, idx) {
+          var active = idx === selectedIdx;
+          n.classList.toggle('is-selected', active);
+          if (active) n.scrollIntoView({ block: 'nearest' });
+        });
+      }
+
+      openSearchBtn.addEventListener('click', openSearch);
+      closeSearchBtn.addEventListener('click', closeSearch);
+      searchModal.addEventListener('click', function (e) {
+        if (e.target === searchModal) closeSearch();
+      });
+
+      searchInput.addEventListener('input', function () {
+        renderSearch(searchInput.value);
+      });
+
+      searchInput.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' && currentMatches.length) {
+          e.preventDefault();
+          selectedIdx = (selectedIdx + 1) % currentMatches.length;
+          updateSearchSelection();
+        } else if (e.key === 'ArrowUp' && currentMatches.length) {
+          e.preventDefault();
+          selectedIdx = (selectedIdx - 1 + currentMatches.length) % currentMatches.length;
+          updateSearchSelection();
+        } else if (e.key === 'Enter' && currentMatches[selectedIdx]) {
+          e.preventDefault();
+          jumpToSection(currentMatches[selectedIdx].id);
+        }
+      });
+
+      searchModal.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab') return;
+        var focusables = Array.prototype.slice.call(
+          searchModal.querySelectorAll('input, button:not([disabled])')
+        );
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          if (searchModal.classList.contains('is-open')) closeSearch(true);
+          else openSearch();
+        } else if (e.key === '/' && !searchModal.classList.contains('is-open')) {
+          var tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+            e.preventDefault();
+            openSearch();
+          }
+        } else if (e.key === 'Escape') {
+          if (searchModal.classList.contains('is-open')) closeSearch(true);
+          if (sidebar.classList.contains('is-open')) setDrawerOpen(false);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

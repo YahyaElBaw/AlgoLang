@@ -12,6 +12,7 @@ Compiler and runner for the French *algorithmique* language (`Algorithme ... Dé
 - `src/` — Compiler front end, driver (`algoc`), and standalone CLI launcher (`algo`)
 - `runtime/` — C runtime (`libalgort.a`) for `Lire`, `Écrire`, strings, and runtime errors
 - `icons/` — Official AlgoLang SVG, PNG, and Windows `.ico` icons
+- `docs/` — Documentation website ([`docs/index.html`](docs/index.html))
 - `scripts/` — Install helpers (`install.ps1` for Windows, `install.sh` for Linux/macOS)
 - `editor/vscode-algo/` — VS Code / Antigravity IDE extension (custom `.algo` icon, syntax highlighting, snippets, top-right Run button, CodeLens, `Ctrl+Shift+R`)
 - `.vscode/tasks.json` — Workspace tasks for Run, Build, and Test
