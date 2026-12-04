@@ -202,7 +202,8 @@ static int runWithJIT(std::unique_ptr<Module> mod, std::unique_ptr<LLVMContext> 
 
     orc::SymbolMap rtSyms;
     auto reg = [&](const char* name, auto* fn) {
-        rtSyms[jit->mangleAndIntern(name)] = orc::ExecutorSymbolDef::fromPtr(fn);
+        rtSyms[jit->mangleAndIntern(name)] = orc::ExecutorSymbolDef(
+            orc::ExecutorAddr::fromPtr(fn), JITSymbolFlags::Exported | JITSymbolFlags::Callable);
     };
     reg("algo_write_int", &algo_write_int);
     reg("algo_write_real", &algo_write_real);
