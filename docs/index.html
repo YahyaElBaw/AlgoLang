@@ -2076,7 +2076,7 @@ Fin</code></pre>
             </div>
 
             <div class="os-panel is-active" role="tabpanel" id="os-panel-win" aria-labelledby="os-tab-win">
-              <p><strong>Step 1.</strong> Inside an <strong>MSYS2 UCRT64</strong> shell, install LLVM 18+, GCC, CMake, Ninja, and test utilities:</p>
+              <p><strong>Step 1 (once).</strong> Inside an <strong>MSYS2 UCRT64</strong> shell, install LLVM 18+, GCC, CMake, Ninja, and test utilities:</p>
               <div class="code-panel">
                 <div class="code-bar">
                   <span class="code-bar-title"><span class="lang-tag">MSYS2</span> UCRT64 Package Install</span>
@@ -2085,47 +2085,54 @@ Fin</code></pre>
                 <pre><code data-lang="sh">pacman -S mingw-w64-ucrt-x86_64-llvm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja diffutils grep</code></pre>
               </div>
 
-              <p><strong>Step 2.</strong> Run the Windows installer script from the repository root (PowerShell):</p>
+              <p><strong>Step 2.</strong> Run this single <strong>PowerShell</strong> command from anywhere to clone AlgoLang and install it globally (CLI + <code>.algo</code> Windows Explorer icon + IDE extension):</p>
               <div class="code-panel">
                 <div class="code-bar">
-                  <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> scripts\install.ps1</span>
+                  <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> One-Command Global Install (Run Anywhere)</span>
+                  <button class="copy-btn" type="button" data-copy>Copy</button>
+                </div>
+                <pre><code data-lang="sh">git clone https://github.com/YahyaElBaw/AlgoLang.git "$env:LOCALAPPDATA\AlgoLang" ; powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\AlgoLang\scripts\install.ps1"</code></pre>
+              </div>
+              <p style="font-size:0.9rem;">Already inside the repository root? Run:</p>
+              <div class="code-panel">
+                <div class="code-bar">
+                  <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> From Repo Root</span>
                   <button class="copy-btn" type="button" data-copy>Copy</button>
                 </div>
                 <pre><code data-lang="sh">powershell -ExecutionPolicy Bypass -File scripts\install.ps1</code></pre>
               </div>
               <p style="margin-bottom:0;font-size:0.9rem;">
-                <code>install.ps1</code> builds with Ninja, installs binaries into <code>%LOCALAPPDATA%\Programs\Algo</code>, appends <code>bin</code> and <code>C:\msys64\ucrt64\bin</code> to your User <code>PATH</code>, and registers the <code>.algo</code> Windows Explorer file association, custom <code>algo.ico</code> icon, and <em>Run with Algo</em> context menu (pass <code class="nw">-SkipFileAssoc</code> to skip registry changes).
+                <code>install.ps1</code> builds with Ninja, installs binaries into <code>%LOCALAPPDATA%\Programs\Algo</code>, appends <code>bin</code> and <code>C:\msys64\ucrt64\bin</code> to your User <code>PATH</code>, registers <code>.algo</code> globally in Windows Explorer with the custom <code>algo.ico</code> icon and <em>Run with Algo</em> menu, and installs the IDE extension across VS Code, Antigravity IDE, Cursor, and VSCodium automatically (no <code>vsce</code> needed). Flags: <code class="nw">-MinimalIconTheme</code>, <code class="nw">-SkipFileAssoc</code>, <code class="nw">-SkipIde</code>.
               </p>
             </div>
 
             <div class="os-panel" role="tabpanel" id="os-panel-linux" aria-labelledby="os-tab-linux">
-              <p>Install toolchain packages and run the POSIX install script (installs to <code>/usr/local</code> by default, or pass a custom prefix as the first argument):</p>
+              <p>Install toolchain packages, clone the repository, and run the global install script (installs CLI to <code>/usr/local</code> plus the IDE extension for your user when an editor CLI is present):</p>
               <div class="code-panel">
                 <div class="code-bar">
-                  <span class="code-bar-title"><span class="lang-tag">BASH</span> Ubuntu 24.04 / Debian</span>
+                  <span class="code-bar-title"><span class="lang-tag">BASH</span> Ubuntu 24.04 / Debian (One-Command Global Install)</span>
                   <button class="copy-btn" type="button" data-copy>Copy</button>
                 </div>
                 <pre><code data-lang="sh">sudo apt install build-essential cmake llvm-18-dev
-sudo ./scripts/install.sh</code></pre>
+git clone https://github.com/YahyaElBaw/AlgoLang.git &amp;&amp; cd AlgoLang &amp;&amp; sudo ./scripts/install.sh</code></pre>
               </div>
               <p style="margin-bottom:0;font-size:0.9rem;">
-                On Linux, <code>algo_rt.c</code> links with <code>cc</code> / <code>gcc</code> / <code>clang</code> and <code class="nw">-lm</code> when building native executables.
+                On Linux, <code>algo_rt.c</code> links with <code>cc</code> / <code>gcc</code> / <code>clang</code> and <code class="nw">-lm</code> when building native executables. Pass a custom prefix as the first argument to <code>install.sh</code> if needed.
               </p>
             </div>
 
             <div class="os-panel" role="tabpanel" id="os-panel-mac" aria-labelledby="os-tab-mac">
-              <p>Install LLVM and CMake via Homebrew, point CMake to Homebrew's LLVM prefix, and compile:</p>
+              <p>Install LLVM and CMake via Homebrew, clone the repository, and run <code>scripts/install.sh</code> (auto-detects Homebrew's LLVM prefix and installs both the CLI and IDE extension globally):</p>
               <div class="code-panel">
                 <div class="code-bar">
-                  <span class="code-bar-title"><span class="lang-tag">ZSH</span> macOS Homebrew</span>
+                  <span class="code-bar-title"><span class="lang-tag">ZSH</span> macOS Homebrew (One-Command Global Install)</span>
                   <button class="copy-btn" type="button" data-copy>Copy</button>
                 </div>
                 <pre><code data-lang="sh">brew install llvm cmake
-cmake -S . -B build -DLLVM_DIR=$(brew --prefix llvm)/lib/cmake/llvm
-cmake --build build -j</code></pre>
+git clone https://github.com/YahyaElBaw/AlgoLang.git &amp;&amp; cd AlgoLang &amp;&amp; sudo ./scripts/install.sh</code></pre>
               </div>
               <p style="margin-bottom:0;font-size:0.9rem;">
-                Optionally run <code>sudo cmake --install build --prefix /usr/local</code> to place <code>algo</code> and <code>algoc</code> on your global <code>PATH</code>.
+                Or build locally without installing system-wide: <code>cmake -S . -B build -DLLVM_DIR=$(brew --prefix llvm)/lib/cmake/llvm &amp;&amp; cmake --build build -j</code>.
               </p>
             </div>
           </div>
@@ -2261,7 +2268,24 @@ algo ir examples/max.algo -O0 -o max_O0.ll</code></pre>
 
           <div class="code-panel">
             <div class="code-bar">
-              <span class="code-bar-title"><span class="lang-tag">SHELL</span> Package or Install Extension Locally</span>
+              <span class="code-bar-title"><span class="lang-tag">INSTALL</span> Global IDE Extension (Zero Dependencies — Auto-Detects VS Code, Antigravity IDE, Cursor)</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code data-lang="sh"># Windows PowerShell (from repository root — no vsce or Node.js required):
+powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1
+
+# Windows PowerShell + also enable the AL logo icon inside VS Code / Antigravity Explorer:
+powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconTheme
+
+# Linux / macOS (from repository root):
+./scripts/install-ide.sh</code></pre>
+          </div>
+          <p style="font-size:0.9rem;">
+            <strong>File Icon Note:</strong> Windows Explorer shows the <code>AL</code> (<code>algo.ico</code>) logo on every <code>.algo</code> file automatically after running <code>scripts\install.ps1</code>. Inside VS Code or Antigravity IDE, custom language icons (<code>algo-light.svg</code> / <code>algo-dark.svg</code>) appear in file tabs and the Explorer sidebar when the <strong>Minimal</strong> File Icon Theme is selected (<code>Ctrl+K Ctrl+T</code> &rarr; <em>Minimal</em>, or pass <code>-MinimalIconTheme</code>); icon packs such as Material Icon Theme and Seti only display icons shipped inside their own pack.
+          </p>
+          <div class="code-panel">
+            <div class="code-bar">
+              <span class="code-bar-title"><span class="lang-tag">MANUAL</span> Optional: Package &amp; Install Manually with vsce (from editor/vscode-algo/)</span>
               <button class="copy-btn" type="button" data-copy>Copy</button>
             </div>
             <pre><code data-lang="sh">cd editor/vscode-algo
@@ -3891,12 +3915,12 @@ FinFonction</code></pre>
       --------------------------------------------------------------- */
       var SEARCH_INDEX = [
         { id: 'overview', cat: 'Overview', title: 'AlgoLang Overview & Zero-Translation Design', desc: 'C++17 compiler on LLVM 18+ executing French algorithmique directly via native binaries or ORC LLJIT.' },
-        { id: 'installation', cat: 'Install', title: 'Windows Installation (MSYS2 UCRT64 + install.ps1)', desc: 'pacman mingw-w64-ucrt-x86_64-llvm, gcc, cmake, ninja; install.ps1 installs to %LOCALAPPDATA%\\Programs\\Algo and registers .algo icon.' },
-        { id: 'installation', cat: 'Install', title: 'Linux Installation (Ubuntu / Debian)', desc: 'sudo apt install build-essential cmake llvm-18-dev and sudo ./scripts/install.sh.' },
-        { id: 'installation', cat: 'Install', title: 'macOS Installation (Homebrew)', desc: 'brew install llvm cmake with -DLLVM_DIR=$(brew --prefix llvm)/lib/cmake/llvm.' },
+        { id: 'installation', cat: 'Install', title: 'Windows Global Install (MSYS2 UCRT64 + install.ps1)', desc: 'One-command PowerShell install to %LOCALAPPDATA%\\Programs\\Algo, PATH, .algo Explorer icon, and IDE extension.' },
+        { id: 'installation', cat: 'Install', title: 'Linux Global Install (Ubuntu / Debian)', desc: 'sudo apt install build-essential cmake llvm-18-dev and sudo ./scripts/install.sh.' },
+        { id: 'installation', cat: 'Install', title: 'macOS Global Install (Homebrew)', desc: 'brew install llvm cmake and sudo ./scripts/install.sh.' },
         { id: 'cli', cat: 'CLI', title: 'algo run & algoc --run (ORC LLJIT)', desc: 'Instant in-process execution via LLVM ORC LLJIT without creating temporary files.' },
         { id: 'cli', cat: 'CLI', title: 'algo build & algoc Flags (-O0..-O3, -c, -o, --emit-llvm)', desc: 'Compile native executables, emit .o object files, or print textual LLVM IR with algo ir.' },
-        { id: 'ide-extension', cat: 'IDE', title: 'VS Code & Antigravity IDE Extension (algolang-1.0.0.vsix)', desc: 'Ctrl+Shift+R Run, Ctrl+Shift+B Build, CodeLens above Algorithme/Début, status bar button, .algo icon.' },
+        { id: 'ide-extension', cat: 'IDE', title: 'VS Code & Antigravity IDE Extension (scripts/install-ide)', desc: 'Global install with install-ide.ps1/.sh (no vsce needed), Ctrl+Shift+R Run, Minimal File Icon Theme, CodeLens.' },
         { id: 'lexical-rules', cat: 'Lexical', title: 'UTF-8 Folding, Case/Accent Equivalence & BOM', desc: 'Écrire = ecrire, élève = ELEVE, Latin-1 folding U+00C0..U+00FF, optional UTF-8 BOM, // and /* */ comments.' },
         { id: 'lexical-rules', cat: 'Lexical', title: 'Accepted Spelling: ←, <-, :=, ≠, <>, !=, ≤, ≥, à, Jusqu\'à', desc: 'Unicode and ASCII operator synonyms, same-line two-word merges (Fin Si, Tant que, Sinon Si), a<-1 vs a < -1.' },
         { id: 'lexical-rules', cat: 'Lexical', title: 'Rejected Synonyms (Afficher, Saisir, Variables, Constante)', desc: 'Strict single-spelling keywords: use Écrire, Lire, Var, Const, Retourner.' },

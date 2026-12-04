@@ -1,7 +1,10 @@
-# Installs Algo (`algo.exe`, `algoc.exe`, `libalgort.a`), adds it to User PATH, and registers `.algo` files on Windows.
+# Installs Algo (`algo.exe`, `algoc.exe`, `libalgort.a`), adds it to User PATH,
+# registers `.algo` files & icon in Windows Explorer, and installs the IDE extension globally.
 param(
     [string]$Prefix = "$env:LOCALAPPDATA\Programs\Algo",
-    [switch]$SkipFileAssoc
+    [switch]$SkipFileAssoc,
+    [switch]$SkipIde,
+    [switch]$MinimalIconTheme
 )
 
 $ErrorActionPreference = "Stop"
@@ -9,6 +12,10 @@ $Root = Split-Path -Parent $PSScriptRoot
 $BuildDir = Join-Path $Root "build"
 
 $env:PATH = "C:\msys64\ucrt64\bin;C:\msys64\usr\bin;" + $env:PATH
+
+if (-not (Get-Command cmake -ErrorAction SilentlyContinue)) {
+    throw "CMake not found. In an MSYS2 UCRT64 shell run: pacman -S mingw-w64-ucrt-x86_64-llvm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja diffutils grep"
+}
 
 if (-not (Test-Path (Join-Path $BuildDir "build.ninja"))) {
     cmake -S $Root -B $BuildDir -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DLLVM_DIR=C:/msys64/ucrt64/lib/cmake/llvm
@@ -81,6 +88,16 @@ if (-not $SkipFileAssoc) {
 
     # Refresh Windows Explorer file icon cache
     [Win32.NativeMethods]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
+    if (Get-Command ie4uinit.exe -ErrorAction SilentlyContinue) {
+        ie4uinit.exe -show | Out-Null
+    }
 
     Write-Host "Registered .algo file association and icon under HKCU:\Software\Classes\.algo"
+}
+
+if (-not $SkipIde) {
+    $IdeScript = Join-Path $PSScriptRoot "install-ide.ps1"
+    if (Test-Path $IdeScript) {
+        & $IdeScript -MinimalIconTheme:$MinimalIconTheme
+    }
 }

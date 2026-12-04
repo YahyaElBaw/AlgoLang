@@ -15,34 +15,34 @@ Compiler and runner for the French *algorithmique* language (`Algorithme ... Dé
 - `runtime/` — C runtime (`libalgort.a`) for `Lire`, `Écrire`, strings, and runtime errors
 - `icons/` — Official AlgoLang SVG, PNG, and Windows `.ico` icons
 - `docs/` — Documentation website ([`docs/index.html`](docs/index.html))
-- `scripts/` — Install helpers (`install.ps1` for Windows, `install.sh` for Linux/macOS)
+- `scripts/` — Install helpers (`install.ps1` / `install-ide.ps1` for Windows, `install.sh` / `install-ide.sh` for Linux/macOS)
 - `editor/vscode-algo/` — VS Code / Antigravity IDE extension (custom `.algo` icon, syntax highlighting, snippets, top-right Run button, CodeLens, `Ctrl+Shift+R`)
 - `.vscode/tasks.json` — Workspace tasks for Run, Build, and Test
 - `examples/` — Sample `.algo` programs (`factorielle.algo`, `max.algo`)
 
-## Building & Installing
+## Building & Installing Globally
 
 ### Windows (MSYS2 UCRT64)
-1. Install MSYS2 packages:
+1. Install MSYS2 packages once in an **MSYS2 UCRT64** shell:
    ```sh
    pacman -S mingw-w64-ucrt-x86_64-llvm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja diffutils grep
    ```
-2. Build, install to `%LOCALAPPDATA%\Programs\Algo`, add to User `PATH`, and register `.algo` file association & icon:
+2. Run this single **PowerShell** command from anywhere to clone AlgoLang and install **everything globally** (`algo`/`algoc` on User `PATH`, `.algo` Windows Explorer association & `algo.ico` file icon, and the IDE extension in VS Code / Antigravity IDE / Cursor):
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+   git clone https://github.com/YahyaElBaw/AlgoLang.git "$env:LOCALAPPDATA\AlgoLang" ; powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\AlgoLang\scripts\install.ps1"
    ```
+   *(Or from inside an existing clone: `powershell -ExecutionPolicy Bypass -File scripts\install.ps1`. Add `-MinimalIconTheme` to also switch your IDE File Icon Theme to Minimal so the custom `AL` SVG shows in Explorer/tabs.)*
 
 ### Linux (Ubuntu / Debian)
 ```sh
 sudo apt install build-essential cmake llvm-18-dev
-sudo ./scripts/install.sh
+git clone https://github.com/YahyaElBaw/AlgoLang.git && cd AlgoLang && sudo ./scripts/install.sh
 ```
 
 ### macOS (Homebrew)
 ```sh
 brew install llvm cmake
-cmake -S . -B build -DLLVM_DIR=$(brew --prefix llvm)/lib/cmake/llvm
-cmake --build build -j
+git clone https://github.com/YahyaElBaw/AlgoLang.git && cd AlgoLang && sudo ./scripts/install.sh
 ```
 
 ## Usage
@@ -73,14 +73,25 @@ Options for `algoc`:
 
 ## Editor Extension (VS Code & Antigravity IDE)
 
-Open any `.algo` file to get:
+Open any `.algo` file anywhere on your PC to get:
 - Custom `.algo` language icon
 - Top-right **`▶` Run** button (`Ctrl+Shift+R`)
 - **`▶ Run` / `⚙ Build`** CodeLens above `Algorithme` / `Début`
 - Bottom-right **`▶ Algo Run`** status bar button
 
-Package or install from `editor/vscode-algo/`:
+Install globally into VS Code, Antigravity IDE, Cursor, or VSCodium from the repository root (no `vsce` or Node.js required):
+```powershell
+# Windows (PowerShell) — add -MinimalIconTheme to display the AL SVG in IDE Explorer/tabs:
+powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1
+```
+```sh
+# Linux / macOS:
+./scripts/install-ide.sh
+```
+
+Or package & install manually from `editor/vscode-algo/`:
 ```sh
 cd editor/vscode-algo
 vsce package
+code --install-extension algolang-1.0.0.vsix
 ```
