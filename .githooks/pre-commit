@@ -1,0 +1,21 @@
+#!/bin/sh
+# Auto-bumps the patch version on every commit (unless VERSION was already edited/staged).
+set -eu
+
+# Skip during rebase/merge/cherry-pick or explicit opt-out
+if [ "${ALGO_SKIP_VERSION_BUMP:-0}" = "1" ] || [ -f .git/MERGE_HEAD ] || [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+    exit 0
+fi
+
+# Only bump when there are staged changes
+if git diff --cached --quiet; then
+    exit 0
+fi
+
+if git diff --cached --name-only | grep -qx 'VERSION'; then
+    ./scripts/bump-version.sh sync >/dev/null
+else
+    ./scripts/bump-version.sh patch >/dev/null
+fi
+
+git add VERSION editor/vscode-algo/package.json docs/index.html README.md

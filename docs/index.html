@@ -170,23 +170,9 @@
       white-space: nowrap;
     }
 
-    #cli td:first-child code,
-    #diagnostics td:nth-child(2) code {
-      display: inline-block;
-    }
-
     #cli td:first-child code {
+      display: inline-block;
       white-space: nowrap;
-    }
-
-    #diagnostics td:nth-child(2) code {
-      background: transparent;
-      border: none;
-      padding: 0;
-      border-radius: 0;
-      font-size: 0.84rem;
-      line-height: 1.5;
-      color: var(--ink);
     }
 
     kbd {
@@ -1853,9 +1839,9 @@
           <span class="brand-wordmark">AlgoLang</span>
         </a>
 
-        <span class="version-pill" title="AlgoLang v1.0.0 compiled on LLVM 18+">
+        <span class="version-pill" title="AlgoLang v1.1.0 compiled on LLVM 18+">
           <span class="dot" aria-hidden="true"></span>
-          v1.0.0 &bull; LLVM 18+
+          v1.1.0 &bull; LLVM 18+
         </span>
       </div>
 
@@ -1935,15 +1921,6 @@
             <li><a class="nav-link" href="#io-builtins"><span>I/O &amp; Built-ins</span><span class="nav-num">10</span></a></li>
           </ul>
         </div>
-
-        <div class="nav-group">
-          <div class="nav-group-label">Compiler &amp; Internals</div>
-          <ul class="nav-list">
-            <li><a class="nav-link" href="#pipeline"><span>8-Stage Pipeline</span><span class="nav-num">11</span></a></li>
-            <li><a class="nav-link" href="#ir-explorer"><span>Interactive IR Explorer</span><span class="nav-num">12</span></a></li>
-            <li><a class="nav-link" href="#diagnostics"><span>Diagnostics &amp; Errors</span><span class="nav-num">13</span></a></li>
-          </ul>
-        </div>
       </nav>
 
       <div class="sidebar-footer">
@@ -1984,11 +1961,11 @@
                 </svg>
                 Install AlgoLang
               </a>
-              <a class="btn-secondary" href="#ir-explorer">
+              <a class="btn-secondary" href="#lexical-rules">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polygon points="5 3 19 12 5 21 5 3" />
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                 </svg>
-                Explore Algo &rarr; LLVM IR
+                Language Guide
               </a>
               <a class="btn-secondary" href="https://github.com/YahyaElBaw/AlgoLang" target="_blank" rel="noopener noreferrer">
                 View on GitHub
@@ -2226,7 +2203,7 @@ algo ir examples/max.algo -O0 -o max_O0.ll</code></pre>
           <div class="section-kicker">04 &bull; Getting Started</div>
           <h2>VS Code &amp; Antigravity IDE Extension <a class="anchor-hash" href="#ide-extension" aria-label="Link to IDE Extension">#</a></h2>
           <p>
-            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.0.0.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
+            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.1.0.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
           </p>
 
           <div class="ide-frame" aria-label="Preview of AlgoLang IDE extension interface">
@@ -2290,7 +2267,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconThe
             </div>
             <pre><code data-lang="sh">cd editor/vscode-algo
 vsce package
-code --install-extension algolang-1.0.0.vsix</code></pre>
+code --install-extension algolang-1.1.0.vsix</code></pre>
           </div>
         </section>
 
@@ -2657,307 +2634,6 @@ FinFonction</code></pre>
           </div>
         </section>
 
-        <!-- 11. 8-STAGE COMPILER PIPELINE -->
-        <section class="doc-section" id="pipeline" data-section-title="8-Stage Compiler Pipeline">
-          <div class="section-kicker">11 &bull; Compiler &amp; Internals</div>
-          <h2>8-Stage Compiler Pipeline <a class="anchor-hash" href="#pipeline" aria-label="Link to 8-Stage Pipeline">#</a></h2>
-          <p>
-            Every <code>.algo</code> file flows through a deterministic 8-stage pipeline—from UTF-8 lexical folding and recursive-descent parsing through LLVM's <code>PassBuilder</code> and either native linking or instant ORC <code>LLJIT</code> execution.
-          </p>
-
-          <div class="diagram-frame">
-            <svg class="pipeline-svg" viewBox="0 0 1000 288" role="img" aria-label="AlgoLang 8-stage compiler architecture diagram from Lexer to Native Binary or ORC LLJIT">
-              <defs>
-                <marker id="arrowCobalt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cobalt)" />
-                </marker>
-                <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber-bright)" />
-                </marker>
-              </defs>
-
-              <!-- Top Row: Stages 1..4 -->
-              <!-- 1. Lexer -->
-              <rect x="12" y="20" width="214" height="88" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
-              <text x="26" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">01 &bull; src/Lexer.cpp</text>
-              <text x="26" y="65" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Lexer</text>
-              <text x="26" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="var(--ink-secondary)">UTF-8 fold, BOM, 2-word merge</text>
-
-              <line x1="226" y1="64" x2="256" y2="64" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
-
-              <!-- 2. Parser -->
-              <rect x="262" y="20" width="214" height="88" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
-              <text x="276" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">02 &bull; src/Parser.cpp</text>
-              <text x="276" y="65" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Parser</text>
-              <text x="276" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="var(--ink-secondary)">Recursive descent &rarr; AST</text>
-
-              <line x1="476" y1="64" x2="506" y2="64" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
-
-              <!-- 3. Sema -->
-              <rect x="512" y="20" width="214" height="88" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
-              <text x="526" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">03 &bull; src/Sema.cpp</text>
-              <text x="526" y="65" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Semantic Analysis</text>
-              <text x="526" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="var(--ink-secondary)">Types, IntToReal, non-cascading</text>
-
-              <line x1="726" y1="64" x2="756" y2="64" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
-
-              <!-- 4. CodeGen -->
-              <rect x="762" y="20" width="224" height="88" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
-              <text x="776" y="42" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">04 &bull; src/CodeGen.cpp</text>
-              <text x="776" y="65" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">LLVM IR CodeGen</text>
-              <text x="776" y="86" font-family="Plus Jakarta Sans, sans-serif" font-size="10.8" fill="var(--ink-secondary)">IRBuilder, memset, bounds traps</text>
-
-              <!-- Vertical connector down from 04 to 05 -->
-              <path d="M 874 108 L 874 134 L 119 134 L 119 156" fill="none" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
-
-              <!-- Bottom Row: Stages 5..8 -->
-              <!-- 5. Optimizer -->
-              <rect x="12" y="162" width="214" height="92" rx="10" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.5" />
-              <text x="26" y="184" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--cobalt)">05 &bull; PassBuilder</text>
-              <text x="26" y="206" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">LLVM Optimizer</text>
-              <text x="26" y="226" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--ink-secondary)">-O0 .. -O3 (default -O2)</text>
-              <text x="26" y="242" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--ink-muted)">--emit-llvm stops here</text>
-
-              <line x1="226" y1="208" x2="256" y2="208" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
-
-              <!-- 6. TargetMachine -->
-              <rect x="262" y="162" width="214" height="92" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
-              <text x="276" y="184" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">06 &bull; TargetMachine</text>
-              <text x="276" y="206" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Code Generator</text>
-              <text x="276" y="226" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--ink-secondary)">Native machine object (.o)</text>
-              <text x="276" y="242" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--ink-muted)">-c stops here</text>
-
-              <line x1="476" y1="208" x2="506" y2="208" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
-
-              <!-- 7. Linker -->
-              <rect x="512" y="162" width="214" height="92" rx="10" fill="var(--surface-subtle)" stroke="var(--cobalt-border)" stroke-width="1.5" />
-              <text x="526" y="184" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber)">07 &bull; cc / gcc / clang</text>
-              <text x="526" y="206" font-family="Plus Jakarta Sans, sans-serif" font-size="15" font-weight="700" fill="var(--ink)">Linker</text>
-              <text x="526" y="226" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="var(--ink-secondary)">Links libalgort.a + libm</text>
-              <text x="526" y="242" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--ink-muted)">8 MB stack on Windows</text>
-
-              <line x1="726" y1="208" x2="756" y2="208" stroke="var(--cobalt)" stroke-width="1.8" marker-end="url(#arrowCobalt)" />
-
-              <!-- 8. Native Binary / LLJIT -->
-              <rect x="762" y="150" width="224" height="52" rx="9" fill="var(--surface-subtle)" stroke="var(--cobalt)" stroke-width="1.5" />
-              <text x="776" y="172" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--cobalt)">08A &bull; algo build</text>
-              <text x="776" y="191" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700" fill="var(--ink)">Native Binary</text>
-
-              <rect x="762" y="212" width="224" height="52" rx="9" fill="var(--amber-soft)" stroke="var(--amber-bright)" stroke-width="1.5" />
-              <text x="776" y="234" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="var(--amber-on-soft)">08B &bull; algo run</text>
-              <text x="776" y="253" font-family="Plus Jakarta Sans, sans-serif" font-size="13.5" font-weight="700" fill="var(--ink)">ORC LLJIT (In-Process)</text>
-
-              <!-- Direct JIT bypass arrow from Optimizer -->
-              <path d="M 190 254 L 190 274 L 740 274 L 740 238 L 756 238" fill="none" stroke="var(--amber-bright)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrowAmber)" />
-            </svg>
-          </div>
-
-          <div class="stage-grid">
-            <div class="stage-item">
-              <div class="stage-item-head"><span class="stage-title">1. Lexer</span><span class="stage-num">src/Lexer.cpp</span></div>
-              <p>Skips UTF-8 BOM, strips <code>//</code> and <code>/* */</code> comments, folds Latin-1 accents to ASCII, distinguishes <code>1.5</code> from <code>1..10</code>, and merges same-line two-word keywords.</p>
-            </div>
-            <div class="stage-item">
-              <div class="stage-item-head"><span class="stage-title">2. Parser</span><span class="stage-num">src/Parser.cpp</span></div>
-              <p>Hand-written recursive descent parser implementing the 8 precedence tiers, <code>t[i, j]</code> desugaring, and French syntax error diagnostics.</p>
-            </div>
-            <div class="stage-item">
-              <div class="stage-item-head"><span class="stage-title">3. Semantic Analysis</span><span class="stage-num">src/Sema.cpp</span></div>
-              <p>Registers global <code>Const</code> and <code>Subprogram</code> headers for mutual recursion, inserts <code>IntToReal</code> coercions, enforces <code>Var</code>/array LValues, and recovers cleanly via <code>TypeKind::Error</code>.</p>
-            </div>
-            <div class="stage-item">
-              <div class="stage-item-head"><span class="stage-title">4. CodeGen</span><span class="stage-num">src/CodeGen.cpp</span></div>
-              <p>Places all <code>alloca</code>s in entry blocks (enabling <code>mem2reg</code>), emits <code>llvm.memset</code> for arrays, short-circuits <code>et</code>/<code>ou</code>, checks bounds &amp; zero division, and verifies the module.</p>
-            </div>
-            <div class="stage-item">
-              <div class="stage-item-head"><span class="stage-title">5. Optimizer</span><span class="stage-num">src/main.cpp</span></div>
-              <p>Runs LLVM's new Pass Manager (<code>PassBuilder</code>) at <code class="nw">-O0</code> through <code class="nw">-O3</code> (default <code class="nw">-O2</code>). <code class="nw">algo ir</code> / <code class="nw">--emit-llvm</code> outputs IR immediately after this stage.</p>
-            </div>
-            <div class="stage-item">
-              <div class="stage-item-head"><span class="stage-title">6. Code Generator</span><span class="stage-num">TargetMachine</span></div>
-              <p>Lowers optimized IR to host native object code (<code>.o</code>) using PIC relocation via <code>TargetMachine::addPassesToEmitFile</code>.</p>
-            </div>
-            <div class="stage-item">
-              <div class="stage-item-head"><span class="stage-title">7. Linker</span><span class="stage-num">libalgort.a</span></div>
-              <p>Invokes <code>cc</code>, <code>gcc</code>, or <code>clang</code> to link the object file with <code>libalgort.a</code> and <code class="nw">-lm</code> (plus <code class="nw">-Wl,--stack,8388608</code> on Windows), then deletes temporary <code>.o</code>.</p>
-            </div>
-            <div class="stage-item">
-              <div class="stage-item-head"><span class="stage-title">8. Native Binary / ORC LLJIT</span><span class="stage-num">algo run</span></div>
-              <p><code class="nw">algo build</code> writes a standalone native binary; <code class="nw">algo run</code> binds <code>algo_*</code> runtime symbols into an <code>LLJIT</code> dylib and invokes <code>__algo_jit_main</code> in-process.</p>
-            </div>
-          </div>
-        </section>
-
-        <!-- 12. INTERACTIVE ALGO -> LLVM IR & OUTPUT EXPLORER -->
-        <section class="doc-section" id="ir-explorer" data-section-title="Interactive IR Explorer">
-          <div class="section-kicker">12 &bull; Compiler &amp; Internals</div>
-          <h2>Interactive Algo &rarr; LLVM IR &amp; Output Explorer <a class="anchor-hash" href="#ir-explorer" aria-label="Link to Interactive IR Explorer">#</a></h2>
-          <p>
-            Inspect real LLVM IR emitted directly by <code>algoc</code>. Switch between canonical examples, toggle live between <strong>Unicode</strong> (<code class="nw">← ≠ ≤ ≥ à</code>) and <strong>ASCII</strong> (<code class="nw">&lt;- &lt;&gt; &lt;= &gt;= a</code>) spellings, and compare unoptimized <code class="nw">-O0</code> IR against <code class="nw">-O2</code> optimization passes.
-          </p>
-
-          <div class="explorer-shell" id="irExplorer">
-            <div class="explorer-toolbar">
-              <div class="explorer-tabs" role="tablist" aria-label="AlgoLang compiler examples">
-                <button class="exp-tab" type="button" role="tab" aria-selected="true" tabindex="0" data-example="factorielle">Factorielle</button>
-                <button class="exp-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-example="max">Max (-O0 vs -O2)</button>
-                <button class="exp-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-example="tableaux">Tableaux (Tri à bulles)</button>
-                <button class="exp-tab" type="button" role="tab" aria-selected="false" tabindex="-1" data-example="chaines">Chaînes &amp; UTF-8</button>
-              </div>
-
-              <div class="explorer-controls">
-                <div class="seg-group" role="group" aria-label="Source spelling mode">
-                  <button class="seg-btn" type="button" data-spelling="unicode" aria-pressed="true" title="Unicode symbols &amp; French accents">Unicode (← à)</button>
-                  <button class="seg-btn" type="button" data-spelling="ascii" aria-pressed="false" title="ASCII equivalents">ASCII (&lt;- a)</button>
-                </div>
-                <div class="seg-group" role="group" aria-label="LLVM Optimization level">
-                  <button class="seg-btn seg-btn--ir" type="button" data-opt="O0" aria-pressed="true">-O0</button>
-                  <button class="seg-btn seg-btn--ir" type="button" data-opt="O2" aria-pressed="false">-O2</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="explorer-panes">
-              <div class="exp-pane">
-                <div class="exp-pane-head">
-                  <span id="expSrcFilename"><span class="lang-tag">ALGO</span> factorielle.algo</span>
-                  <button class="copy-btn" type="button" id="copyExpSrc">Copy Algo</button>
-                </div>
-                <pre><code id="expSrcCode"></code></pre>
-              </div>
-              <div class="exp-pane">
-                <div class="exp-pane-head">
-                  <span id="expIrLabel"><span class="lang-tag lang-tag--green">LLVM IR</span> algo ir -O0</span>
-                  <button class="copy-btn" type="button" id="copyExpIr">Copy IR</button>
-                </div>
-                <pre><code id="expIrCode"></code></pre>
-              </div>
-            </div>
-
-            <div class="exp-insight">
-              <span class="exp-insight-tag" id="expInsightBadge">-O0 IR</span>
-              <span id="expInsightText"></span>
-            </div>
-
-            <div class="exp-terminal">
-              <div class="exp-term-cmd">
-                <span id="expTermCmd">$ algo run examples/factorielle.algo</span>
-                <span class="badge badge--emerald">exit 0</span>
-              </div>
-              <pre class="exp-term-out" id="expTermOut"></pre>
-            </div>
-          </div>
-        </section>
-
-        <!-- 13. DIAGNOSTICS & RUNTIME ERRORS -->
-        <section class="doc-section" id="diagnostics" data-section-title="Diagnostics & Runtime Errors">
-          <div class="section-kicker">13 &bull; Compiler &amp; Internals</div>
-          <h2>Diagnostics, Exit Codes &amp; Runtime Errors <a class="anchor-hash" href="#diagnostics" aria-label="Link to Diagnostics and Runtime Errors">#</a></h2>
-          <p>
-            AlgoLang reports every error in clear French with exact source coordinates (<code>fichier.algo:ligne:colonne: erreur : &hellip;</code>). While lexical and syntax errors halt at the first invalid token, semantic analysis (<code>Sema</code>) uses non-cascading error recovery to report multiple independent mistakes in one pass.
-          </p>
-
-          <h3>Exit Codes</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Exit Code</th>
-                  <th>Phase</th>
-                  <th>Meaning</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="badge badge--emerald">0</span></td>
-                  <td>Success</td>
-                  <td>Compilation or execution completed without errors.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--amber">1</span></td>
-                  <td>Compile-time or <code>Lire</code></td>
-                  <td>Lexical, syntax, or semantic error during compilation; or invalid standard input passed to <code>Lire</code> at runtime.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--crimson">2</span></td>
-                  <td>Runtime Trap</td>
-                  <td>Array index out of bounds, integer <code>div</code>/<code>mod</code> by zero, or a <code>Fonction</code> terminating without executing <code>Retourner</code>.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h3>French Error Messages Reference</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Stage</th>
-                  <th>Sample Diagnostic Message</th>
-                  <th>Trigger Condition</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><span class="badge badge--cobalt">Lexer</span></td>
-                  <td><code>un Caractère doit être un caractère ASCII</code></td>
-                  <td>Non-ASCII byte inside single-quoted <code>'...'</code> literal.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--cobalt">Parser</span></td>
-                  <td><code>instruction attendu, mais trouvé « &lt; »</code></td>
-                  <td>Chained comparison such as <code>a &lt; b &lt; c</code> or unexpected token.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--cobalt">Sema</span></td>
-                  <td><code>impossible de modifier une constante</code></td>
-                  <td>Assigning to a symbol declared with <code>Const</code>.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--cobalt">Sema</span></td>
-                  <td><code>« div » et « mod » attendent des Entiers</code></td>
-                  <td>Using <code>div</code> or <code>mod</code> with <code>Réel</code> or non-integer operands.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--cobalt">Sema</span></td>
-                  <td><code>les Booléens ne s'ordonnent pas</code></td>
-                  <td>Applying <code>&lt;</code>, <code>≤</code>, <code>&gt;</code>, or <code>≥</code> to <code>Booléen</code> expressions.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--cobalt">Sema</span></td>
-                  <td><code>l'affectation d'un tableau entier n'est pas permise</code></td>
-                  <td>Direct assignment <code>t1 ← t2</code> where <code>t1</code> is a <code>Tableau</code>.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--cobalt">Sema</span></td>
-                  <td><code>argument 1 de « f » : une variable est attendue</code></td>
-                  <td>Passing a literal or expression to a <code>Var</code> or <code>Tableau</code> parameter.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--amber">Runtime (1)</span></td>
-                  <td><code>erreur d'exécution : saisie invalide (un Entier attendu)</code></td>
-                  <td>Invalid token supplied to <code>Lire(...)</code> on stdin.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--crimson">Runtime (2)</span></td>
-                  <td><code>erreur d'exécution (ligne 10) : indice 4 hors des bornes [1..3]</code></td>
-                  <td><code>algo_error_bounds</code> triggered when accessing outside <code>[lo..hi]</code>.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--crimson">Runtime (2)</span></td>
-                  <td><code>erreur d'exécution (ligne 4) : division par zéro</code></td>
-                  <td><code>algo_error_div_zero</code> triggered when right operand of <code>div</code>/<code>mod</code> is <code>0</code>.</td>
-                </tr>
-                <tr>
-                  <td><span class="badge badge--crimson">Runtime (2)</span></td>
-                  <td><code>erreur d'exécution : la fonction « f » (ligne 3) s'est terminée sans « Retourner »</code></td>
-                  <td><code>algo_error_no_return</code> reached at the end of a non-void <code>Fonction</code>.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
         <!-- Footer -->
         <footer class="docs-footer">
           <div class="docs-footer-brand">
@@ -2966,7 +2642,7 @@ FinFonction</code></pre>
           </div>
           <div class="docs-footer-links">
             <a href="#overview">Top</a>
-            <a href="#ir-explorer">IR Explorer</a>
+            <a href="#lexical-rules">Language Guide</a>
             <a href="https://github.com/YahyaElBaw/AlgoLang" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
           </div>
         </footer>
@@ -2988,9 +2664,6 @@ FinFonction</code></pre>
         <li><a class="toc-link" href="#control-flow">Control Flow</a></li>
         <li><a class="toc-link" href="#subprograms">Subprograms &amp; Scope</a></li>
         <li><a class="toc-link" href="#io-builtins">I/O &amp; Built-ins</a></li>
-        <li><a class="toc-link" href="#pipeline">8-Stage Pipeline</a></li>
-        <li><a class="toc-link" href="#ir-explorer">Interactive IR Explorer</a></li>
-        <li><a class="toc-link" href="#diagnostics">Diagnostics &amp; Errors</a></li>
       </ul>
 
       <div class="toc-meta">
@@ -2999,12 +2672,6 @@ FinFonction</code></pre>
             <path d="M12 .5C5.37.5 0 5.78 0 12.292c0 5.211 3.438 9.63 8.205 11.188.6.111.82-.254.82-.567 0-.28-.01-1.022-.015-2.005-3.338.711-4.042-1.582-4.042-1.582-.546-1.361-1.335-1.725-1.335-1.725-1.087-.731.084-.716.084-.716 1.205.082 1.838 1.215 1.838 1.215 1.07 1.803 2.809 1.282 3.495.981.108-.763.417-1.282.76-1.577-2.665-.295-5.466-1.309-5.466-5.827 0-1.287.465-2.339 1.235-3.164-.135-.298-.54-1.497.105-3.121 0 0 1.005-.316 3.3 1.209.96-.262 1.98-.392 3-.398 1.02.006 2.04.136 3 .398 2.28-1.525 3.285-1.209 3.285-1.209.645 1.624.24 2.823.12 3.121.765.825 1.23 1.877 1.23 3.164 0 4.53-2.805 5.527-5.475 5.817.42.354.81 1.077.81 2.182 0 1.578-.015 2.846-.015 3.229 0 .309.21.678.825.56C20.565 21.917 24 17.495 24 12.292 24 5.78 18.627.5 12 .5z"/>
           </svg>
           YahyaElBaw/AlgoLang
-        </a>
-        <a href="#ir-explorer">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
-          </svg>
-          Try Interactive IR
         </a>
       </div>
     </aside>
@@ -3384,488 +3051,6 @@ FinFonction</code></pre>
       });
 
       /* ---------------------------------------------------------------
-         6. Interactive "Algo -> LLVM IR & Output" Explorer
-      --------------------------------------------------------------- */
-      var EXAMPLES = {
-        factorielle: {
-          filename: 'examples/factorielle.algo',
-          cmd: '$ algo run examples/factorielle.algo',
-          output: 'Donnez n : \n5          <-- stdin\n5! = 120',
-          unicode: [
-            'Algorithme Factorielle',
-            '',
-            'Fonction fact(n : Entier) : Entier',
-            'Var r, i : Entier',
-            'Début',
-            '    r ← 1',
-            '    Pour i de 2 à n Faire',
-            '        r ← r * i',
-            '    FinPour',
-            '    Retourner r',
-            'FinFonction',
-            '',
-            'Var n : Entier',
-            'Début',
-            '    Écrire("Donnez n : ")',
-            '    Lire(n)',
-            '    Écrire(n, "! = ", fact(n))',
-            'Fin'
-          ].join('\n'),
-          ascii: [
-            'Algorithme Factorielle',
-            '',
-            'Fonction fact(n : Entier) : Entier',
-            'Var r, i : Entier',
-            'Debut',
-            '    r <- 1',
-            '    Pour i de 2 a n Faire',
-            '        r <- r * i',
-            '    FinPour',
-            '    Retourner r',
-            'FinFonction',
-            '',
-            'Var n : Entier',
-            'Debut',
-            '    Ecrire("Donnez n : ")',
-            '    Lire(n)',
-            '    Ecrire(n, "! = ", fact(n))',
-            'Fin'
-          ].join('\n'),
-          irO0: [
-            '@0 = private unnamed_addr constant [5 x i8] c"fact\\00", align 1',
-            '@chaine = private unnamed_addr constant [12 x i8] c"Donnez n : \\00", align 1',
-            '@chaine.1 = private unnamed_addr constant [5 x i8] c"! = \\00", align 1',
-            '',
-            'define internal i64 @algo_fact(i64 %n) {',
-            'entree:',
-            '  %i = alloca i64, align 8',
-            '  %r = alloca i64, align 8',
-            '  %n1 = alloca i64, align 8',
-            '  store i64 %n, ptr %n1, align 8',
-            '  store i64 0, ptr %r, align 8',
-            '  store i64 0, ptr %i, align 8',
-            '  store i64 1, ptr %r, align 8',
-            '  %n2 = load i64, ptr %n1, align 8',
-            '  store i64 2, ptr %i, align 8',
-            '  br label %pour.cond',
-            '',
-            'pour.cond:',
-            '  %i3 = load i64, ptr %i, align 8',
-            '  %0 = icmp sge i64 %i3, %n2',
-            '  %1 = icmp sle i64 %i3, %n2',
-            '  %2 = select i1 true, i1 %1, i1 %0',
-            '  br i1 %2, label %pour.corps, label %finpour',
-            '',
-            'pour.corps:',
-            '  %r4 = load i64, ptr %r, align 8',
-            '  %i5 = load i64, ptr %i, align 8',
-            '  %3 = mul i64 %r4, %i5',
-            '  store i64 %3, ptr %r, align 8',
-            '  %4 = load i64, ptr %i, align 8',
-            '  %5 = add i64 %4, 1',
-            '  store i64 %5, ptr %i, align 8',
-            '  br label %pour.cond',
-            '',
-            'finpour:',
-            '  %r6 = load i64, ptr %r, align 8',
-            '  ret i64 %r6',
-            '',
-            'apres.retourner:',
-            '  call void @algo_error_no_return(ptr @0, i32 3)',
-            '  unreachable',
-            '}',
-            '',
-            'define i32 @main() {',
-            'entree:',
-            '  %n = alloca i64, align 8',
-            '  store i64 0, ptr %n, align 8',
-            '  call void @algo_write_str(ptr @chaine)',
-            '  call void @algo_write_newline()',
-            '  %0 = call i64 @algo_read_int()',
-            '  store i64 %0, ptr %n, align 8',
-            '  %n1 = load i64, ptr %n, align 8',
-            '  call void @algo_write_int(i64 %n1)',
-            '  call void @algo_write_str(ptr @chaine.1)',
-            '  %n2 = load i64, ptr %n, align 8',
-            '  %1 = call i64 @algo_fact(i64 %n2)',
-            '  call void @algo_write_int(i64 %1)',
-            '  call void @algo_write_newline()',
-            '  ret i32 0',
-            '}'
-          ].join('\n'),
-          irO2: [
-            '@chaine = private unnamed_addr constant [12 x i8] c"Donnez n : \\00", align 1',
-            '@chaine.1 = private unnamed_addr constant [5 x i8] c"! = \\00", align 1',
-            '',
-            'define noundef i32 @main() local_unnamed_addr {',
-            'entree:',
-            '  tail call void @algo_write_str(ptr nonnull @chaine)',
-            '  tail call void @algo_write_newline()',
-            '  %0 = tail call i64 @algo_read_int()',
-            '  tail call void @algo_write_int(i64 %0)',
-            '  tail call void @algo_write_str(ptr nonnull @chaine.1)',
-            '  %.not10.i = icmp slt i64 %0, 2',
-            '  br i1 %.not10.i, label %algo_fact.exit, label %pour.corps.i',
-            '',
-            'pour.corps.i:',
-            '  %i.012.i = phi i64 [ %2, %pour.corps.i ], [ 2, %entree ]',
-            '  %r.011.i = phi i64 [ %1, %pour.corps.i ], [ 1, %entree ]',
-            '  %1 = mul i64 %r.011.i, %i.012.i',
-            '  %2 = add i64 %i.012.i, 1',
-            '  %.not.i = icmp sgt i64 %2, %0',
-            '  br i1 %.not.i, label %algo_fact.exit, label %pour.corps.i',
-            '',
-            'algo_fact.exit:',
-            '  %r.0.lcssa.i = phi i64 [ 1, %entree ], [ %1, %pour.corps.i ]',
-            '  tail call void @algo_write_int(i64 %r.0.lcssa.i)',
-            '  tail call void @algo_write_newline()',
-            '  ret i32 0',
-            '}'
-          ].join('\n'),
-          insightO0: 'Every local variable is zero-initialized via entry-block allocas; the Pour loop emits explicit sign-aware direction checks and a dead-code @algo_error_no_return trap.',
-          insightO2: 'LLVM PassBuilder promotes allocas to SSA phi nodes, inlines @algo_fact straight into @main, and strips the unreachable @algo_error_no_return block.'
-        },
-        max: {
-          filename: 'examples/max.algo',
-          cmd: '$ algo run examples/max.algo',
-          output: '8',
-          unicode: [
-            'Algorithme MaxDemo',
-            '',
-            'Fonction max(a, b : Entier) : Entier',
-            'Début',
-            '    Si a > b Alors',
-            '        Retourner a',
-            '    Sinon',
-            '        Retourner b',
-            '    FinSi',
-            'FinFonction',
-            '',
-            'Début',
-            '    Écrire(max(3, 8))',
-            'Fin'
-          ].join('\n'),
-          ascii: [
-            'Algorithme MaxDemo',
-            '',
-            'Fonction max(a, b : Entier) : Entier',
-            'Debut',
-            '    Si a > b Alors',
-            '        Retourner a',
-            '    Sinon',
-            '        Retourner b',
-            '    FinSi',
-            'FinFonction',
-            '',
-            'Debut',
-            '    Ecrire(max(3, 8))',
-            'Fin'
-          ].join('\n'),
-          irO0: [
-            '@0 = private unnamed_addr constant [4 x i8] c"max\\00", align 1',
-            '',
-            'define internal i64 @algo_max(i64 %a, i64 %b) {',
-            'entree:',
-            '  %b2 = alloca i64, align 8',
-            '  %a1 = alloca i64, align 8',
-            '  store i64 %a, ptr %a1, align 8',
-            '  store i64 %b, ptr %b2, align 8',
-            '  %a3 = load i64, ptr %a1, align 8',
-            '  %b4 = load i64, ptr %b2, align 8',
-            '  %0 = icmp sgt i64 %a3, %b4',
-            '  br i1 %0, label %alors, label %sinon',
-            '',
-            'finsi:',
-            '  call void @algo_error_no_return(ptr @0, i32 3)',
-            '  unreachable',
-            '',
-            'alors:',
-            '  %a5 = load i64, ptr %a1, align 8',
-            '  ret i64 %a5',
-            '',
-            'sinon:',
-            '  %b6 = load i64, ptr %b2, align 8',
-            '  ret i64 %b6',
-            '}',
-            '',
-            'define i32 @main() {',
-            'entree:',
-            '  %0 = call i64 @algo_max(i64 3, i64 8)',
-            '  call void @algo_write_int(i64 %0)',
-            '  call void @algo_write_newline()',
-            '  ret i32 0',
-            '}'
-          ].join('\n'),
-          irO2: [
-            'define noundef i32 @main() local_unnamed_addr {',
-            'entree:',
-            '  tail call void @algo_write_int(i64 8)',
-            '  tail call void @algo_write_newline()',
-            '  ret i32 0',
-            '}',
-            '',
-            'declare void @algo_write_int(i64) local_unnamed_addr',
-            'declare void @algo_write_newline() local_unnamed_addr'
-          ].join('\n'),
-          insightO0: 'Notice the internal prefix @algo_max (preventing clashes with C symbols) and French block names (%entree, %alors, %sinon, %finsi).',
-          insightO2: 'At -O2, LLVM inlines @algo_max(3, 8), proves 3 > 8 is false, eliminates dead branches, and folds the entire call to tail call void @algo_write_int(i64 8)!'
-        },
-        tableaux: {
-          filename: 'tri_bulles.algo',
-          cmd: '$ algo run tri_bulles.algo',
-          output: '1\n3\n7\n9',
-          unicode: [
-            'Algorithme TriBulles',
-            'Const N = 4',
-            '',
-            'Procédure trier(Var t : Tableau[1..N] de Entier)',
-            'Var i, j, tmp : Entier',
-            'Début',
-            '    Pour i de 1 à N - 1 Faire',
-            '        Pour j de 1 à N - i Faire',
-            '            Si t[j] > t[j + 1] Alors',
-            '                tmp ← t[j]',
-            '                t[j] ← t[j + 1]',
-            '                t[j + 1] ← tmp',
-            '            FinSi',
-            '        FinPour',
-            '    FinPour',
-            'FinProcédure',
-            '',
-            'Var t : Tableau[1..N] de Entier',
-            '    i : Entier',
-            'Début',
-            '    t[1] ← 9; t[2] ← 3; t[3] ← 7; t[4] ← 1',
-            '    trier(t)',
-            '    Pour i de 1 à N Faire Écrire(t[i]) FinPour',
-            'Fin'
-          ].join('\n'),
-          ascii: [
-            'Algorithme TriBulles',
-            'Const N = 4',
-            '',
-            'Procedure trier(Var t : Tableau[1..N] de Entier)',
-            'Var i, j, tmp : Entier',
-            'Debut',
-            '    Pour i de 1 a N - 1 Faire',
-            '        Pour j de 1 a N - i Faire',
-            '            Si t[j] > t[j + 1] Alors',
-            '                tmp <- t[j]',
-            '                t[j] <- t[j + 1]',
-            '                t[j + 1] <- tmp',
-            '            FinSi',
-            '        FinPour',
-            '    FinPour',
-            'FinProcedure',
-            '',
-            'Var t : Tableau[1..N] de Entier',
-            '    i : Entier',
-            'Debut',
-            '    t[1] <- 9; t[2] <- 3; t[3] <- 7; t[4] <- 1',
-            '    trier(t)',
-            '    Pour i de 1 a N Faire Ecrire(t[i]) FinPour',
-            'Fin'
-          ].join('\n'),
-          irO0: [
-            'define internal void @algo_trier(ptr %t) {',
-            'entree:',
-            '  %tmp = alloca i64, align 8',
-            '  %j = alloca i64, align 8',
-            '  %i = alloca i64, align 8',
-            '  ; ...',
-            'pour.corps4:',
-            '  %j7 = load i64, ptr %j, align 8',
-            '  %decalage = sub i64 %j7, 1',
-            '  %7 = icmp ult i64 %decalage, 4',
-            '  br i1 %7, label %verif.ok, label %verif.echec',
-            '',
-            'verif.ok:',
-            '  %elem = getelementptr inbounds [4 x i64], ptr %t, i64 0, i64 %decalage',
-            '  %13 = load i64, ptr %elem, align 8',
-            '  ; ...',
-            '',
-            'verif.echec:',
-            '  call void @algo_error_bounds(i64 %j7, i64 1, i64 4, i32 9)',
-            '  unreachable',
-            '}',
-            '',
-            'define i32 @main() {',
-            'entree:',
-            '  %i = alloca i64, align 8',
-            '  %t = alloca [4 x i64], align 8',
-            '  call void @llvm.memset.p0.i64(ptr align 8 %t, i8 0, i64 32, i1 false)',
-            '  store i64 0, ptr %i, align 8',
-            '  ; ... t[1] <- 9; t[2] <- 3; t[3] <- 7; t[4] <- 1; trier(t)',
-            '}'
-          ].join('\n'),
-          irO2: [
-            'define noundef i32 @main() local_unnamed_addr {',
-            'algo_trier.exit:',
-            '  tail call void @algo_write_int(i64 1)',
-            '  tail call void @algo_write_newline()',
-            '  tail call void @algo_write_int(i64 3)',
-            '  tail call void @algo_write_newline()',
-            '  tail call void @algo_write_int(i64 7)',
-            '  tail call void @algo_write_newline()',
-            '  tail call void @algo_write_int(i64 9)',
-            '  tail call void @algo_write_newline()',
-            '  ret i32 0',
-            '}'
-          ].join('\n'),
-          insightO0: 'Arrays zero-initialize via @llvm.memset and pass by pointer (ptr %t). Every access emits a single unsigned bounds check (icmp ult %decalage, 4) trapping to @algo_error_bounds.',
-          insightO2: 'At -O2, SROA + loop unrolling + constant propagation evaluate the entire 4-element bubble sort at compile time, emitting four direct write calls for 1, 3, 7, 9!'
-        },
-        chaines: {
-          filename: 'chaines_utf8.algo',
-          cmd: '$ algo run chaines_utf8.algo',
-          output: 'élève brillant (5 car., 14 total)\nVrai | Vrai',
-          unicode: [
-            'Algorithme ChainesUTF8',
-            'Var s1, s2, msg : Chaîne',
-            '    n : Entier',
-            'Début',
-            '    s1 ← "élève"',
-            '    s2 ← " brillant"',
-            '    msg ← s1 + s2',
-            '    n ← long(s1)',
-            '    Écrire(msg, " (", n, " car., ", long(msg), " total)")',
-            '    Écrire("abc" < "abd", " | ", s1 = "élève")',
-            'Fin'
-          ].join('\n'),
-          ascii: [
-            'Algorithme ChainesUTF8',
-            'Var s1, s2, msg : Chaine',
-            '    n : Entier',
-            'Debut',
-            '    s1 <- "élève"',
-            '    s2 <- " brillant"',
-            '    msg <- s1 + s2',
-            '    n <- long(s1)',
-            '    Ecrire(msg, " (", n, " car., ", long(msg), " total)")',
-            '    Ecrire("abc" < "abd", " | ", s1 = "élève")',
-            'Fin'
-          ].join('\n'),
-          irO0: [
-            '@chaine = private unnamed_addr constant [8 x i8] c"\\C3\\A9l\\C3\\A8ve\\00", align 1',
-            '@chaine.1 = private unnamed_addr constant [10 x i8] c" brillant\\00", align 1',
-            '@chaine.5 = private unnamed_addr constant [4 x i8] c"abc\\00", align 1',
-            '@chaine.6 = private unnamed_addr constant [4 x i8] c"abd\\00", align 1',
-            '',
-            'define i32 @main() {',
-            'entree:',
-            '  %n = alloca i64, align 8',
-            '  %msg = alloca ptr, align 8',
-            '  %s2 = alloca ptr, align 8',
-            '  %s1 = alloca ptr, align 8',
-            '  ; ... initialize locals, store @chaine and @chaine.1',
-            '  %0 = call ptr @algo_str_concat(ptr %s11, ptr %s22)',
-            '  store ptr %0, ptr %msg, align 8',
-            '  %1 = call i64 @algo_str_len(ptr %s13)  ; UTF-8 codepoint count = 5',
-            '  store i64 %1, ptr %n, align 8',
-            '  ; ... Écrire(msg, " (", n, " car., ", long(msg), " total)")',
-            '  %3 = call i32 @algo_str_cmp(ptr @chaine.5, ptr @chaine.6)',
-            '  %4 = icmp slt i32 %3, 0',
-            '  %5 = zext i1 %4 to i32',
-            '  call void @algo_write_bool(i32 %5)',
-            '  ret i32 0',
-            '}'
-          ].join('\n'),
-          irO2: [
-            '@chaine.1 = private unnamed_addr constant [10 x i8] c" brillant\\00", align 1',
-            '@chaine.5 = private unnamed_addr constant [4 x i8] c"abc\\00", align 1',
-            '@chaine.6 = private unnamed_addr constant [4 x i8] c"abd\\00", align 1',
-            '@chaine.8 = private unnamed_addr constant [8 x i8] c"\\C3\\A9l\\C3\\A8ve\\00", align 1',
-            '',
-            'define noundef i32 @main() local_unnamed_addr {',
-            'entree:',
-            '  %0 = tail call ptr @algo_str_concat(ptr nonnull @chaine.8, ptr nonnull @chaine.1)',
-            '  %1 = tail call i64 @algo_str_len(ptr nonnull @chaine.8)',
-            '  tail call void @algo_write_str(ptr %0)',
-            '  tail call void @algo_write_str(ptr nonnull @chaine.2)',
-            '  tail call void @algo_write_int(i64 %1)',
-            '  tail call void @algo_write_str(ptr nonnull @chaine.3)',
-            '  %2 = tail call i64 @algo_str_len(ptr %0)',
-            '  tail call void @algo_write_int(i64 %2)',
-            '  tail call void @algo_write_str(ptr nonnull @chaine.4)',
-            '  tail call void @algo_write_newline()',
-            '  %3 = tail call i32 @algo_str_cmp(ptr nonnull @chaine.5, ptr nonnull @chaine.6)',
-            '  %.lobit = lshr i32 %3, 31',
-            '  tail call void @algo_write_bool(i32 %.lobit)',
-            '  tail call void @algo_write_str(ptr nonnull @chaine.7)',
-            '  %4 = tail call i32 @algo_str_cmp(ptr nonnull @chaine.8, ptr nonnull @chaine.8)',
-            '  %5 = icmp eq i32 %4, 0',
-            '  %6 = zext i1 %5 to i32',
-            '  tail call void @algo_write_bool(i32 %6)',
-            '  tail call void @algo_write_newline()',
-            '  ret i32 0',
-            '}'
-          ].join('\n'),
-          insightO0: 'Notice "élève" is stored as 8 UTF-8 bytes ([8 x i8]), while @algo_str_len skips continuation bytes so long("élève") returns 5 characters.',
-          insightO2: 'At -O2, duplicate global constants merge (@chaine + @chaine.8) and sign-bit extraction (lshr i32 %3, 31) tests "abc" < "abd" without branching.'
-        }
-      };
-
-      var expState = { example: 'factorielle', spelling: 'unicode', opt: 'O0' };
-      var expSrcCode = document.getElementById('expSrcCode');
-      var expIrCode = document.getElementById('expIrCode');
-      var expSrcFilename = document.getElementById('expSrcFilename');
-      var expIrLabel = document.getElementById('expIrLabel');
-      var expInsightBadge = document.getElementById('expInsightBadge');
-      var expInsightText = document.getElementById('expInsightText');
-      var expTermCmd = document.getElementById('expTermCmd');
-      var expTermOut = document.getElementById('expTermOut');
-
-      function renderExplorer() {
-        var ex = EXAMPLES[expState.example];
-        var src = expState.spelling === 'unicode' ? ex.unicode : ex.ascii;
-        var ir = expState.opt === 'O0' ? ex.irO0 : ex.irO2;
-
-        expSrcFilename.innerHTML = '<span class="lang-tag">ALGO</span> ' + escHtml(ex.filename);
-        expIrLabel.innerHTML = '<span class="lang-tag lang-tag--green">LLVM IR</span> algo ir -' + expState.opt;
-        expSrcCode.dataset.raw = src;
-        expSrcCode.innerHTML = highlightAlgo(src);
-        expIrCode.dataset.raw = ir;
-        expIrCode.innerHTML = highlightIR(ir);
-
-        expInsightBadge.textContent = '-' + expState.opt + ' Pass';
-        expInsightText.textContent = expState.opt === 'O0' ? ex.insightO0 : ex.insightO2;
-        expTermCmd.textContent = ex.cmd;
-        expTermOut.textContent = ex.output;
-      }
-
-      initTablist('.explorer-tabs', function (tab) {
-        expState.example = tab.getAttribute('data-example');
-        renderExplorer();
-      });
-
-      document.querySelectorAll('[data-spelling]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          document.querySelectorAll('[data-spelling]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
-          btn.setAttribute('aria-pressed', 'true');
-          expState.spelling = btn.getAttribute('data-spelling');
-          renderExplorer();
-        });
-      });
-
-      document.querySelectorAll('[data-opt]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          document.querySelectorAll('[data-opt]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
-          btn.setAttribute('aria-pressed', 'true');
-          expState.opt = btn.getAttribute('data-opt');
-          renderExplorer();
-        });
-      });
-
-      document.getElementById('copyExpSrc').addEventListener('click', function () {
-        copyText(expSrcCode.dataset.raw || '', this);
-      });
-      document.getElementById('copyExpIr').addEventListener('click', function () {
-        copyText(expIrCode.dataset.raw || '', this);
-      });
-
-      renderExplorer();
-
-      /* ---------------------------------------------------------------
          7. Scroll-Spy + Reading Progress
       --------------------------------------------------------------- */
       var sections = Array.prototype.slice.call(document.querySelectorAll('.doc-section'));
@@ -3931,10 +3116,7 @@ FinFonction</code></pre>
         { id: 'control-flow', cat: 'Control', title: 'Si / SinonSi / Sinon / FinSi Conditionals', desc: 'Boolean condition required; optional SinonSi and Sinon branches.' },
         { id: 'control-flow', cat: 'Control', title: 'Loops: Pour ... Pas, TantQue, Répéter ... Jusqu\'à', desc: 'Pour evaluates bounds & Pas once (step >= 0 checks i <= end, step < 0 checks i >= end); Répéter stops when true.' },
         { id: 'subprograms', cat: 'Subprograms', title: 'Fonction, Procédure, Var Pass-by-Reference & Scope', desc: 'Forward & mutual recursion, Var & array pass-by-address, strict local Var scope, Retourner rules.' },
-        { id: 'io-builtins', cat: 'Built-ins', title: 'Écrire, Lire (French Decimal Comma 3,14), & long(ch)', desc: 'Écrire prints without separator + newline; Lire parses Vrai/Faux/1/0 & rest-of-line strings; long counts UTF-8 chars.' },
-        { id: 'pipeline', cat: 'Compiler', title: '8-Stage Compiler Pipeline (Lexer to Native / LLJIT)', desc: 'Lexer.cpp, Parser.cpp, Sema.cpp, CodeGen.cpp, PassBuilder, TargetMachine, libalgort.a linker, LLJIT.' },
-        { id: 'ir-explorer', cat: 'Interactive', title: 'Interactive Algo → LLVM IR & Output Explorer', desc: 'Compare Factorielle, Max, Tableaux (Tri à bulles), and Chaînes in Unicode/ASCII and -O0/-O2.' },
-        { id: 'diagnostics', cat: 'Errors', title: 'Exit Codes (0, 1, 2) & French Runtime/Compile Error Table', desc: 'Bounds error, division par zéro, missing Retourner trap, invalid Lire input, Sema non-cascading recovery.' }
+        { id: 'io-builtins', cat: 'Built-ins', title: 'Écrire, Lire (French Decimal Comma 3,14), & long(ch)', desc: 'Écrire prints without separator + newline; Lire parses Vrai/Faux/1/0 & rest-of-line strings; long counts UTF-8 chars.' }
       ];
 
       var searchModal = document.getElementById('searchModal');

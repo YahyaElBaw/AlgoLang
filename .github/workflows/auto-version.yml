@@ -1,0 +1,42 @@
+name: Auto Version
+
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-version-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bump-version:
+    if: "!startsWith(github.event.head_commit.message, 'chore(version):')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Bump or sync version
+        id: ver
+        run: |
+          chmod +x scripts/bump-version.sh
+          if git rev-parse HEAD~1 >/dev/null 2>&1 && git diff --name-only HEAD~1 HEAD | grep -qx 'VERSION'; then
+            NEW_VER=$(./scripts/bump-version.sh sync)
+          else
+            NEW_VER=$(./scripts/bump-version.sh patch)
+          fi
+          echo "version=$NEW_VER" >> "$GITHUB_OUTPUT"
+
+      - name: Commit version update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add VERSION editor/vscode-algo/package.json docs/index.html README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(version): bump to v${{ steps.ver.outputs.version }}"
+            git push
+          fi
