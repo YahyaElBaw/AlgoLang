@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: auto-version-${{ github.ref }}
@@ -31,7 +32,9 @@ jobs:
           fi
           echo "version=$NEW_VER" >> "$GITHUB_OUTPUT"
 
-      - name: Commit version update
+      - name: Commit version update and deploy docs
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -39,4 +42,5 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "chore(version): bump to v${{ steps.ver.outputs.version }}"
             git push
+            gh workflow run pages.yml --ref main
           fi
