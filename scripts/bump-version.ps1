@@ -47,8 +47,8 @@ Update-RegexFile (Join-Path $Root "editor\vscode-algo\package.json") @(
 )
 
 Update-RegexFile (Join-Path $Root "docs\index.html") @(
-    @{ Pattern = 'title="AlgoLang v\d+\.\d+\.\d+ compiled on LLVM 18\+"'; Value = "title=`"AlgoLang v$new compiled on LLVM 18+`"" },
-    @{ Pattern = 'v\d+\.\d+\.\d+ &bull; LLVM 18\+'; Value = "v$new &bull; LLVM 18+" },
+    @{ Pattern = 'title="AlgoLang v\d+\.\d+\.\d+"'; Value = "title=`"AlgoLang v$new`"" },
+    @{ Pattern = '(<span class="dot" aria-hidden="true"></span>\s*)v\d+\.\d+\.\d+'; Value = "`${1}v$new" },
     @{ Pattern = 'algolang-\d+\.\d+\.\d+\.vsix'; Value = "algolang-$new.vsix" }
 )
 

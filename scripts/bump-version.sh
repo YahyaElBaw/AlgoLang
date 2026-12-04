@@ -62,12 +62,12 @@ replace_in_file "$ROOT/editor/vscode-algo/package.json" \
     "\"version\": \"${NEW}\""
 
 replace_in_file "$ROOT/docs/index.html" \
-    'title="AlgoLang v[0-9]+\.[0-9]+\.[0-9]+ compiled on LLVM 18\+"' \
-    "title=\"AlgoLang v${NEW} compiled on LLVM 18+\""
+    'title="AlgoLang v[0-9]+\.[0-9]+\.[0-9]+"' \
+    "title=\"AlgoLang v${NEW}\""
 
 replace_in_file "$ROOT/docs/index.html" \
-    'v[0-9]+\.[0-9]+\.[0-9]+ &bull; LLVM 18\+' \
-    "v${NEW} \&bull; LLVM 18+"
+    '^([[:space:]]*)v[0-9]+\.[0-9]+\.[0-9]+([[:space:]]*)$' \
+    "\1v${NEW}\2"
 
 replace_in_file "$ROOT/docs/index.html" \
     'algolang-[0-9]+\.[0-9]+\.[0-9]+\.vsix' \
