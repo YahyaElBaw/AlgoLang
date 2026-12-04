@@ -6,7 +6,11 @@
 #include "algo_rt.h"
 
 #include <llvm/Config/llvm-config.h>
+#if LLVM_VERSION_MAJOR >= 19
 #include <llvm/ExecutionEngine/Orc/AbsoluteSymbols.h>
+#else
+#include <llvm/ExecutionEngine/Orc/Core.h>
+#endif
 #include <llvm/ExecutionEngine/Orc/LLJIT.h>
 #include <llvm/ExecutionEngine/Orc/ThreadSafeModule.h>
 #include <llvm/IR/LegacyPassManager.h>
