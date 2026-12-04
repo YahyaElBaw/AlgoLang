@@ -6,6 +6,8 @@
 
 Compiler and runner for the French *algorithmique* language (`Algorithme ... Début ... Fin`) built in C++17 on LLVM (18+).
 
+📖 **Documentation:** https://yahyaelbaw.github.io/AlgoLang/
+
 ## Project layout
 
 - `CMakeLists.txt` — CMake build & install configuration (supports LLVM 18+ on Linux, macOS, and Windows/MSYS2)
