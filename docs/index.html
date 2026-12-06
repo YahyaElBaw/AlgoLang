@@ -2123,9 +2123,9 @@
           <span class="brand-wordmark">AlgoLang</span>
         </a>
 
-        <span class="version-pill" title="AlgoLang v1.1.4">
+        <span class="version-pill" title="AlgoLang v1.1.5">
           <span class="dot" aria-hidden="true"></span>
-          v1.1.4
+          v1.1.5
         </span>
       </div>
 
@@ -2311,85 +2311,173 @@ Fin</code></pre>
           <div class="section-kicker">02 &bull; Getting Started</div>
           <h2>Installation <a class="anchor-hash" href="#installation" aria-label="Link to Installation">#</a></h2>
           <p>
-            AlgoLang requires a C++17 compiler, CMake (&ge; 3.20), and <strong>LLVM 18 or newer</strong> (headers, <code>PassBuilder</code>, native target backend, and ORC <code>LLJIT</code>). Select your platform below to build and install <code>algo</code>, <code>algoc</code>, and <code>libalgort.a</code>.
+            Choose how you want to install AlgoLang: the standalone <strong>AlgoLang Studio</strong> desktop IDE, the <strong>VS Code / Antigravity</strong> extension, or the <strong>Console / CLI</strong> toolchain (requires a C++17 compiler, CMake &ge; 3.20, and <strong>LLVM 18+</strong>).
           </p>
 
-          <div class="os-tabs" data-tabs="os">
-            <div class="os-tablist" role="tablist" aria-label="Operating system installation instructions">
-              <button class="os-tab" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="os-panel-win" id="os-tab-win">
-                Windows (MSYS2 UCRT64)
+          <div class="os-tabs" data-tabs="mode">
+            <div class="os-tablist" role="tablist" aria-label="AlgoLang installation options">
+              <button class="os-tab" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="inst-panel-ide" id="inst-tab-ide">
+                IDE (AlgoLang Studio)
               </button>
-              <button class="os-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="os-panel-linux" id="os-tab-linux">
-                Linux (Ubuntu / Debian)
+              <button class="os-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="inst-panel-vsext" id="inst-tab-vsext">
+                VS Extension
               </button>
-              <button class="os-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="os-panel-mac" id="os-tab-mac">
-                macOS (Homebrew)
+              <button class="os-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="inst-panel-cli" id="inst-tab-cli">
+                Console Installer
               </button>
             </div>
 
-            <div class="os-panel is-active" role="tabpanel" id="os-panel-win" aria-labelledby="os-tab-win">
-              <p><strong>Step 1 (once).</strong> Inside an <strong>MSYS2 UCRT64</strong> shell, install LLVM 18+, GCC, CMake, Ninja, and test utilities:</p>
-              <div class="code-panel">
-                <div class="code-bar">
-                  <span class="code-bar-title"><span class="lang-tag">MSYS2</span> UCRT64 Package Install</span>
-                  <button class="copy-btn" type="button" data-copy>Copy</button>
+            <div class="os-panel is-active" role="tabpanel" id="inst-panel-ide" aria-labelledby="inst-tab-ide">
+              <div class="studio-download-grid" style="margin-top:4px;">
+                <div class="studio-card">
+                  <div>
+                    <div class="studio-card-head">
+                      <span class="studio-card-title">Windows Installer (.exe)</span>
+                      <span class="studio-badge">Windows 10 / 11 &bull; 6.1 MB</span>
+                    </div>
+                    <p style="margin-top:8px;">
+                      Graphical setup wizard that lets you pick your default <code>.algo</code> projects folder, installs <strong>AlgoLang Studio</strong> + <code>algo</code>/<code>algoc</code>, registers <code>.algo</code> icons, and creates Start Menu &amp; Desktop shortcuts.
+                    </p>
+                  </div>
+                  <div class="studio-card-actions">
+                    <a class="btn-primary" href="./downloads/AlgoLang-Studio-Setup.exe" download="AlgoLang-Studio-Setup.exe">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                      Download AlgoLang Studio Setup (.exe)
+                    </a>
+                  </div>
                 </div>
-                <pre><code data-lang="sh">pacman -S mingw-w64-ucrt-x86_64-llvm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja diffutils grep</code></pre>
-              </div>
 
-              <p><strong>Step 2.</strong> Run this single <strong>PowerShell</strong> command from anywhere to clone AlgoLang and install it globally (CLI + <code>.algo</code> Windows Explorer icon + IDE extension + default projects folder):</p>
-              <div class="code-panel">
-                <div class="code-bar">
-                  <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> One-Command Global Install (Run Anywhere)</span>
-                  <button class="copy-btn" type="button" data-copy>Copy</button>
+                <div class="studio-card">
+                  <div>
+                    <div class="studio-card-head">
+                      <span class="studio-card-title">Linux / macOS &amp; Releases</span>
+                      <span class="studio-badge">Win / Linux / macOS</span>
+                    </div>
+                    <p style="margin-top:8px;">
+                      Download cross-platform desktop installers (<code>.exe</code>, Linux <code>.AppImage</code> / <code>.deb</code>, macOS <code>.dmg</code>) from GitHub Releases or build from source.
+                    </p>
+                  </div>
+                  <div class="studio-card-actions">
+                    <a class="btn-secondary" href="https://github.com/YahyaElBaw/AlgoLang/releases" target="_blank" rel="noopener noreferrer">
+                      GitHub Releases (Installers) &nearr;
+                    </a>
+                  </div>
                 </div>
-                <pre><code data-lang="sh">git clone https://github.com/YahyaElBaw/AlgoLang.git "$env:LOCALAPPDATA\AlgoLang" ; powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\AlgoLang\scripts\install.ps1"</code></pre>
               </div>
-              <p style="font-size:0.9rem;">Already inside the repository root? Run (add <code>-WithStudio</code> to also build &amp; install the <strong>AlgoLang Studio</strong> desktop app):</p>
               <div class="code-panel">
                 <div class="code-bar">
-                  <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> From Repo Root (CLI + AlgoLang Studio)</span>
+                  <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> Build &amp; Install AlgoLang Studio from Source (Repo Root)</span>
                   <button class="copy-btn" type="button" data-copy>Copy</button>
                 </div>
-                <pre><code data-lang="sh"># Install CLI, Explorer .algo icon, default projects folder, and VS Code/Antigravity extension:
-powershell -ExecutionPolicy Bypass -File scripts\install.ps1
-
-# Also build and install AlgoLang Studio (requires Node.js + Rust):
+                <pre><code data-lang="sh"># Requires MSYS2 UCRT64 (LLVM 18+), Node.js, and Rust:
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio</code></pre>
               </div>
               <p style="margin-bottom:0;font-size:0.9rem;">
-                During installation, you can pick the default root folder where your <code>.algo</code> files are saved (default <code>Documents\AlgoLang</code>; override with <code>-ProjectsDir "D:\MesAlgos"</code> or skip prompting with <code>-NonInteractive</code>). In <strong>AlgoLang Studio</strong>, pressing <strong>Exécuter (<code>F5</code>)</strong> on an unsaved file opens <em>Enregistrer sous</em> pre-filled with <code>&lt;NomAlgorithme&gt;.algo</code> inside that folder. Other flags: <code class="nw">-MinimalIconTheme</code>, <code class="nw">-SkipFileAssoc</code>, <code class="nw">-SkipIde</code>.
+                <strong>Note:</strong> Live diagnostics (<code>algo lsp</code>) work out of the box. Running programs natively (<code>F5</code> / <code>Ctrl+B</code>) uses <code>LLVM 18+</code> (on Windows via MSYS2 UCRT64: <code>pacman -S mingw-w64-ucrt-x86_64-llvm</code>).
               </p>
             </div>
 
-            <div class="os-panel" role="tabpanel" id="os-panel-linux" aria-labelledby="os-tab-linux">
-              <p>Install toolchain packages, clone the repository, and run the global install script (installs CLI to <code>/usr/local</code> plus the IDE extension for your user when an editor CLI is present):</p>
+            <div class="os-panel" role="tabpanel" id="inst-panel-vsext" aria-labelledby="inst-tab-vsext">
+              <p>
+                Install the official <strong>AlgoLang</strong> extension (<code>editor/vscode-algo/</code>) into <strong>VS Code</strong>, <strong>Antigravity IDE</strong>, or <strong>Cursor</strong>—no <code>vsce</code> or Node.js required.
+              </p>
               <div class="code-panel">
                 <div class="code-bar">
-                  <span class="code-bar-title"><span class="lang-tag">BASH</span> Ubuntu 24.04 / Debian (One-Command Global Install)</span>
+                  <span class="code-bar-title"><span class="lang-tag">EXTENSION</span> Install Globally (Windows / Linux / macOS)</span>
                   <button class="copy-btn" type="button" data-copy>Copy</button>
                 </div>
-                <pre><code data-lang="sh">sudo apt install build-essential cmake llvm-18-dev
-git clone https://github.com/YahyaElBaw/AlgoLang.git &amp;&amp; cd AlgoLang &amp;&amp; sudo ./scripts/install.sh</code></pre>
+                <pre><code data-lang="sh"># Windows PowerShell (from repo root):
+powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1
+
+# Windows PowerShell + also enable the AL logo icon inside Explorer:
+powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconTheme
+
+# Linux / macOS:
+./scripts/install-ide.sh</code></pre>
+              </div>
+              <div class="code-panel">
+                <div class="code-bar">
+                  <span class="code-bar-title"><span class="lang-tag">VSIX</span> Or Package &amp; Install Manually with vsce</span>
+                  <button class="copy-btn" type="button" data-copy>Copy</button>
+                </div>
+                <pre><code data-lang="sh">cd editor/vscode-algo
+vsce package
+code --install-extension algolang-1.1.5.vsix</code></pre>
               </div>
               <p style="margin-bottom:0;font-size:0.9rem;">
-                On Linux, <code>algo_rt.c</code> links with <code>cc</code> / <code>gcc</code> / <code>clang</code> and <code class="nw">-lm</code> when building native executables. Pass a custom prefix as the first argument to <code>install.sh</code> if needed.
+                See <a href="#ide-extension">AlgoLang Studio &amp; IDE</a> below for shortcuts (<code>Ctrl+Shift+R</code> Run, <code>Ctrl+Shift+B</code> Build), CodeLens actions, and icon theme details.
               </p>
             </div>
 
-            <div class="os-panel" role="tabpanel" id="os-panel-mac" aria-labelledby="os-tab-mac">
-              <p>Install LLVM and CMake via Homebrew, clone the repository, and run <code>scripts/install.sh</code> (auto-detects Homebrew's LLVM prefix and installs both the CLI and IDE extension globally):</p>
-              <div class="code-panel">
-                <div class="code-bar">
-                  <span class="code-bar-title"><span class="lang-tag">ZSH</span> macOS Homebrew (One-Command Global Install)</span>
-                  <button class="copy-btn" type="button" data-copy>Copy</button>
+            <div class="os-panel" role="tabpanel" id="inst-panel-cli" aria-labelledby="inst-tab-cli">
+              <div class="os-tabs" data-tabs="os" style="margin-top:4px;">
+                <div class="os-tablist" role="tablist" aria-label="Operating system installation instructions">
+                  <button class="os-tab" type="button" role="tab" aria-selected="true" tabindex="0" aria-controls="os-panel-win" id="os-tab-win">
+                    Windows (MSYS2 UCRT64)
+                  </button>
+                  <button class="os-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="os-panel-linux" id="os-tab-linux">
+                    Linux (Ubuntu / Debian)
+                  </button>
+                  <button class="os-tab" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="os-panel-mac" id="os-tab-mac">
+                    macOS (Homebrew)
+                  </button>
                 </div>
-                <pre><code data-lang="sh">brew install llvm cmake
+
+                <div class="os-panel is-active" role="tabpanel" id="os-panel-win" aria-labelledby="os-tab-win">
+                  <p><strong>Step 1 (once).</strong> Inside an <strong>MSYS2 UCRT64</strong> shell, install LLVM 18+, GCC, CMake, Ninja, and test utilities:</p>
+                  <div class="code-panel">
+                    <div class="code-bar">
+                      <span class="code-bar-title"><span class="lang-tag">MSYS2</span> UCRT64 Package Install</span>
+                      <button class="copy-btn" type="button" data-copy>Copy</button>
+                    </div>
+                    <pre><code data-lang="sh">pacman -S mingw-w64-ucrt-x86_64-llvm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja diffutils grep</code></pre>
+                  </div>
+
+                  <p><strong>Step 2.</strong> Run this single <strong>PowerShell</strong> command from anywhere to clone AlgoLang and install the CLI globally (<code>algo</code>, <code>algoc</code>, <code>.algo</code> Windows Explorer icon, and IDE extension):</p>
+                  <div class="code-panel">
+                    <div class="code-bar">
+                      <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> One-Command Console Global Install (Run Anywhere)</span>
+                      <button class="copy-btn" type="button" data-copy>Copy</button>
+                    </div>
+                    <pre><code data-lang="sh">git clone https://github.com/YahyaElBaw/AlgoLang.git "$env:LOCALAPPDATA\AlgoLang" ; powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\AlgoLang\scripts\install.ps1"</code></pre>
+                  </div>
+                  <p style="margin-bottom:0;font-size:0.9rem;">
+                    Or from a repo root: <code>powershell -ExecutionPolicy Bypass -File scripts\install.ps1</code> (flags: <code class="nw">-ProjectsDir "D:\MesAlgos"</code>, <code class="nw">-NonInteractive</code>, <code class="nw">-MinimalIconTheme</code>, <code class="nw">-SkipFileAssoc</code>, <code class="nw">-SkipIde</code>).
+                  </p>
+                </div>
+
+                <div class="os-panel" role="tabpanel" id="os-panel-linux" aria-labelledby="os-tab-linux">
+                  <p>Install toolchain packages, clone the repository, and run the global install script (installs CLI to <code>/usr/local</code> plus the IDE extension for your user when an editor CLI is present):</p>
+                  <div class="code-panel">
+                    <div class="code-bar">
+                      <span class="code-bar-title"><span class="lang-tag">BASH</span> Ubuntu 24.04 / Debian (One-Command Global Install)</span>
+                      <button class="copy-btn" type="button" data-copy>Copy</button>
+                    </div>
+                    <pre><code data-lang="sh">sudo apt install build-essential cmake llvm-18-dev
 git clone https://github.com/YahyaElBaw/AlgoLang.git &amp;&amp; cd AlgoLang &amp;&amp; sudo ./scripts/install.sh</code></pre>
+                  </div>
+                  <p style="margin-bottom:0;font-size:0.9rem;">
+                    On Linux, <code>algo_rt.c</code> links with <code>cc</code> / <code>gcc</code> / <code>clang</code> and <code class="nw">-lm</code> when building native executables. Pass a custom prefix as the first argument to <code>install.sh</code> if needed.
+                  </p>
+                </div>
+
+                <div class="os-panel" role="tabpanel" id="os-panel-mac" aria-labelledby="os-tab-mac">
+                  <p>Install LLVM and CMake via Homebrew, clone the repository, and run <code>scripts/install.sh</code> (auto-detects Homebrew's LLVM prefix and installs both the CLI and IDE extension globally):</p>
+                  <div class="code-panel">
+                    <div class="code-bar">
+                      <span class="code-bar-title"><span class="lang-tag">ZSH</span> macOS Homebrew (One-Command Global Install)</span>
+                      <button class="copy-btn" type="button" data-copy>Copy</button>
+                    </div>
+                    <pre><code data-lang="sh">brew install llvm cmake
+git clone https://github.com/YahyaElBaw/AlgoLang.git &amp;&amp; cd AlgoLang &amp;&amp; sudo ./scripts/install.sh</code></pre>
+                  </div>
+                  <p style="margin-bottom:0;font-size:0.9rem;">
+                    Or build locally without installing system-wide: <code>cmake -S . -B build -DLLVM_DIR=$(brew --prefix llvm)/lib/cmake/llvm &amp;&amp; cmake --build build -j</code>.
+                  </p>
+                </div>
               </div>
-              <p style="margin-bottom:0;font-size:0.9rem;">
-                Or build locally without installing system-wide: <code>cmake -S . -B build -DLLVM_DIR=$(brew --prefix llvm)/lib/cmake/llvm &amp;&amp; cmake --build build -j</code>.
-              </p>
             </div>
           </div>
         </section>
@@ -2503,9 +2591,6 @@ algo ir examples/max.algo -O0 -o max_O0.ll</code></pre>
                   </svg>
                   Download AlgoLang Studio Setup (.exe)
                 </a>
-                <a class="btn-secondary" href="./install-studio.ps1" download="install-algolang-studio.ps1">
-                  Installer Script (.ps1)
-                </a>
               </div>
             </div>
 
@@ -2527,16 +2612,13 @@ algo ir examples/max.algo -O0 -o max_O0.ll</code></pre>
             </div>
           </div>
 
-          <h3>One-Command &amp; Local Installer Builds</h3>
+          <h3>Build Studio Installer Locally</h3>
           <div class="code-panel">
             <div class="code-bar">
-              <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> Install AlgoLang Studio or Rebuild AlgoLang-Studio-Setup.exe</span>
+              <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> Build &amp; Install AlgoLang Studio or Rebuild Setup (.exe)</span>
               <button class="copy-btn" type="button" data-copy>Copy</button>
             </div>
-            <pre><code data-lang="sh"># Direct one-command Windows install (CLI + AlgoLang Studio + Start Menu + .algo folder setup):
-irm https://yahyaelbaw.github.io/AlgoLang/install-studio.ps1 | iex
-
-# Or from a cloned repo root:
+            <pre><code data-lang="sh"># From repo root (builds compiler + AlgoLang Studio + Start Menu shortcut):
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio
 
 # Rebuild docs/downloads/AlgoLang-Studio-Setup.exe with NSIS:
@@ -2545,7 +2627,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-studio-installer.ps1</cod
 
           <h3>VS Code &amp; Antigravity Extension</h3>
           <p>
-            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.1.4.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
+            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.1.5.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
           </p>
 
           <div class="ide-frame" aria-label="Preview of AlgoLang IDE extension interface">
@@ -2609,7 +2691,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconThe
             </div>
             <pre><code data-lang="sh">cd editor/vscode-algo
 vsce package
-code --install-extension algolang-1.1.4.vsix</code></pre>
+code --install-extension algolang-1.1.5.vsix</code></pre>
           </div>
         </section>
 
@@ -3427,10 +3509,16 @@ FinFonction</code></pre>
       });
 
       /* ---------------------------------------------------------------
-         5. Tablists (OS Installation Tabs + Arrow-Key Navigation)
+         5. Tablists (Scoped Install Mode & OS Installation Tabs)
       --------------------------------------------------------------- */
-      function initTablist(tablistSelector, onActivate) {
-        var list = document.querySelector(tablistSelector);
+      function initScopedTabs(container) {
+        var list = null;
+        var panels = [];
+        for (var i = 0; i < container.children.length; i++) {
+          var child = container.children[i];
+          if (child.classList.contains('os-tablist')) list = child;
+          else if (child.classList.contains('os-panel')) panels.push(child);
+        }
         if (!list) return;
         var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
         function activate(tab, focusTab) {
@@ -3439,8 +3527,10 @@ FinFonction</code></pre>
             t.setAttribute('aria-selected', active ? 'true' : 'false');
             t.setAttribute('tabindex', active ? '0' : '-1');
           });
+          panels.forEach(function (p) { p.classList.remove('is-active'); });
+          var target = document.getElementById(tab.getAttribute('aria-controls'));
+          if (target) target.classList.add('is-active');
           if (focusTab) tab.focus();
-          onActivate(tab);
         }
         tabs.forEach(function (tab, idx) {
           tab.addEventListener('click', function () { activate(tab, false); });
@@ -3458,12 +3548,7 @@ FinFonction</code></pre>
         });
       }
 
-      var osPanels = document.querySelectorAll('.os-panel');
-      initTablist('.os-tablist', function (tab) {
-        osPanels.forEach(function (p) { p.classList.remove('is-active'); });
-        var target = document.getElementById(tab.getAttribute('aria-controls'));
-        if (target) target.classList.add('is-active');
-      });
+      document.querySelectorAll('.os-tabs').forEach(initScopedTabs);
 
       /* ---------------------------------------------------------------
          7. Scroll-Spy + Reading Progress
