@@ -2143,9 +2143,9 @@
           <span class="brand-wordmark">AlgoLang</span>
         </a>
 
-        <span class="version-pill" title="AlgoLang v1.1.6">
+        <span class="version-pill" title="AlgoLang v1.1.7">
           <span class="dot" aria-hidden="true"></span>
-          v1.1.6
+          v1.1.7
         </span>
       </div>
 
@@ -2179,7 +2179,7 @@
           </svg>
         </a>
 
-        <a class="header-cta" href="#installation">Get Started</a>
+        <a class="header-cta" href="#simulator">Try Simulator</a>
       </div>
     </div>
   </header>
@@ -2208,22 +2208,21 @@
           <div class="nav-group-label">Getting Started</div>
           <ul class="nav-list">
             <li><a class="nav-link is-active" href="#overview"><span>Overview</span><span class="nav-num">01</span></a></li>
-            <li><a class="nav-link" href="#installation"><span>Installation</span><span class="nav-num">02</span></a></li>
-            <li><a class="nav-link" href="#cli"><span>Quick Start &amp; CLI</span><span class="nav-num">03</span></a></li>
-            <li><a class="nav-link" href="#ide-extension"><span>AlgoLang Studio &amp; IDE</span><span class="nav-num">04</span></a></li>
-            <li><a class="nav-link" href="#simulator"><span>Web Simulator</span><span class="nav-num">05</span></a></li>
+            <li><a class="nav-link" href="#simulator"><span>Web Simulator</span><span class="nav-num">02</span></a></li>
+            <li><a class="nav-link" href="#installation"><span>Installation</span><span class="nav-num">03</span></a></li>
+            <li><a class="nav-link" href="#cli"><span>CLI Reference</span><span class="nav-num">04</span></a></li>
           </ul>
         </div>
 
         <div class="nav-group">
           <div class="nav-group-label">Language Guide</div>
           <ul class="nav-list">
-            <li><a class="nav-link" href="#lexical-rules"><span>Lexical Rules &amp; Spelling</span><span class="nav-num">06</span></a></li>
-            <li><a class="nav-link" href="#types-arrays"><span>Types &amp; Arrays</span><span class="nav-num">07</span></a></li>
-            <li><a class="nav-link" href="#operators"><span>Operators &amp; Precedence</span><span class="nav-num">08</span></a></li>
-            <li><a class="nav-link" href="#control-flow"><span>Control Flow</span><span class="nav-num">09</span></a></li>
-            <li><a class="nav-link" href="#subprograms"><span>Subprograms &amp; Scope</span><span class="nav-num">10</span></a></li>
-            <li><a class="nav-link" href="#io-builtins"><span>I/O &amp; Built-ins</span><span class="nav-num">11</span></a></li>
+            <li><a class="nav-link" href="#lexical-rules"><span>Lexical Rules &amp; Spelling</span><span class="nav-num">05</span></a></li>
+            <li><a class="nav-link" href="#types-arrays"><span>Types &amp; Arrays</span><span class="nav-num">06</span></a></li>
+            <li><a class="nav-link" href="#operators"><span>Operators &amp; Precedence</span><span class="nav-num">07</span></a></li>
+            <li><a class="nav-link" href="#control-flow"><span>Control Flow</span><span class="nav-num">08</span></a></li>
+            <li><a class="nav-link" href="#subprograms"><span>Subprograms &amp; Scope</span><span class="nav-num">09</span></a></li>
+            <li><a class="nav-link" href="#io-builtins"><span>I/O &amp; Built-ins</span><span class="nav-num">10</span></a></li>
           </ul>
         </div>
       </nav>
@@ -2266,17 +2265,11 @@
                 </svg>
                 Try Web Simulator
               </a>
-              <a class="btn-secondary" href="#ide-extension">
+              <a class="btn-secondary" href="#installation">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
                 </svg>
-                AlgoLang Studio Installer
-              </a>
-              <a class="btn-secondary" href="#installation">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" />
-                </svg>
-                CLI Install
+                Download &amp; Install
               </a>
               <a class="btn-secondary" href="#lexical-rules">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2326,9 +2319,81 @@ Fin</code></pre>
           </div>
         </section>
 
-        <!-- 02. INSTALLATION -->
+        <!-- 02. WEB SIMULATOR -->
+        <section class="doc-section" id="simulator" data-section-title="Web Simulator">
+          <div class="section-kicker">02 &bull; Try Online (WebAssembly)</div>
+          <h2>AlgoLang Web Simulator <a class="anchor-hash" href="#simulator" aria-label="Link to Web Simulator">#</a></h2>
+          <p>
+            Run and check AlgoLang programs directly in your browser—no installation required. The simulator compiles the real C++17 front end (<code>Lexer</code>, <code>Parser</code>, <code>Sema</code>, and diagnostics in <code>src/</code>) into WebAssembly (<code>wasm/algo_sim.wasm</code>), so syntax rules, French error messages, French decimal commas in <code>Lire</code>, bounds traps, and UTF-8 string counting match native binaries exactly.
+          </p>
+
+          <div class="sim-shell" id="algoSimulator">
+            <div class="sim-topbar">
+              <div class="sim-topbar-left">
+                <span class="sim-engine-badge" id="simEngineBadge" data-state="loading">
+                  <span class="sim-dot" aria-hidden="true"></span>
+                  <span id="simEngineText">Chargement Wasm&hellip;</span>
+                </span>
+                <label class="sr-only" for="simExampleSelect">Choisir un exemple</label>
+                <select class="sim-select" id="simExampleSelect">
+                  <option value="factorielle">Factorielle (Fonction récursive)</option>
+                  <option value="premier">Nombre Premier (Boucle Pour)</option>
+                  <option value="tableau">Tableau &amp; Moyenne</option>
+                  <option value="chaines">Chaînes, Réel (3,14) &amp; Lire</option>
+                  <option value="erreur">Test d'erreur (Diagnostics)</option>
+                </select>
+              </div>
+              <div class="sim-actions">
+                <button class="sim-btn" id="simCheckBtn" type="button">Vérifier</button>
+                <button class="sim-btn" id="simClearOutBtn" type="button">Effacer</button>
+                <button class="sim-btn sim-btn--run" id="simRunBtn" type="button" disabled>&#9654; Exécuter (Ctrl+Entrée)</button>
+              </div>
+            </div>
+
+            <div class="sim-symbar" aria-label="Quick AlgoLang symbol insertion">
+              <span>Symboles :</span>
+              <button class="sim-sym" type="button" data-sym="←">&#8592;</button>
+              <button class="sim-sym" type="button" data-sym="≠">&ne;</button>
+              <button class="sim-sym" type="button" data-sym="≤">&le;</button>
+              <button class="sim-sym" type="button" data-sym="≥">&ge;</button>
+              <button class="sim-sym" type="button" data-sym="à">à</button>
+              <button class="sim-sym" type="button" data-sym="é">é</button>
+              <button class="sim-sym" type="button" data-sym="è">è</button>
+              <button class="sim-sym" type="button" data-sym="ç">ç</button>
+            </div>
+
+            <div class="sim-workspace">
+              <div class="sim-editor-col">
+                <div class="sim-editor-wrap">
+                  <pre class="sim-gutter" id="simGutter" aria-hidden="true">1</pre>
+                  <textarea class="sim-textarea" id="simCode" spellcheck="false" aria-label="Éditeur AlgoLang"></textarea>
+                </div>
+                <div class="sim-diagbar" id="simDiagBar">En attente du module WebAssembly&hellip;</div>
+              </div>
+
+              <div class="sim-io-col">
+                <div class="sim-pane-head">
+                  <span>Entrées (Lire)</span>
+                  <span>1 ligne / saisie</span>
+                </div>
+                <textarea class="sim-stdin" id="simStdin" spellcheck="false" placeholder="Ex: 5&#10;3,14&#10;Alice" aria-label="Entrées standard pour Lire"></textarea>
+
+                <div class="sim-pane-head">
+                  <span>Console</span>
+                  <span id="simRunMeta">Prêt</span>
+                </div>
+                <pre class="sim-console" id="simConsole"><span class="sim-out-muted">Cliquez sur « Exécuter » pour simuler votre algorithme…</span></pre>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:0.86rem;color:var(--ink-secondary);margin-top:8px;">
+            Note: Loops are capped at 2,000,000 evaluation steps in the browser to prevent freezing on accidental infinite loops. For interactive streaming console I/O and native executables, install <strong>AlgoLang Studio</strong> or the CLI below.
+          </p>
+        </section>
+
+        <!-- 03. INSTALLATION -->
         <section class="doc-section" id="installation" data-section-title="Installation">
-          <div class="section-kicker">02 &bull; Getting Started</div>
+          <div class="section-kicker">03 &bull; Getting Started</div>
           <h2>Installation <a class="anchor-hash" href="#installation" aria-label="Link to Installation">#</a></h2>
           <p>
             Choose how you want to install AlgoLang: the standalone <strong>AlgoLang Studio</strong> desktop IDE, the <strong>VS Code / Antigravity</strong> extension, or the <strong>Console / CLI</strong> toolchain (requires a C++17 compiler, CMake &ge; 3.20, and <strong>LLVM 18+</strong>).
@@ -2394,8 +2459,8 @@ Fin</code></pre>
                 <pre><code data-lang="sh"># Requires MSYS2 UCRT64 (LLVM 18+), Node.js, and Rust:
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio</code></pre>
               </div>
-              <p style="margin-bottom:0;font-size:0.9rem;">
-                <strong>Note:</strong> Live diagnostics (<code>algo lsp</code>) work out of the box. Running programs natively (<code>F5</code> / <code>Ctrl+B</code>) uses <code>LLVM 18+</code> (on Windows via MSYS2 UCRT64: <code>pacman -S mingw-w64-ucrt-x86_64-llvm</code>).
+              <p style="font-size:0.9rem;">
+                <strong>Included in AlgoLang Studio:</strong> live <code>algo lsp</code> errors &amp; autocomplete, interactive <code>PTY</code> console (<code>F5</code>) preserving history until <em>Effacer</em>, auto <em>Enregistrer sous</em> (<code>&lt;NomAlgorithme&gt;.algo</code>) in your chosen projects folder, and one-click native compilation (<code>Ctrl+B</code>). Running programs natively uses <code>LLVM 18+</code> (on Windows via MSYS2 UCRT64: <code>pacman -S mingw-w64-ucrt-x86_64-llvm</code>).
               </p>
             </div>
 
@@ -2424,10 +2489,40 @@ powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconThe
                 </div>
                 <pre><code data-lang="sh">cd editor/vscode-algo
 vsce package
-code --install-extension algolang-1.1.6.vsix</code></pre>
+code --install-extension algolang-1.1.7.vsix</code></pre>
+              </div>
+              <div class="ide-frame" aria-label="Preview of AlgoLang IDE extension interface">
+                <div class="ide-titlebar">
+                  <div class="ide-tab">
+                    <img src="./assets/algo.svg" alt=".algo file icon" />
+                    <span>factorielle.algo</span>
+                  </div>
+                  <div class="ide-actions">
+                    <span class="ide-play-pill">&#9654; Run (Ctrl+Shift+R)</span>
+                  </div>
+                </div>
+                <div class="ide-body">
+                  <div class="ide-codelens"><span>&#9654; Run</span> &nbsp;|&nbsp; <span>&#9881; Build</span></div>
+                  <div class="ide-line"><span class="ide-ln">1</span><span><span class="tk-kw">Algorithme</span> Factorielle</span></div>
+                  <div class="ide-line"><span class="ide-ln">2</span><span><span class="tk-kw">Fonction</span> <span class="tk-fn">fact</span>(n : <span class="tk-type">Entier</span>) : <span class="tk-type">Entier</span></span></div>
+                  <div class="ide-line"><span class="ide-ln">3</span><span><span class="tk-kw">Var</span> r, i : <span class="tk-type">Entier</span></span></div>
+                  <div class="ide-codelens"><span>&#9654; Run</span> &nbsp;|&nbsp; <span>&#9881; Build</span></div>
+                  <div class="ide-line"><span class="ide-ln">4</span><span><span class="tk-kw">Début</span></span></div>
+                  <div class="ide-line"><span class="ide-ln">5</span><span>&nbsp;&nbsp;&nbsp;&nbsp;r &larr; <span class="tk-num">1</span></span></div>
+                  <div class="ide-line"><span class="ide-ln">6</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tk-kw">Pour</span> i <span class="tk-kw">de</span> <span class="tk-num">2</span> <span class="tk-kw">à</span> n <span class="tk-kw">Faire</span> r &larr; r * i <span class="tk-kw">FinPour</span></span></div>
+                  <div class="ide-line"><span class="ide-ln">7</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tk-kw">Retourner</span> r</span></div>
+                  <div class="ide-line"><span class="ide-ln">8</span><span><span class="tk-kw">FinFonction</span></span></div>
+                </div>
+                <div class="ide-statusbar">
+                  <span>Algo (LLVM) &bull; UTF-8</span>
+                  <span class="ide-statusbar-right">
+                    <span>&#9654; Algo Run</span>
+                    <span>Language: Algo</span>
+                  </span>
+                </div>
               </div>
               <p style="margin-bottom:0;font-size:0.9rem;">
-                See <a href="#ide-extension">AlgoLang Studio &amp; IDE</a> below for shortcuts (<code>Ctrl+Shift+R</code> Run, <code>Ctrl+Shift+B</code> Build), CodeLens actions, and icon theme details.
+                <strong>Features:</strong> <code>Ctrl+Shift+R</code> Run, <code>Ctrl+Shift+B</code> Build, inline <code>▶ Run | ⚙ Build</code> CodeLens, snippets, and custom <code>.algo</code> icons (enable <em>Minimal</em> File Icon Theme with <code>-MinimalIconTheme</code>).
               </p>
             </div>
 
@@ -2502,10 +2597,10 @@ git clone https://github.com/YahyaElBaw/AlgoLang.git &amp;&amp; cd AlgoLang &amp
           </div>
         </section>
 
-        <!-- 03. QUICK START & CLI -->
-        <section class="doc-section" id="cli" data-section-title="Quick Start & CLI">
-          <div class="section-kicker">03 &bull; Getting Started</div>
-          <h2>Quick Start &amp; CLI Reference <a class="anchor-hash" href="#cli" aria-label="Link to Quick Start and CLI">#</a></h2>
+        <!-- 04. CLI REFERENCE -->
+        <section class="doc-section" id="cli" data-section-title="CLI Reference">
+          <div class="section-kicker">04 &bull; Getting Started</div>
+          <h2>CLI Reference <a class="anchor-hash" href="#cli" aria-label="Link to CLI Reference">#</a></h2>
           <p>
             AlgoLang provides two complementary executables: <code>algo</code> (a lightweight launcher with zero LLVM DLL startup overhead until needed, ideal for terminals and IDE tasks) and <code>algoc</code> (the core LLVM compiler driver).
           </p>
@@ -2585,211 +2680,9 @@ algo ir examples/max.algo -O0 -o max_O0.ll</code></pre>
           </div>
         </section>
 
-        <!-- 04. ALGOLANG STUDIO & IDE -->
-        <section class="doc-section" id="ide-extension" data-section-title="AlgoLang Studio & IDE">
-          <div class="section-kicker">04 &bull; Desktop IDE &amp; Extensions</div>
-          <h2>AlgoLang Studio (IDE App) &amp; Editor Extensions <a class="anchor-hash" href="#ide-extension" aria-label="Link to AlgoLang Studio and IDE">#</a></h2>
-          <p>
-            <strong>AlgoLang Studio</strong> (<code>ide/</code>) is the official standalone desktop IDE (Tauri 2 + Vue 3 + Monaco) tailored for French <em>Algorithmique</em>. It bundles the <code>algo</code> compiler, live <code>algo lsp</code> diagnostics &amp; autocomplete, an interactive <code>PTY</code> terminal console (<code>F5</code>) that preserves output history until you click <em>Effacer</em>, automatic <em>Enregistrer sous</em> inside your chosen <code>.algo</code> projects root folder, and one-click native binary builds (<code>Ctrl+B</code>).
-          </p>
-
-          <div class="studio-download-grid">
-            <div class="studio-card">
-              <div>
-                <div class="studio-card-head">
-                  <span class="studio-card-title">Windows Installer (.exe)</span>
-                  <span class="studio-badge">Windows 10 / 11 &bull; 6.1 MB</span>
-                </div>
-                <p style="margin-top:8px;">
-                  Graphical setup wizard that lets you pick your default <code>.algo</code> projects folder, installs <strong>AlgoLang Studio</strong> + <code>algo</code>/<code>algoc</code>, registers <code>.algo</code> icons, and creates Start Menu &amp; Desktop shortcuts.
-                </p>
-              </div>
-              <div class="studio-card-actions">
-                <a class="btn-primary" href="./downloads/AlgoLang-Studio-Setup.exe" download="AlgoLang-Studio-Setup.exe">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                  Download AlgoLang Studio Setup (.exe)
-                </a>
-              </div>
-            </div>
-
-            <div class="studio-card">
-              <div>
-                <div class="studio-card-head">
-                  <span class="studio-card-title">Release Packages &amp; Linux / macOS</span>
-                  <span class="studio-badge">Win / Linux / macOS</span>
-                </div>
-                <p style="margin-top:8px;">
-                  Download cross-platform desktop installers (<code>.exe</code>, Linux <code>.AppImage</code> / <code>.deb</code>, macOS <code>.dmg</code>) from GitHub Releases or build straight from source.
-                </p>
-              </div>
-              <div class="studio-card-actions">
-                <a class="btn-secondary" href="https://github.com/YahyaElBaw/AlgoLang/releases" target="_blank" rel="noopener noreferrer">
-                  GitHub Releases (Installers) &nearr;
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <h3>Build Studio Installer Locally</h3>
-          <div class="code-panel">
-            <div class="code-bar">
-              <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> Build &amp; Install AlgoLang Studio or Rebuild Setup (.exe)</span>
-              <button class="copy-btn" type="button" data-copy>Copy</button>
-            </div>
-            <pre><code data-lang="sh"># From repo root (builds compiler + AlgoLang Studio + Start Menu shortcut):
-powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio
-
-# Rebuild docs/downloads/AlgoLang-Studio-Setup.exe with NSIS:
-powershell -ExecutionPolicy Bypass -File scripts\build-studio-installer.ps1</code></pre>
-          </div>
-
-          <h3>VS Code &amp; Antigravity Extension</h3>
-          <p>
-            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.1.6.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
-          </p>
-
-          <div class="ide-frame" aria-label="Preview of AlgoLang IDE extension interface">
-            <div class="ide-titlebar">
-              <div class="ide-tab">
-                <img src="./assets/algo.svg" alt=".algo file icon" />
-                <span>factorielle.algo</span>
-              </div>
-              <div class="ide-actions">
-                <span class="ide-play-pill">&#9654; Run (Ctrl+Shift+R)</span>
-              </div>
-            </div>
-            <div class="ide-body">
-              <div class="ide-codelens"><span>&#9654; Run</span> &nbsp;|&nbsp; <span>&#9881; Build</span></div>
-              <div class="ide-line"><span class="ide-ln">1</span><span><span class="tk-kw">Algorithme</span> Factorielle</span></div>
-              <div class="ide-line"><span class="ide-ln">2</span><span><span class="tk-kw">Fonction</span> <span class="tk-fn">fact</span>(n : <span class="tk-type">Entier</span>) : <span class="tk-type">Entier</span></span></div>
-              <div class="ide-line"><span class="ide-ln">3</span><span><span class="tk-kw">Var</span> r, i : <span class="tk-type">Entier</span></span></div>
-              <div class="ide-codelens"><span>&#9654; Run</span> &nbsp;|&nbsp; <span>&#9881; Build</span></div>
-              <div class="ide-line"><span class="ide-ln">4</span><span><span class="tk-kw">Début</span></span></div>
-              <div class="ide-line"><span class="ide-ln">5</span><span>&nbsp;&nbsp;&nbsp;&nbsp;r &larr; <span class="tk-num">1</span></span></div>
-              <div class="ide-line"><span class="ide-ln">6</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tk-kw">Pour</span> i <span class="tk-kw">de</span> <span class="tk-num">2</span> <span class="tk-kw">à</span> n <span class="tk-kw">Faire</span> r &larr; r * i <span class="tk-kw">FinPour</span></span></div>
-              <div class="ide-line"><span class="ide-ln">7</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tk-kw">Retourner</span> r</span></div>
-              <div class="ide-line"><span class="ide-ln">8</span><span><span class="tk-kw">FinFonction</span></span></div>
-            </div>
-            <div class="ide-statusbar">
-              <span>Algo (LLVM) &bull; UTF-8</span>
-              <span class="ide-statusbar-right">
-                <span>&#9654; Algo Run</span>
-                <span>Language: Algo</span>
-              </span>
-            </div>
-          </div>
-
-          <ul>
-            <li><strong>One-Click &amp; Keyboard Execution</strong>: Top-right editor <code>▶</code> button (<code>Ctrl+Shift+R</code>) runs via <code>algo run</code>; <code>Ctrl+Shift+B</code> builds a native executable; right-click context menu also offers <em>Show LLVM IR</em>.</li>
-            <li><strong>CodeLens &amp; Status Bar</strong>: Inline <code>▶ Run | ⚙ Build</code> CodeLens anchors directly above <code>Algorithme</code> and <code>Début</code>, plus a persistent bottom-right <code>▶ Algo Run</code> status bar action.</li>
-            <li><strong>Language Support</strong>: Custom light/dark <code>.algo</code> file icons, TextMate grammar (<code>source.algo</code>), bracket auto-closing, and code snippets for loops, conditionals, functions, and procedures.</li>
-          </ul>
-
-          <div class="code-panel">
-            <div class="code-bar">
-              <span class="code-bar-title"><span class="lang-tag">INSTALL</span> Global IDE Extension (Zero Dependencies — Auto-Detects VS Code, Antigravity IDE, Cursor)</span>
-              <button class="copy-btn" type="button" data-copy>Copy</button>
-            </div>
-            <pre><code data-lang="sh"># Windows PowerShell (from repository root — no vsce or Node.js required):
-powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1
-
-# Windows PowerShell + also enable the AL logo icon inside VS Code / Antigravity Explorer:
-powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconTheme
-
-# Linux / macOS (from repository root):
-./scripts/install-ide.sh</code></pre>
-          </div>
-          <p style="font-size:0.9rem;">
-            <strong>File Icon Note:</strong> Windows Explorer shows the <code>AL</code> (<code>algo.ico</code>) logo on every <code>.algo</code> file automatically after running <code>scripts\install.ps1</code>. Inside VS Code or Antigravity IDE, custom language icons (<code>algo-light.svg</code> / <code>algo-dark.svg</code>) appear in file tabs and the Explorer sidebar when the <strong>Minimal</strong> File Icon Theme is selected (<code>Ctrl+K Ctrl+T</code> &rarr; <em>Minimal</em>, or pass <code>-MinimalIconTheme</code>); icon packs such as Material Icon Theme and Seti only display icons shipped inside their own pack.
-          </p>
-          <div class="code-panel">
-            <div class="code-bar">
-              <span class="code-bar-title"><span class="lang-tag">MANUAL</span> Optional: Package &amp; Install Manually with vsce (from editor/vscode-algo/)</span>
-              <button class="copy-btn" type="button" data-copy>Copy</button>
-            </div>
-            <pre><code data-lang="sh">cd editor/vscode-algo
-vsce package
-code --install-extension algolang-1.1.6.vsix</code></pre>
-          </div>
-        </section>
-
-        <!-- 05. WEB SIMULATOR -->
-        <section class="doc-section" id="simulator" data-section-title="Web Simulator">
-          <div class="section-kicker">05 &bull; Try Online (WebAssembly)</div>
-          <h2>AlgoLang Web Simulator <a class="anchor-hash" href="#simulator" aria-label="Link to Web Simulator">#</a></h2>
-          <p>
-            Run and check AlgoLang programs directly in your browser—no installation required. The simulator compiles the real C++17 front end (<code>Lexer</code>, <code>Parser</code>, <code>Sema</code>, and diagnostics in <code>src/</code>) into WebAssembly (<code>wasm/algo_sim.wasm</code>), so syntax rules, French error messages, French decimal commas in <code>Lire</code>, bounds traps, and UTF-8 string counting match native binaries exactly.
-          </p>
-
-          <div class="sim-shell" id="algoSimulator">
-            <div class="sim-topbar">
-              <div class="sim-topbar-left">
-                <span class="sim-engine-badge" id="simEngineBadge" data-state="loading">
-                  <span class="sim-dot" aria-hidden="true"></span>
-                  <span id="simEngineText">Chargement Wasm&hellip;</span>
-                </span>
-                <label class="sr-only" for="simExampleSelect">Choisir un exemple</label>
-                <select class="sim-select" id="simExampleSelect">
-                  <option value="factorielle">Factorielle (Fonction récursive)</option>
-                  <option value="premier">Nombre Premier (Boucle Pour)</option>
-                  <option value="tableau">Tableau &amp; Moyenne</option>
-                  <option value="chaines">Chaînes, Réel (3,14) &amp; Lire</option>
-                  <option value="erreur">Test d'erreur (Diagnostics)</option>
-                </select>
-              </div>
-              <div class="sim-actions">
-                <button class="sim-btn" id="simCheckBtn" type="button">Vérifier</button>
-                <button class="sim-btn" id="simClearOutBtn" type="button">Effacer</button>
-                <button class="sim-btn sim-btn--run" id="simRunBtn" type="button" disabled>&#9654; Exécuter (Ctrl+Entrée)</button>
-              </div>
-            </div>
-
-            <div class="sim-symbar" aria-label="Quick AlgoLang symbol insertion">
-              <span>Symboles :</span>
-              <button class="sim-sym" type="button" data-sym="←">&#8592;</button>
-              <button class="sim-sym" type="button" data-sym="≠">&ne;</button>
-              <button class="sim-sym" type="button" data-sym="≤">&le;</button>
-              <button class="sim-sym" type="button" data-sym="≥">&ge;</button>
-              <button class="sim-sym" type="button" data-sym="à">à</button>
-              <button class="sim-sym" type="button" data-sym="é">é</button>
-              <button class="sim-sym" type="button" data-sym="è">è</button>
-              <button class="sim-sym" type="button" data-sym="ç">ç</button>
-            </div>
-
-            <div class="sim-workspace">
-              <div class="sim-editor-col">
-                <div class="sim-editor-wrap">
-                  <pre class="sim-gutter" id="simGutter" aria-hidden="true">1</pre>
-                  <textarea class="sim-textarea" id="simCode" spellcheck="false" aria-label="Éditeur AlgoLang"></textarea>
-                </div>
-                <div class="sim-diagbar" id="simDiagBar">En attente du module WebAssembly&hellip;</div>
-              </div>
-
-              <div class="sim-io-col">
-                <div class="sim-pane-head">
-                  <span>Entrées (Lire)</span>
-                  <span>1 ligne / saisie</span>
-                </div>
-                <textarea class="sim-stdin" id="simStdin" spellcheck="false" placeholder="Ex: 5&#10;3,14&#10;Alice" aria-label="Entrées standard pour Lire"></textarea>
-
-                <div class="sim-pane-head">
-                  <span>Console</span>
-                  <span id="simRunMeta">Prêt</span>
-                </div>
-                <pre class="sim-console" id="simConsole"><span class="sim-out-muted">Cliquez sur « Exécuter » pour simuler votre algorithme…</span></pre>
-              </div>
-            </div>
-          </div>
-          <p style="font-size:0.86rem;color:var(--ink-secondary);margin-top:8px;">
-            Note: Loops are capped at 2,000,000 evaluation steps in the browser to prevent freezing on accidental infinite loops. For interactive streaming console I/O and zero-overhead native executables, install <strong>AlgoLang Studio</strong> above.
-          </p>
-        </section>
-
-        <!-- 06. LEXICAL RULES & SPELLING -->
+        <!-- 05. LEXICAL RULES & SPELLING -->
         <section class="doc-section" id="lexical-rules" data-section-title="Lexical Rules & Spelling">
-          <div class="section-kicker">06 &bull; Language Guide</div>
+          <div class="section-kicker">05 &bull; Language Guide</div>
           <h2>Lexical Rules &amp; Accepted Spelling <a class="anchor-hash" href="#lexical-rules" aria-label="Link to Lexical Rules">#</a></h2>
           <p>
             AlgoLang's lexer (<code>src/Lexer.cpp</code>) reads UTF-8 source files (automatically stripping an optional UTF-8 BOM <code>EF BB BF</code>) and folds both ASCII case and Latin-1 accented letters (<code>U+00C0..U+00FF</code>) into lowercase ASCII during identifier and keyword matching.
@@ -2870,9 +2763,9 @@ code --install-extension algolang-1.1.6.vsix</code></pre>
           </div>
         </section>
 
-        <!-- 07. TYPES & ARRAYS -->
+        <!-- 06. TYPES & ARRAYS -->
         <section class="doc-section" id="types-arrays" data-section-title="Types & Arrays">
-          <div class="section-kicker">07 &bull; Language Guide</div>
+          <div class="section-kicker">06 &bull; Language Guide</div>
           <h2>Types &amp; Arrays <a class="anchor-hash" href="#types-arrays" aria-label="Link to Types and Arrays">#</a></h2>
           <p>
             AlgoLang is statically typed. Every local variable is deterministically initialized on entry—scalars to zero/empty/false and arrays via <code>llvm.memset</code>—so uninitialized memory reads never occur.
@@ -2940,9 +2833,9 @@ code --install-extension algolang-1.1.6.vsix</code></pre>
           </ul>
         </section>
 
-        <!-- 08. OPERATORS & PRECEDENCE -->
+        <!-- 07. OPERATORS & PRECEDENCE -->
         <section class="doc-section" id="operators" data-section-title="Operators & Precedence">
-          <div class="section-kicker">08 &bull; Language Guide</div>
+          <div class="section-kicker">07 &bull; Language Guide</div>
           <h2>Operators &amp; Precedence <a class="anchor-hash" href="#operators" aria-label="Link to Operators and Precedence">#</a></h2>
           <p>
             AlgoLang defines 8 operator precedence levels (from highest to lowest). Notice in particular that comparisons bind <em>tighter</em> than <code>et</code> and <code>ou</code>, matching mathematical intuition in expressions like <code>0 ≤ x et x ≤ 100</code>.
@@ -3019,9 +2912,9 @@ code --install-extension algolang-1.1.6.vsix</code></pre>
           </div>
         </section>
 
-        <!-- 09. CONTROL FLOW -->
+        <!-- 08. CONTROL FLOW -->
         <section class="doc-section" id="control-flow" data-section-title="Control Flow">
-          <div class="section-kicker">09 &bull; Language Guide</div>
+          <div class="section-kicker">08 &bull; Language Guide</div>
           <h2>Control Flow <a class="anchor-hash" href="#control-flow" aria-label="Link to Control Flow">#</a></h2>
           <p>
             Condition expressions in <code>Si</code>, <code>SinonSi</code>, <code>TantQue</code>, and <code>Jusqu'à</code> must strictly evaluate to <code>Booléen</code>—integers are never implicitly treated as booleans.
@@ -3065,9 +2958,9 @@ Jusqu'à n ≥ 1 et n ≤ 10</code></pre>
           </div>
         </section>
 
-        <!-- 10. SUBPROGRAMS & SCOPE -->
+        <!-- 09. SUBPROGRAMS & SCOPE -->
         <section class="doc-section" id="subprograms" data-section-title="Subprograms & Scope">
-          <div class="section-kicker">10 &bull; Language Guide</div>
+          <div class="section-kicker">09 &bull; Language Guide</div>
           <h2>Subprograms &amp; Scope <a class="anchor-hash" href="#subprograms" aria-label="Link to Subprograms and Scope">#</a></h2>
           <p>
             AlgoLang supports value-returning <code>Fonction</code> definitions and void <code>Procédure</code> definitions. Subprogram headers and <code>Const</code> declarations are registered globally in a first pass, enabling <strong>forward calls</strong> and <strong>mutual recursion</strong> without forward prototypes.
@@ -3110,9 +3003,9 @@ FinFonction</code></pre>
           </ul>
         </section>
 
-        <!-- 11. I/O & BUILT-INS -->
+        <!-- 10. I/O & BUILT-INS -->
         <section class="doc-section" id="io-builtins" data-section-title="I/O & Built-ins">
-          <div class="section-kicker">11 &bull; Language Guide</div>
+          <div class="section-kicker">10 &bull; Language Guide</div>
           <h2>I/O &amp; Built-in Functions <a class="anchor-hash" href="#io-builtins" aria-label="Link to I/O and Built-ins">#</a></h2>
           <p>
             Console input/output and UTF-8 string utilities are backed by <code>runtime/algo_rt.c</code> (<code>libalgort.a</code>). On Windows, a constructor function sets both console input and output code pages to UTF-8 (<code>CP_UTF8</code>) before <code>main</code> runs.
@@ -3171,10 +3064,9 @@ FinFonction</code></pre>
       <div class="toc-title">On This Page</div>
       <ul class="toc-list" id="tocList">
         <li><a class="toc-link is-active" href="#overview">Overview</a></li>
-        <li><a class="toc-link" href="#installation">Installation</a></li>
-        <li><a class="toc-link" href="#cli">Quick Start &amp; CLI</a></li>
-        <li><a class="toc-link" href="#ide-extension">AlgoLang Studio &amp; IDE</a></li>
         <li><a class="toc-link" href="#simulator">Web Simulator</a></li>
+        <li><a class="toc-link" href="#installation">Installation</a></li>
+        <li><a class="toc-link" href="#cli">CLI Reference</a></li>
         <li><a class="toc-link" href="#lexical-rules">Lexical Rules &amp; Spelling</a></li>
         <li><a class="toc-link" href="#types-arrays">Types &amp; Arrays</a></li>
         <li><a class="toc-link" href="#operators">Operators &amp; Precedence</a></li>
@@ -3620,13 +3512,12 @@ FinFonction</code></pre>
       --------------------------------------------------------------- */
       var SEARCH_INDEX = [
         { id: 'overview', cat: 'Overview', title: 'AlgoLang Overview & Zero-Translation Design', desc: 'C++17 compiler on LLVM 18+ executing French algorithmique directly via native binaries or ORC LLJIT.' },
-        { id: 'installation', cat: 'Install', title: 'Windows Global Install (MSYS2 UCRT64 + install.ps1)', desc: 'One-command PowerShell install to %LOCALAPPDATA%\\Programs\\Algo, PATH, .algo Explorer icon, and IDE extension.' },
-        { id: 'installation', cat: 'Install', title: 'Linux Global Install (Ubuntu / Debian)', desc: 'sudo apt install build-essential cmake llvm-18-dev and sudo ./scripts/install.sh.' },
-        { id: 'installation', cat: 'Install', title: 'macOS Global Install (Homebrew)', desc: 'brew install llvm cmake and sudo ./scripts/install.sh.' },
+        { id: 'simulator', cat: 'Simulator', title: 'AlgoLang Web Simulator (WebAssembly)', desc: 'Run and syntax-check AlgoLang pseudocode directly in the browser via C++17 front end compiled to Wasm.' },
+        { id: 'installation', cat: 'Install', title: 'AlgoLang Studio Desktop IDE (Windows .exe Setup & Releases)', desc: 'Standalone French-first IDE with live algo lsp, F5 PTY console, auto Save-As, and native builds.' },
+        { id: 'installation', cat: 'Install', title: 'VS Code & Antigravity IDE Extension', desc: 'Global install with install-ide.ps1/.sh, Ctrl+Shift+R Run, CodeLens, and Minimal File Icon Theme.' },
+        { id: 'installation', cat: 'Install', title: 'Console Installer (Windows MSYS2 / Linux / macOS)', desc: 'Build and install algo, algoc, and libalgort.a globally via install.ps1 or install.sh.' },
         { id: 'cli', cat: 'CLI', title: 'algo run & algoc --run (ORC LLJIT)', desc: 'Instant in-process execution via LLVM ORC LLJIT without creating temporary files.' },
         { id: 'cli', cat: 'CLI', title: 'algo build & algoc Flags (-O0..-O3, -c, -o, --emit-llvm)', desc: 'Compile native executables, emit .o object files, or print textual LLVM IR with algo ir.' },
-        { id: 'ide-extension', cat: 'IDE', title: 'AlgoLang Studio Desktop IDE & Installer (.ps1 / Releases)', desc: 'Install AlgoLang Studio (Tauri + Monaco + LSP + PTY console F5 + auto Save-As) or VS Code / Antigravity IDE extension.' },
-        { id: 'simulator', cat: 'Simulator', title: 'AlgoLang Web Simulator (WebAssembly)', desc: 'Run and syntax-check AlgoLang pseudocode directly in the browser via C++17 front end compiled to Wasm.' },
         { id: 'lexical-rules', cat: 'Lexical', title: 'UTF-8 Folding, Case/Accent Equivalence & BOM', desc: 'Écrire = ecrire, élève = ELEVE, Latin-1 folding U+00C0..U+00FF, optional UTF-8 BOM, // and /* */ comments.' },
         { id: 'lexical-rules', cat: 'Lexical', title: 'Accepted Spelling: ←, <-, :=, ≠, <>, !=, ≤, ≥, à, Jusqu\'à', desc: 'Unicode and ASCII operator synonyms, same-line two-word merges (Fin Si, Tant que, Sinon Si), a<-1 vs a < -1.' },
         { id: 'lexical-rules', cat: 'Lexical', title: 'Rejected Synonyms (Afficher, Saisir, Variables, Constante)', desc: 'Strict single-spelling keywords: use Écrire, Lire, Var, Const, Retourner.' },
