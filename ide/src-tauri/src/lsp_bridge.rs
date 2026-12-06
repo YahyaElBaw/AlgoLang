@@ -19,9 +19,9 @@ pub struct LspProcess {
 
 fn find_compiler_exe() -> Result<PathBuf, String> {
     if cfg!(windows) {
-        Ok(crate::pty_runner::find_binary(&["algoc.exe", "algo.exe"]))
+        Ok(crate::pty_runner::find_binary(&["algo.exe", "algoc.exe"]))
     } else {
-        Ok(crate::pty_runner::find_binary(&["algoc", "algo"]))
+        Ok(crate::pty_runner::find_binary(&["algo", "algoc"]))
     }
 }
 
