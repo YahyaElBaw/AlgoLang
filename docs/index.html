@@ -17,13 +17,14 @@
     (function () {
       try {
         var saved = localStorage.getItem('algo-docs-theme');
-        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.setAttribute('data-theme', 'dark');
-        } else {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
+        var mode = (saved === 'light' || saved === 'dark' || saved === 'system') ? saved : 'system';
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+        document.documentElement.setAttribute('data-theme', resolved);
+        document.documentElement.setAttribute('data-theme-mode', mode);
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.setAttribute('data-theme-mode', 'system');
       }
     })();
   </script>
@@ -81,35 +82,35 @@
     }
 
     [data-theme="dark"] {
-      --bg: #0B1120;
-      --surface: #111827;
-      --surface-muted: #1E293B;
-      --surface-subtle: #0F172A;
-      --border: #1E293B;
-      --border-strong: #334155;
+      --bg: #181E29;
+      --surface: #202837;
+      --surface-muted: #293346;
+      --surface-subtle: #1C2331;
+      --border: #2F3A4E;
+      --border-strong: #414F69;
       --ink: #F1F5F9;
-      --ink-secondary: #94A3B8;
-      --ink-muted: #8B9BB4;
+      --ink-secondary: #B6C2D4;
+      --ink-muted: #9AA8BE;
       --cobalt: #60A5FA;
       --cobalt-hover: #93C5FD;
-      --cobalt-soft: rgba(96, 165, 250, 0.12);
-      --cobalt-border: rgba(96, 165, 250, 0.30);
+      --cobalt-soft: rgba(96, 165, 250, 0.14);
+      --cobalt-border: rgba(96, 165, 250, 0.34);
       --amber: #FBBF24;
       --amber-on-soft: #FBBF24;
       --amber-bright: #FBBF24;
-      --amber-soft: rgba(251, 191, 36, 0.11);
-      --amber-border: rgba(251, 191, 36, 0.30);
+      --amber-soft: rgba(251, 191, 36, 0.13);
+      --amber-border: rgba(251, 191, 36, 0.32);
       --emerald: #34D399;
-      --emerald-soft: rgba(52, 211, 153, 0.12);
+      --emerald-soft: rgba(52, 211, 153, 0.13);
       --crimson: #FCA5A5;
-      --crimson-soft: rgba(248, 113, 113, 0.12);
+      --crimson-soft: rgba(248, 113, 113, 0.13);
 
-      --code-bg: #070B14;
-      --code-header: #0D1424;
-      --code-border: #1E293B;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
-      --shadow-md: 0 12px 32px -12px rgba(0, 0, 0, 0.50);
-      --shadow-lg: 0 28px 60px -12px rgba(0, 0, 0, 0.72);
+      --code-bg: #151B26;
+      --code-header: #1C2434;
+      --code-border: #2D384D;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.22);
+      --shadow-md: 0 12px 30px -12px rgba(0, 0, 0, 0.38);
+      --shadow-lg: 0 24px 52px -12px rgba(0, 0, 0, 0.52);
     }
 
     *, *::before, *::after {
@@ -356,9 +357,14 @@
       text-decoration: none;
     }
 
-    .theme-icon-sun { display: none; }
-    [data-theme="dark"] .theme-icon-moon { display: none; }
-    [data-theme="dark"] .theme-icon-sun { display: block; }
+    .theme-icon-sun,
+    .theme-icon-moon,
+    .theme-icon-auto {
+      display: none;
+    }
+    [data-theme-mode="system"] .theme-icon-auto { display: block; }
+    [data-theme-mode="light"] .theme-icon-sun { display: block; }
+    [data-theme-mode="dark"] .theme-icon-moon { display: block; }
 
     .header-cta {
       display: inline-flex;
@@ -1974,23 +1980,23 @@
       gap: 6px;
       flex-wrap: wrap;
       padding: 7px 14px;
-      background: #0D1526;
+      background: #1A2232;
       border-bottom: 1px solid var(--code-border);
       font-size: 0.78rem;
-      color: #94A3B8;
+      color: #A9B8CE;
     }
     .sim-sym {
       font-family: var(--font-mono);
       font-size: 0.82rem;
       padding: 2px 8px;
       border-radius: 5px;
-      border: 1px solid #334155;
-      background: #162033;
-      color: #E2E8F0;
+      border: 1px solid #3A4863;
+      background: #232D41;
+      color: #F1F5F9;
       cursor: pointer;
     }
     .sim-sym:hover {
-      background: #24324D;
+      background: #2E3B54;
       border-color: #60A5FA;
     }
     .sim-workspace {
@@ -2011,7 +2017,7 @@
       min-height: 320px;
       max-height: 460px;
       overflow: hidden;
-      background: var(--code-bg);
+      background: #1B2230;
     }
     .sim-gutter {
       width: 44px;
@@ -2021,9 +2027,9 @@
       font-family: var(--font-mono);
       font-size: 0.85rem;
       line-height: 1.55;
-      color: #64748B;
-      background: #080E1A;
-      border-right: 1px solid #1E293B;
+      color: #7D8FA8;
+      background: #161C28;
+      border-right: 1px solid #2D384D;
       user-select: none;
       overflow: hidden;
       flex-shrink: 0;
@@ -2047,7 +2053,7 @@
     .sim-diagbar {
       padding: 8px 14px;
       border-top: 1px solid var(--code-border);
-      background: #0D1526;
+      background: #1A2232;
       font-family: var(--font-mono);
       font-size: 0.78rem;
       line-height: 1.45;
@@ -2056,13 +2062,13 @@
     }
     .sim-diagbar.has-errors {
       color: #FCA5A5;
-      background: rgba(127, 29, 29, 0.25);
+      background: rgba(153, 27, 27, 0.26);
     }
     .sim-io-col {
       display: flex;
       flex-direction: column;
       min-width: 0;
-      background: #090F1D;
+      background: #181F2C;
     }
     .sim-pane-head {
       display: flex;
@@ -2074,8 +2080,8 @@
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #94A3B8;
-      background: #0D1526;
+      color: #A9B8CE;
+      background: #1A2232;
       border-bottom: 1px solid var(--code-border);
     }
     .sim-stdin {
@@ -2086,8 +2092,8 @@
       outline: none;
       resize: vertical;
       padding: 10px 12px;
-      background: #0B1120;
-      color: #E2E8F0;
+      background: #1E2636;
+      color: #F1F5F9;
       font-family: var(--font-mono);
       font-size: 0.84rem;
       line-height: 1.5;
@@ -2143,9 +2149,9 @@
           <span class="brand-wordmark">AlgoLang</span>
         </a>
 
-        <span class="version-pill" title="AlgoLang v1.1.7">
+        <span class="version-pill" title="AlgoLang v1.1.8">
           <span class="dot" aria-hidden="true"></span>
-          v1.1.7
+          v1.1.8
         </span>
       </div>
 
@@ -2160,7 +2166,10 @@
           <kbd>Ctrl+K</kbd>
         </button>
 
-        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Toggle light or dark theme" aria-pressed="false" title="Toggle theme">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Theme: System (Auto)" aria-pressed="false" title="Theme: System (Auto)">
+          <svg class="theme-icon-auto" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" />
+          </svg>
           <svg class="theme-icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
@@ -2462,6 +2471,12 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio</code><
               <p style="font-size:0.9rem;">
                 <strong>Included in AlgoLang Studio:</strong> live <code>algo lsp</code> errors &amp; autocomplete, interactive <code>PTY</code> console (<code>F5</code>) preserving history until <em>Effacer</em>, auto <em>Enregistrer sous</em> (<code>&lt;NomAlgorithme&gt;.algo</code>) in your chosen projects folder, and one-click native compilation (<code>Ctrl+B</code>). Running programs natively uses <code>LLVM 18+</code> (on Windows via MSYS2 UCRT64: <code>pacman -S mingw-w64-ucrt-x86_64-llvm</code>).
               </p>
+              <div class="callout callout--amber" style="margin-bottom:0;">
+                <div class="callout-title">Windows SmartScreen Notice &amp; Integrity Verification</div>
+                <p style="margin:6px 0 0;font-size:0.88rem;">
+                  Because <code>AlgoLang-Studio-Setup.exe</code> is an unsigned open-source release (no paid EV/OV Authenticode certificate yet), Windows SmartScreen may show <em>&ldquo;Windows protected your PC&rdquo;</em> on first launch. To install safely: verify the file's SHA-256 matches <code id="setupSha256">FB785810367DD7DCF1353D18146B207154BCBEBBFBBAB27D5172CF54D7AB564B</code> (<code>Get-FileHash AlgoLang-Studio-Setup.exe</code>), click <strong>More info</strong> &rarr; <strong>Run anyway</strong>, or build directly from source above with <code>scripts\install.ps1 -WithStudio</code>.
+                </p>
+              </div>
             </div>
 
             <div class="os-panel" role="tabpanel" id="inst-panel-vsext" aria-labelledby="inst-tab-vsext">
@@ -2489,7 +2504,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconThe
                 </div>
                 <pre><code data-lang="sh">cd editor/vscode-algo
 vsce package
-code --install-extension algolang-1.1.7.vsix</code></pre>
+code --install-extension algolang-1.1.8.vsix</code></pre>
               </div>
               <div class="ide-frame" aria-label="Preview of AlgoLang IDE extension interface">
                 <div class="ide-titlebar">
@@ -3333,20 +3348,51 @@ FinFonction</code></pre>
       });
 
       /* ---------------------------------------------------------------
-         2. Theme Toggle (Light / Dark) with localStorage
+         2. Theme Toggle (System Auto / Light / Dark) with localStorage
       --------------------------------------------------------------- */
       var themeBtn = document.getElementById('themeToggleBtn');
-      function syncThemeButton() {
-        var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-        themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      var colorSchemeMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function getThemeMode() {
+        var mode = document.documentElement.getAttribute('data-theme-mode');
+        return (mode === 'light' || mode === 'dark' || mode === 'system') ? mode : 'system';
       }
-      syncThemeButton();
+
+      function applyThemeMode(mode, persist) {
+        var prefersDark = colorSchemeMq ? colorSchemeMq.matches : false;
+        var resolved = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+        document.documentElement.setAttribute('data-theme-mode', mode);
+        document.documentElement.setAttribute('data-theme', resolved);
+        if (persist) {
+          try { localStorage.setItem('algo-docs-theme', mode); } catch (e) {}
+        }
+        var label = mode === 'system'
+          ? 'Theme: System Auto (' + resolved + ')'
+          : (mode === 'light' ? 'Theme: Light' : 'Theme: Dark');
+        themeBtn.setAttribute('title', label);
+        themeBtn.setAttribute('aria-label', label);
+        themeBtn.setAttribute('aria-pressed', resolved === 'dark' ? 'true' : 'false');
+      }
+
+      applyThemeMode(getThemeMode(), false);
+
+      if (colorSchemeMq) {
+        var onSystemThemeChange = function () {
+          if (getThemeMode() === 'system') {
+            applyThemeMode('system', false);
+          }
+        };
+        if (typeof colorSchemeMq.addEventListener === 'function') {
+          colorSchemeMq.addEventListener('change', onSystemThemeChange);
+        } else if (typeof colorSchemeMq.addListener === 'function') {
+          colorSchemeMq.addListener(onSystemThemeChange);
+        }
+      }
 
       themeBtn.addEventListener('click', function () {
-        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try { localStorage.setItem('algo-docs-theme', next); } catch (e) {}
-        syncThemeButton();
+        var order = ['system', 'light', 'dark'];
+        var idx = order.indexOf(getThemeMode());
+        applyThemeMode(order[(idx + 1) % order.length], true);
       });
 
       /* ---------------------------------------------------------------

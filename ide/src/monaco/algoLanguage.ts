@@ -229,16 +229,16 @@ export function registerAlgoLanguage(monaco: typeof Monaco): void {
       { token: "string.char", foreground: "FDE68A" },
       { token: "number", foreground: "FDE68A" },
       { token: "number.float", foreground: "FDE68A" },
-      { token: "comment", foreground: "64748B", fontStyle: "italic" },
+      { token: "comment", foreground: "8899B2", fontStyle: "italic" },
       { token: "operator", foreground: "F59E0B" },
     ],
     colors: {
-      "editor.background": "#0F172A",
-      "editor.lineHighlightBackground": "#162038",
-      "editorLineNumber.foreground": "#475569",
+      "editor.background": "#1B212E",
+      "editor.lineHighlightBackground": "#252E40",
+      "editorLineNumber.foreground": "#6E7F99",
       "editorLineNumber.activeForeground": "#F59E0B",
       "editorCursor.foreground": "#F59E0B",
-      "editor.selectionBackground": "#1E3A8A88",
+      "editor.selectionBackground": "#264F78AA",
     },
   });
 

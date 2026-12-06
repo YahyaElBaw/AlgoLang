@@ -16,6 +16,8 @@ Unicode True
 Name "AlgoLang Studio ${VERSION}"
 OutFile "${OUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\Algo"
+Icon "${SRC_ROOT}\icons\algo.ico"
+UninstallIcon "${SRC_ROOT}\icons\algo.ico"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 
@@ -99,6 +101,7 @@ Section "AlgoLang Studio & CLI" SecMain
   SetOutPath "$INSTDIR\studio"
   File "${SRC_ROOT}\ide\src-tauri\target\release\algolang-studio.exe"
   File "${SRC_ROOT}\ide\src-tauri\target\release\WebView2Loader.dll"
+  File "${SRC_ROOT}\icons\algo.ico"
   File "/oname=algo.exe" "${SRC_ROOT}\ide\src-tauri\binaries\algo-x86_64-pc-windows-gnu.exe"
   File "/oname=algoc.exe" "${SRC_ROOT}\ide\src-tauri\binaries\algoc-x86_64-pc-windows-gnu.exe"
 
@@ -115,7 +118,7 @@ Section "AlgoLang Studio & CLI" SecMain
     FileOpen $1 "$APPDATA\org.algolang.studio\settings.json" w
     ; Escape backslashes in JSON via PowerShell helper right after install or write clean forward slashes
     FileClose $1
-    ExecWait 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$$p = [Environment]::GetFolderPath(\"ApplicationData\") + \"\\org.algolang.studio\\settings.json\"; $$obj = [PSCustomObject]@{ defaultProjectsDir = \"$ProjectsDirPath\"; theme = \"dark\"; fontSize = 14; autoSave = $$false; autoReplaceArrows = $$true; optLevel = \"O2\"; setupCompleted = $$true }; [IO.File]::WriteAllText($$p, ($$obj | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($$false)))"'
+    ExecWait 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$$p = [Environment]::GetFolderPath(\"ApplicationData\") + \"\\org.algolang.studio\\settings.json\"; $$obj = [PSCustomObject]@{ defaultProjectsDir = \"$ProjectsDirPath\"; theme = \"system\"; fontSize = 14; autoSave = $$false; autoReplaceArrows = $$true; optLevel = \"O2\"; setupCompleted = $$true }; [IO.File]::WriteAllText($$p, ($$obj | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($$false)))"'
   SkipSettings:
 
   ; Add bin (and MSYS2 ucrt64\bin if present) to User PATH
@@ -125,18 +128,26 @@ Section "AlgoLang Studio & CLI" SecMain
   WriteRegStr HKCU "Software\Classes\.algo" "" "Algo.SourceFile"
   WriteRegStr HKCU "Software\Classes\.algo" "Content Type" "text/plain"
   WriteRegStr HKCU "Software\Classes\.algo" "PerceivedType" "text"
+  WriteRegStr HKCU "Software\Classes\.algo\OpenWithProgids" "Algo.SourceFile" ""
   WriteRegStr HKCU "Software\Classes\Algo.SourceFile" "" "Algo Source File"
   WriteRegStr HKCU "Software\Classes\Algo.SourceFile\DefaultIcon" "" '"$INSTDIR\share\icons\algo.ico",0'
   WriteRegStr HKCU "Software\Classes\Algo.SourceFile\shell\open" "" "Ouvrir dans AlgoLang Studio"
+  WriteRegStr HKCU "Software\Classes\Algo.SourceFile\shell\open\icon" "" '"$INSTDIR\share\icons\algo.ico",0'
   WriteRegStr HKCU "Software\Classes\Algo.SourceFile\shell\open\command" "" '"$INSTDIR\studio\algolang-studio.exe" "%1"'
   WriteRegStr HKCU "Software\Classes\Algo.SourceFile\shell\run" "" "Exécuter avec Algo"
   WriteRegStr HKCU "Software\Classes\Algo.SourceFile\shell\run\command" "" 'cmd.exe /k "chcp 65001 >nul && "$INSTDIR\bin\algo.exe" run "%1""'
+  WriteRegStr HKCU "Software\Classes\Applications\algolang-studio.exe\DefaultIcon" "" '"$INSTDIR\share\icons\algo.ico",0'
 
-  ; Shortcuts
+  ; Shortcuts (use $INSTDIR\studio as Start In directory)
+  SetOutPath "$INSTDIR\studio"
   CreateDirectory "$SMPROGRAMS\AlgoLang Studio"
   CreateShortcut "$SMPROGRAMS\AlgoLang Studio\AlgoLang Studio.lnk" "$INSTDIR\studio\algolang-studio.exe" "" "$INSTDIR\share\icons\algo.ico" 0
-  CreateShortcut "$SMPROGRAMS\AlgoLang Studio\Désinstaller AlgoLang Studio.lnk" "$INSTDIR\Uninstall.exe"
+  CreateShortcut "$SMPROGRAMS\AlgoLang Studio\Désinstaller AlgoLang Studio.lnk" "$INSTDIR\Uninstall.exe" "" "$INSTDIR\share\icons\algo.ico" 0
   CreateShortcut "$DESKTOP\AlgoLang Studio.lnk" "$INSTDIR\studio\algolang-studio.exe" "" "$INSTDIR\share\icons\algo.ico" 0
+
+  ; Refresh Windows Explorer icon cache immediately
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0x0000, p 0, p 0)'
+  ExecWait 'ie4uinit.exe -show'
 
   ; Uninstaller + Add/Remove Programs metadata
   WriteUninstaller "$INSTDIR\Uninstall.exe"

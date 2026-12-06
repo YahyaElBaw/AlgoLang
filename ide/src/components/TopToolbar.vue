@@ -10,6 +10,7 @@ import {
   Settings,
   Sun,
   Moon,
+  Monitor,
 } from "lucide-vue-next";
 import { useWorkspaceStore, type StudioSettings } from "../stores/workspace";
 
@@ -128,10 +129,17 @@ function onOptChange(e: Event) {
     <button
       type="button"
       class="btn"
-      :title="workspace.theme === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'"
+      :title="
+        workspace.settings.theme === 'system'
+          ? 'Thème : Système (auto) — cliquer pour passer en clair'
+          : workspace.settings.theme === 'light'
+            ? 'Thème : Clair — cliquer pour passer en sombre'
+            : 'Thème : Sombre — cliquer pour suivre le système'
+      "
       @click="workspace.toggleTheme()"
     >
-      <Sun v-if="workspace.theme === 'dark'" :size="15" />
+      <Monitor v-if="workspace.settings.theme === 'system'" :size="15" />
+      <Sun v-else-if="workspace.settings.theme === 'light'" :size="15" />
       <Moon v-else :size="15" />
     </button>
   </header>

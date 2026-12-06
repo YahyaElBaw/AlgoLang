@@ -43,7 +43,7 @@ $SettingsObj = if (Test-Path $StudioSettingsPath) {
 if (-not $SettingsObj) {
     $SettingsObj = [PSCustomObject]@{
         defaultProjectsDir = $ProjectsDir
-        theme = "dark"
+        theme = "system"
         fontSize = 14
         autoSave = $false
         autoReplaceArrows = $true

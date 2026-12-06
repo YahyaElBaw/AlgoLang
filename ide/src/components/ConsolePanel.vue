@@ -27,10 +27,10 @@ let runBuffer = "";
 function terminalTheme() {
   return workspace.theme === "dark"
     ? {
-        background: "#0B1120",
-        foreground: "#F8FAFC",
+        background: "#181E29",
+        foreground: "#F1F5F9",
         cursor: "#F59E0B",
-        selectionBackground: "#1E3A8A88",
+        selectionBackground: "#264F78AA",
         red: "#F87171",
         green: "#34D399",
         yellow: "#FBBF24",

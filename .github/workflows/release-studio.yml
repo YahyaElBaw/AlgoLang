@@ -89,6 +89,18 @@ jobs:
           $env:PATH = "C:\msys64\ucrt64\bin;C:\msys64\usr\bin;" + $env:PATH
           npm --prefix ide run tauri -- build --bundles nsis
 
+      - name: Sign Windows Installer (Optional Authenticode)
+        if: matrix.platform == 'windows' && secrets.WINDOWS_SIGN_PFX != ''
+        shell: pwsh
+        run: |
+          $pfxPath = "$env:RUNNER_TEMP\cert.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String('${{ secrets.WINDOWS_SIGN_PFX }}'))
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          Get-ChildItem "ide\src-tauri\target\release\bundle\nsis\*.exe" | ForEach-Object {
+            & $signtool.FullName sign /f $pfxPath /p '${{ secrets.WINDOWS_SIGN_PASSWORD }}' /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $_.FullName
+          }
+          Remove-Item -Force $pfxPath
+
       - name: Build Tauri Bundle (Linux deb & AppImage)
         if: matrix.platform == 'linux'
         run: npm --prefix ide run tauri -- build --bundles deb,appimage

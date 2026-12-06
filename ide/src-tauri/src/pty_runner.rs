@@ -27,7 +27,7 @@ impl Default for StudioSettings {
         let base_docs = dirs_default_projects();
         Self {
             default_projects_dir: base_docs,
-            theme: "dark".to_string(),
+            theme: "system".to_string(),
             font_size: 14,
             auto_save: false,
             auto_replace_arrows: true,

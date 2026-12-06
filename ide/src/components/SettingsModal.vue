@@ -75,8 +75,9 @@ async function applySettings() {
           <label class="field">
             <span class="label">Thème</span>
             <select v-model="localTheme" class="input">
-              <option value="dark">Sombre</option>
+              <option value="system">Système (automatique)</option>
               <option value="light">Clair</option>
+              <option value="dark">Sombre</option>
             </select>
           </label>
 

@@ -29,15 +29,32 @@ export interface PendingCursorJump {
   nonce: number;
 }
 
+export type ThemeMode = "system" | "dark" | "light";
+
 export interface StudioSettings {
   defaultProjectsDir: string;
-  theme: "dark" | "light";
+  theme: ThemeMode;
   fontSize: number;
   autoSave: boolean;
   autoReplaceArrows: boolean;
   optLevel: "O0" | "O1" | "O2" | "O3";
   setupCompleted: boolean;
 }
+
+function resolveSystemTheme(): "dark" | "light" {
+  if (typeof window !== "undefined" && window.matchMedia) {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  return "dark";
+}
+
+function resolveEffectiveTheme(mode: string | undefined): "dark" | "light" {
+  if (mode === "light") return "light";
+  if (mode === "dark") return "dark";
+  return resolveSystemTheme();
+}
+
+let systemThemeWatcherAttached = false;
 
 export interface RuntimeErrorLink {
   uri: string;
@@ -127,7 +144,7 @@ export const useWorkspaceStore = defineStore("workspace", {
       untitledCounter: 1,
       cursorLine: 1,
       cursorCol: 1,
-      theme: "dark" as "dark" | "light",
+      theme: resolveEffectiveTheme("system") as "dark" | "light",
       lspStatus: "starting" as "starting" | "connected" | "error",
       lspStatusDetail: "",
       diagnosticsByUri: {} as Record<string, LspDiagnostic[]>,
@@ -148,7 +165,7 @@ export const useWorkspaceStore = defineStore("workspace", {
       consolePendingWrites: [] as string[],
       settings: {
         defaultProjectsDir: "",
-        theme: "dark",
+        theme: "system",
         fontSize: 14,
         autoSave: false,
         autoReplaceArrows: true,
@@ -173,13 +190,43 @@ export const useWorkspaceStore = defineStore("workspace", {
   },
 
   actions: {
+    initSystemThemeSync() {
+      this.applyResolvedTheme();
+      if (systemThemeWatcherAttached || typeof window === "undefined" || !window.matchMedia) {
+        return;
+      }
+      systemThemeWatcherAttached = true;
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const handler = () => {
+        if (this.settings.theme === "system") {
+          this.applyResolvedTheme();
+        }
+      };
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", handler);
+      } else if (typeof mq.addListener === "function") {
+        mq.addListener(handler);
+      }
+    },
+
+    applyResolvedTheme() {
+      this.theme = resolveEffectiveTheme(this.settings.theme);
+      if (typeof document !== "undefined") {
+        document.documentElement.setAttribute("data-theme", this.theme);
+      }
+    },
+
     async loadSettings() {
+      this.initSystemThemeSync();
       if (!isTauriRuntime()) return;
       try {
         const loaded = await invoke<StudioSettings>("get_studio_settings");
-        this.settings = loaded;
-        this.theme = loaded.theme === "light" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", this.theme);
+        const mode: ThemeMode =
+          loaded.theme === "light" || loaded.theme === "dark" || loaded.theme === "system"
+            ? loaded.theme
+            : "system";
+        this.settings = { ...loaded, theme: mode };
+        this.applyResolvedTheme();
         if (!loaded.setupCompleted) {
           this.firstRunPrompt = true;
           this.settingsOpen = true;
@@ -193,8 +240,7 @@ export const useWorkspaceStore = defineStore("workspace", {
       if (partial) {
         this.settings = { ...this.settings, ...partial };
       }
-      this.theme = this.settings.theme === "light" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", this.theme);
+      this.applyResolvedTheme();
       if (!isTauriRuntime()) return;
       try {
         this.settings = await invoke<StudioSettings>("save_studio_settings", {
@@ -224,7 +270,9 @@ export const useWorkspaceStore = defineStore("workspace", {
     },
 
     async toggleTheme() {
-      const next = this.theme === "dark" ? "light" : "dark";
+      const order: ThemeMode[] = ["system", "light", "dark"];
+      const idx = order.indexOf(this.settings.theme);
+      const next = order[(idx + 1) % order.length];
       await this.saveSettings({ theme: next });
     },
 

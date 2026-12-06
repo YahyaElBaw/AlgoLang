@@ -13,15 +13,15 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0F172A;
-  --bg-elev: #162038;
-  --bg-panel: #111A2E;
-  --bg-hover: #1E293B;
-  --border: #25334D;
-  --ink: #F8FAFC;
-  --ink-muted: #94A3B8;
-  --tab-active: #0F172A;
-  --tab-inactive: #131D33;
+  --bg: #1B212E;
+  --bg-elev: #232B3B;
+  --bg-panel: #1F2635;
+  --bg-hover: #2C3649;
+  --border: #36435A;
+  --ink: #F1F5F9;
+  --ink-muted: #B0BDCE;
+  --tab-active: #1B212E;
+  --tab-inactive: #222938;
 }
 
 [data-theme="light"] {
