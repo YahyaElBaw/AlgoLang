@@ -32,6 +32,7 @@ struct Token {
     Loc loc;
     long long ival = 0;
     double rval = 0;
+    Loc endLoc{};
 };
 
 std::vector<Token> lex(const std::string& src);

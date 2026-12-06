@@ -16,15 +16,17 @@ bool Parser::match(Tok t) {
 }
 
 const Token& Parser::expect(Tok t, const char* context) {
-    if (!check(t))
-        fatal(peek().loc, std::string("« ") + tokName(t) + " » attendu " + context);
+    if (!check(t)) {
+        const Token& pk = peek();
+        fatal(pk.loc, pk.endLoc, std::string("« ") + tokName(t) + " » attendu " + context);
+    }
     return toks[pos++];
 }
 
 void Parser::unexpected(const char* expected) {
     const Token& t = peek();
     std::string found = t.kind == Tok::Eof ? "la fin du fichier" : "« " + t.text + " »";
-    fatal(t.loc, std::string(expected) + " attendu, mais trouvé " + found);
+    fatal(t.loc, t.endLoc, std::string(expected) + " attendu, mais trouvé " + found);
 }
 
 // --------------------------- declarations --------------------------

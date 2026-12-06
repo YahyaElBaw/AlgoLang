@@ -19,6 +19,8 @@ namespace fs = std::filesystem;
 static void usage() {
     std::cerr << "usage :\n"
               << "  algo run <fichier.algo> [-O0|-O1|-O2|-O3]\n"
+              << "  algo check <fichier.algo>\n"
+              << "  algo lsp\n"
               << "  algo build <fichier.algo> [-o sortie] [-O0|-O1|-O2|-O3] [-c] [--emit-llvm]\n"
               << "  algo ir <fichier.algo> [-O0|-O1|-O2|-O3] [-o sortie]\n"
               << "  algo <fichier.algo> [-O0|-O1|-O2|-O3]   (raccourci pour run)\n";
@@ -121,15 +123,28 @@ static int runProcess(const fs::path& exe, const std::vector<std::string>& args)
     STARTUPINFOW si{};
     si.cb = sizeof(si);
     PROCESS_INFORMATION pi{};
-    if (!CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, TRUE, 0, nullptr, nullptr, &si, &pi)) {
+    HANDLE job = CreateJobObjectW(nullptr, nullptr);
+    if (job) {
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION jeli{};
+        jeli.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        SetInformationJobObject(job, JobObjectExtendedLimitInformation, &jeli, sizeof(jeli));
+    }
+    DWORD flags = job ? CREATE_SUSPENDED : 0;
+    if (!CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, TRUE, flags, nullptr, nullptr, &si, &pi)) {
+        if (job) CloseHandle(job);
         std::cerr << "algo : impossible de lancer " << exe.string() << "\n";
         return 1;
+    }
+    if (job) {
+        AssignProcessToJobObject(job, pi.hProcess);
+        ResumeThread(pi.hThread);
     }
     WaitForSingleObject(pi.hProcess, INFINITE);
     DWORD exitCode = 1;
     GetExitCodeProcess(pi.hProcess, &exitCode);
     CloseHandle(pi.hProcess);
     CloseHandle(pi.hThread);
+    if (job) CloseHandle(job);
     return static_cast<int>(exitCode);
 }
 #else
@@ -171,6 +186,13 @@ int main(int argc, char** argv) {
         if (argc < 3) usage();
         forwarded.push_back("--run");
         for (int i = 2; i < argc; ++i) forwarded.emplace_back(argv[i]);
+    } else if (cmd == "check") {
+        if (argc < 3) usage();
+        forwarded.push_back("--check");
+        for (int i = 2; i < argc; ++i) forwarded.emplace_back(argv[i]);
+    } else if (cmd == "lsp") {
+        if (argc > 2) usage();
+        forwarded.push_back("--lsp");
     } else if (cmd == "build") {
         if (argc < 3) usage();
         for (int i = 2; i < argc; ++i) forwarded.emplace_back(argv[i]);

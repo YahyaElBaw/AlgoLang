@@ -1,8 +1,7 @@
 // main.cpp - the algoc driver: source -> tokens -> AST -> checked AST -> IR -> object/exe or LLJIT.
 #include "CodeGen.h"
-#include "Lexer.h"
-#include "Parser.h"
-#include "Sema.h"
+#include "Frontend.h"
+#include "lsp/Server.h"
 #include "algo_rt.h"
 
 #include <llvm/Config/llvm-config.h>
@@ -52,10 +51,12 @@ struct Options {
     bool emitLLVM = false;    // --emit-llvm : write textual IR (.ll)
     bool compileOnly = false; // -c : write an object file (.o), do not link
     bool runJIT = false;      // --run / -r : execute in-process via ORC LLJIT
+    bool checkOnly = false;   // --check : lex + parse + sema only
+    bool runLsp = false;      // --lsp : JSON-RPC language server over stdio
 };
 
 static void usage() {
-    std::cerr << "usage : algoc fichier.algo [-o sortie] [-O0|-O1|-O2|-O3] [-c] [--emit-llvm] [--run]\n";
+    std::cerr << "usage : algoc fichier.algo [-o sortie] [-O0|-O1|-O2|-O3] [-c] [--emit-llvm] [--run] [--check] [--lsp]\n";
     std::exit(1);
 }
 
@@ -76,11 +77,14 @@ static Options parseArgs(int argc, char** argv) {
         else if (a == "--emit-llvm") o.emitLLVM = true;
         else if (a == "-c") o.compileOnly = true;
         else if (a == "--run" || a == "-r") o.runJIT = true;
+        else if (a == "--check") o.checkOnly = true;
+        else if (a == "--lsp") o.runLsp = true;
         else if (!a.empty() && a[0] != '-' && o.input.empty()) o.input = a;
         else usage();
     }
+    if (o.runLsp) return o;
     if (o.input.empty()) usage();
-    if (o.runJIT) return o;
+    if (o.runJIT || o.checkOnly) return o;
     if (o.output.empty()) {
         size_t dot = o.input.rfind('.');
         size_t sep = o.input.find_last_of("/\\");
@@ -258,6 +262,9 @@ int main(int argc, char** argv) {
     SetConsoleCP(CP_UTF8);
 #endif
     Options opt = parseArgs(argc, argv);
+    if (opt.runLsp) {
+        return algo::lsp::runServer();
+    }
 
     // 1. Read the source file
     std::ifstream in(opt.input, std::ios::binary);
@@ -267,13 +274,12 @@ int main(int argc, char** argv) {
     }
     std::stringstream ss;
     ss << in.rdbuf();
-    algo::setSourceFile(opt.input);
 
-    // 2. Front end: lex, parse, check
-    algo::Parser parser(algo::lex(ss.str()));
-    std::unique_ptr<algo::Program> prog = parser.parseProgram();
-    algo::Sema sema;
-    if (!sema.check(*prog)) return 1;
+    // 2. Front end: lex, parse, check (without exit(1) inside compiler passes)
+    algo::AnalysisResult analysis = algo::analyzeSource(opt.input, ss.str(), /*printErrors=*/true);
+    if (!analysis.ok || !analysis.program) return 1;
+    if (opt.checkOnly) return 0;
+    std::unique_ptr<algo::Program> prog = std::move(analysis.program);
 
     // 3. Target machine for the host (needed for DataLayout before CodeGen)
     InitializeNativeTarget();

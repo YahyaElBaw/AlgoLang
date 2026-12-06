@@ -1,0 +1,65 @@
+:root {
+  --navy: #1E3A8A;
+  --navy-hover: #1D4ED8;
+  --navy-deep: #172554;
+  --amber: #F59E0B;
+  --amber-soft: rgba(245, 158, 11, 0.16);
+  --danger: #EF4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --success: #10B981;
+
+  --font-sans: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #0F172A;
+  --bg-elev: #162038;
+  --bg-panel: #111A2E;
+  --bg-hover: #1E293B;
+  --border: #25334D;
+  --ink: #F8FAFC;
+  --ink-muted: #94A3B8;
+  --tab-active: #0F172A;
+  --tab-inactive: #131D33;
+}
+
+[data-theme="light"] {
+  --bg: #F8FAFC;
+  --bg-elev: #FFFFFF;
+  --bg-panel: #F1F5F9;
+  --bg-hover: #E2E8F0;
+  --border: #CBD5E1;
+  --ink: #0F172A;
+  --ink-muted: #475569;
+  --tab-active: #FFFFFF;
+  --tab-inactive: #E2E8F0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}

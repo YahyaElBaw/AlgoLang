@@ -77,4 +77,16 @@ replace_in_file "$ROOT/README.md" \
     'algolang-[0-9]+\.[0-9]+\.[0-9]+\.vsix' \
     "algolang-${NEW}.vsix"
 
+replace_in_file "$ROOT/ide/package.json" \
+    '"version"[[:space:]]*:[[:space:]]*"[0-9]+\.[0-9]+\.[0-9]+"' \
+    "\"version\": \"${NEW}\""
+
+replace_in_file "$ROOT/ide/src-tauri/tauri.conf.json" \
+    '"version"[[:space:]]*:[[:space:]]*"[0-9]+\.[0-9]+\.[0-9]+"' \
+    "\"version\": \"${NEW}\""
+
+replace_in_file "$ROOT/ide/src-tauri/Cargo.toml" \
+    '^version[[:space:]]*=[[:space:]]*"[0-9]+\.[0-9]+\.[0-9]+"' \
+    "version = \"${NEW}\""
+
 echo "$NEW"

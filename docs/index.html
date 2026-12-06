@@ -1786,6 +1786,322 @@
     .hero-editorial {
       animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+
+    /* Studio Installer & Release Download Cards */
+    .studio-download-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 16px 0 20px;
+    }
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .studio-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .studio-card-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+    .studio-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid var(--cobalt-border);
+      white-space: nowrap;
+    }
+    .studio-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+    .studio-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .studio-download-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Interactive WebAssembly Simulator */
+    .sim-shell {
+      border: 1px solid var(--code-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      box-shadow: var(--shadow-md);
+      margin: 18px 0 14px;
+    }
+    .sim-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--code-header);
+      border-bottom: 1px solid var(--code-border);
+    }
+    .sim-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sim-engine-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #CBD5E1;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .sim-engine-badge[data-state="ready"] {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6EE7B7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .sim-engine-badge[data-state="error"] {
+      background: rgba(239, 68, 68, 0.14);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .sim-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .sim-select {
+      background: #0F172A;
+      color: #E2E8F0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .sim-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sim-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: #1E293B;
+      color: #E2E8F0;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .sim-btn:hover:not(:disabled) {
+      background: #334155;
+    }
+    .sim-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .sim-btn--run {
+      background: #1D4ED8;
+      border-color: #2563EB;
+      color: #FFFFFF;
+    }
+    .sim-btn--run:hover:not(:disabled) {
+      background: #2563EB;
+    }
+    .sim-symbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 7px 14px;
+      background: #0D1526;
+      border-bottom: 1px solid var(--code-border);
+      font-size: 0.78rem;
+      color: #94A3B8;
+    }
+    .sim-sym {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      background: #162033;
+      color: #E2E8F0;
+      cursor: pointer;
+    }
+    .sim-sym:hover {
+      background: #24324D;
+      border-color: #60A5FA;
+    }
+    .sim-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      min-height: 380px;
+    }
+    .sim-editor-col {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--code-border);
+      min-width: 0;
+    }
+    .sim-editor-wrap {
+      position: relative;
+      display: flex;
+      flex: 1;
+      min-height: 320px;
+      max-height: 460px;
+      overflow: hidden;
+      background: var(--code-bg);
+    }
+    .sim-gutter {
+      width: 44px;
+      padding: 12px 8px 12px 6px;
+      margin: 0;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: #64748B;
+      background: #080E1A;
+      border-right: 1px solid #1E293B;
+      user-select: none;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sim-textarea {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      outline: none;
+      resize: none;
+      padding: 12px 14px;
+      background: transparent;
+      color: #F1F5F9;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      tab-size: 4;
+      white-space: pre;
+      overflow: auto;
+    }
+    .sim-diagbar {
+      padding: 8px 14px;
+      border-top: 1px solid var(--code-border);
+      background: #0D1526;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #6EE7B7;
+      min-height: 34px;
+    }
+    .sim-diagbar.has-errors {
+      color: #FCA5A5;
+      background: rgba(127, 29, 29, 0.25);
+    }
+    .sim-io-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #090F1D;
+    }
+    .sim-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #94A3B8;
+      background: #0D1526;
+      border-bottom: 1px solid var(--code-border);
+    }
+    .sim-stdin {
+      width: 100%;
+      height: 92px;
+      border: 0;
+      border-bottom: 1px solid var(--code-border);
+      outline: none;
+      resize: vertical;
+      padding: 10px 12px;
+      background: #0B1120;
+      color: #E2E8F0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .sim-console {
+      flex: 1;
+      margin: 0;
+      padding: 12px;
+      min-height: 200px;
+      max-height: 320px;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #E2E8F0;
+    }
+    .sim-out-err {
+      color: #FCA5A5;
+    }
+    .sim-out-muted {
+      color: #64748B;
+      font-style: italic;
+    }
+    @media (max-width: 900px) {
+      .sim-workspace {
+        grid-template-columns: 1fr;
+      }
+      .sim-editor-col {
+        border-right: 0;
+        border-bottom: 1px solid var(--code-border);
+      }
+    }
   </style>
 </head>
 <body>
@@ -1807,9 +2123,9 @@
           <span class="brand-wordmark">AlgoLang</span>
         </a>
 
-        <span class="version-pill" title="AlgoLang v1.1.3">
+        <span class="version-pill" title="AlgoLang v1.1.4">
           <span class="dot" aria-hidden="true"></span>
-          v1.1.3
+          v1.1.4
         </span>
       </div>
 
@@ -1874,19 +2190,20 @@
             <li><a class="nav-link is-active" href="#overview"><span>Overview</span><span class="nav-num">01</span></a></li>
             <li><a class="nav-link" href="#installation"><span>Installation</span><span class="nav-num">02</span></a></li>
             <li><a class="nav-link" href="#cli"><span>Quick Start &amp; CLI</span><span class="nav-num">03</span></a></li>
-            <li><a class="nav-link" href="#ide-extension"><span>IDE Extension</span><span class="nav-num">04</span></a></li>
+            <li><a class="nav-link" href="#ide-extension"><span>AlgoLang Studio &amp; IDE</span><span class="nav-num">04</span></a></li>
+            <li><a class="nav-link" href="#simulator"><span>Web Simulator</span><span class="nav-num">05</span></a></li>
           </ul>
         </div>
 
         <div class="nav-group">
           <div class="nav-group-label">Language Guide</div>
           <ul class="nav-list">
-            <li><a class="nav-link" href="#lexical-rules"><span>Lexical Rules &amp; Spelling</span><span class="nav-num">05</span></a></li>
-            <li><a class="nav-link" href="#types-arrays"><span>Types &amp; Arrays</span><span class="nav-num">06</span></a></li>
-            <li><a class="nav-link" href="#operators"><span>Operators &amp; Precedence</span><span class="nav-num">07</span></a></li>
-            <li><a class="nav-link" href="#control-flow"><span>Control Flow</span><span class="nav-num">08</span></a></li>
-            <li><a class="nav-link" href="#subprograms"><span>Subprograms &amp; Scope</span><span class="nav-num">09</span></a></li>
-            <li><a class="nav-link" href="#io-builtins"><span>I/O &amp; Built-ins</span><span class="nav-num">10</span></a></li>
+            <li><a class="nav-link" href="#lexical-rules"><span>Lexical Rules &amp; Spelling</span><span class="nav-num">06</span></a></li>
+            <li><a class="nav-link" href="#types-arrays"><span>Types &amp; Arrays</span><span class="nav-num">07</span></a></li>
+            <li><a class="nav-link" href="#operators"><span>Operators &amp; Precedence</span><span class="nav-num">08</span></a></li>
+            <li><a class="nav-link" href="#control-flow"><span>Control Flow</span><span class="nav-num">09</span></a></li>
+            <li><a class="nav-link" href="#subprograms"><span>Subprograms &amp; Scope</span><span class="nav-num">10</span></a></li>
+            <li><a class="nav-link" href="#io-builtins"><span>I/O &amp; Built-ins</span><span class="nav-num">11</span></a></li>
           </ul>
         </div>
       </nav>
@@ -1923,20 +2240,29 @@
             </div>
 
             <div class="hero-actions">
-              <a class="btn-primary" href="#installation">
+              <a class="btn-primary" href="#simulator">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                Try Web Simulator
+              </a>
+              <a class="btn-secondary" href="#ide-extension">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                AlgoLang Studio Installer
+              </a>
+              <a class="btn-secondary" href="#installation">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" />
                 </svg>
-                Install AlgoLang
+                CLI Install
               </a>
               <a class="btn-secondary" href="#lexical-rules">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
                 </svg>
                 Language Guide
-              </a>
-              <a class="btn-secondary" href="https://github.com/YahyaElBaw/AlgoLang" target="_blank" rel="noopener noreferrer">
-                View on GitHub
               </a>
             </div>
           </div>
@@ -2011,7 +2337,7 @@ Fin</code></pre>
                 <pre><code data-lang="sh">pacman -S mingw-w64-ucrt-x86_64-llvm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja diffutils grep</code></pre>
               </div>
 
-              <p><strong>Step 2.</strong> Run this single <strong>PowerShell</strong> command from anywhere to clone AlgoLang and install it globally (CLI + <code>.algo</code> Windows Explorer icon + IDE extension):</p>
+              <p><strong>Step 2.</strong> Run this single <strong>PowerShell</strong> command from anywhere to clone AlgoLang and install it globally (CLI + <code>.algo</code> Windows Explorer icon + IDE extension + default projects folder):</p>
               <div class="code-panel">
                 <div class="code-bar">
                   <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> One-Command Global Install (Run Anywhere)</span>
@@ -2019,16 +2345,20 @@ Fin</code></pre>
                 </div>
                 <pre><code data-lang="sh">git clone https://github.com/YahyaElBaw/AlgoLang.git "$env:LOCALAPPDATA\AlgoLang" ; powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\AlgoLang\scripts\install.ps1"</code></pre>
               </div>
-              <p style="font-size:0.9rem;">Already inside the repository root? Run:</p>
+              <p style="font-size:0.9rem;">Already inside the repository root? Run (add <code>-WithStudio</code> to also build &amp; install the <strong>AlgoLang Studio</strong> desktop app):</p>
               <div class="code-panel">
                 <div class="code-bar">
-                  <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> From Repo Root</span>
+                  <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> From Repo Root (CLI + AlgoLang Studio)</span>
                   <button class="copy-btn" type="button" data-copy>Copy</button>
                 </div>
-                <pre><code data-lang="sh">powershell -ExecutionPolicy Bypass -File scripts\install.ps1</code></pre>
+                <pre><code data-lang="sh"># Install CLI, Explorer .algo icon, default projects folder, and VS Code/Antigravity extension:
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1
+
+# Also build and install AlgoLang Studio (requires Node.js + Rust):
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio</code></pre>
               </div>
               <p style="margin-bottom:0;font-size:0.9rem;">
-                <code>install.ps1</code> builds with Ninja, installs binaries into <code>%LOCALAPPDATA%\Programs\Algo</code>, appends <code>bin</code> and <code>C:\msys64\ucrt64\bin</code> to your User <code>PATH</code>, registers <code>.algo</code> globally in Windows Explorer with the custom <code>algo.ico</code> icon and <em>Run with Algo</em> menu, and installs the IDE extension across VS Code, Antigravity IDE, Cursor, and VSCodium automatically (no <code>vsce</code> needed). Flags: <code class="nw">-MinimalIconTheme</code>, <code class="nw">-SkipFileAssoc</code>, <code class="nw">-SkipIde</code>.
+                During installation, you can pick the default root folder where your <code>.algo</code> files are saved (default <code>Documents\AlgoLang</code>; override with <code>-ProjectsDir "D:\MesAlgos"</code> or skip prompting with <code>-NonInteractive</code>). In <strong>AlgoLang Studio</strong>, pressing <strong>Exécuter (<code>F5</code>)</strong> on an unsaved file opens <em>Enregistrer sous</em> pre-filled with <code>&lt;NomAlgorithme&gt;.algo</code> inside that folder. Other flags: <code class="nw">-MinimalIconTheme</code>, <code class="nw">-SkipFileAssoc</code>, <code class="nw">-SkipIde</code>.
               </p>
             </div>
 
@@ -2147,12 +2477,75 @@ algo ir examples/max.algo -O0 -o max_O0.ll</code></pre>
           </div>
         </section>
 
-        <!-- 04. IDE EXTENSION -->
-        <section class="doc-section" id="ide-extension" data-section-title="IDE Extension">
-          <div class="section-kicker">04 &bull; Getting Started</div>
-          <h2>VS Code &amp; Antigravity IDE Extension <a class="anchor-hash" href="#ide-extension" aria-label="Link to IDE Extension">#</a></h2>
+        <!-- 04. ALGOLANG STUDIO & IDE -->
+        <section class="doc-section" id="ide-extension" data-section-title="AlgoLang Studio & IDE">
+          <div class="section-kicker">04 &bull; Desktop IDE &amp; Extensions</div>
+          <h2>AlgoLang Studio (IDE App) &amp; Editor Extensions <a class="anchor-hash" href="#ide-extension" aria-label="Link to AlgoLang Studio and IDE">#</a></h2>
           <p>
-            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.1.3.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
+            <strong>AlgoLang Studio</strong> (<code>ide/</code>) is the official standalone desktop IDE (Tauri 2 + Vue 3 + Monaco) tailored for French <em>Algorithmique</em>. It bundles the <code>algo</code> compiler, live <code>algo lsp</code> diagnostics &amp; autocomplete, an interactive <code>PTY</code> terminal console (<code>F5</code>) that preserves output history until you click <em>Effacer</em>, automatic <em>Enregistrer sous</em> inside your chosen <code>.algo</code> projects root folder, and one-click native binary builds (<code>Ctrl+B</code>).
+          </p>
+
+          <div class="studio-download-grid">
+            <div class="studio-card">
+              <div>
+                <div class="studio-card-head">
+                  <span class="studio-card-title">Windows Installer (.exe)</span>
+                  <span class="studio-badge">Windows 10 / 11 &bull; 6.1 MB</span>
+                </div>
+                <p style="margin-top:8px;">
+                  Graphical setup wizard that lets you pick your default <code>.algo</code> projects folder, installs <strong>AlgoLang Studio</strong> + <code>algo</code>/<code>algoc</code>, registers <code>.algo</code> icons, and creates Start Menu &amp; Desktop shortcuts.
+                </p>
+              </div>
+              <div class="studio-card-actions">
+                <a class="btn-primary" href="./downloads/AlgoLang-Studio-Setup.exe" download="AlgoLang-Studio-Setup.exe">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Download AlgoLang Studio Setup (.exe)
+                </a>
+                <a class="btn-secondary" href="./install-studio.ps1" download="install-algolang-studio.ps1">
+                  Installer Script (.ps1)
+                </a>
+              </div>
+            </div>
+
+            <div class="studio-card">
+              <div>
+                <div class="studio-card-head">
+                  <span class="studio-card-title">Release Packages &amp; Linux / macOS</span>
+                  <span class="studio-badge">Win / Linux / macOS</span>
+                </div>
+                <p style="margin-top:8px;">
+                  Download cross-platform desktop installers (<code>.exe</code>, Linux <code>.AppImage</code> / <code>.deb</code>, macOS <code>.dmg</code>) from GitHub Releases or build straight from source.
+                </p>
+              </div>
+              <div class="studio-card-actions">
+                <a class="btn-secondary" href="https://github.com/YahyaElBaw/AlgoLang/releases" target="_blank" rel="noopener noreferrer">
+                  GitHub Releases (Installers) &nearr;
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <h3>One-Command &amp; Local Installer Builds</h3>
+          <div class="code-panel">
+            <div class="code-bar">
+              <span class="code-bar-title"><span class="lang-tag">POWERSHELL</span> Install AlgoLang Studio or Rebuild AlgoLang-Studio-Setup.exe</span>
+              <button class="copy-btn" type="button" data-copy>Copy</button>
+            </div>
+            <pre><code data-lang="sh"># Direct one-command Windows install (CLI + AlgoLang Studio + Start Menu + .algo folder setup):
+irm https://yahyaelbaw.github.io/AlgoLang/install-studio.ps1 | iex
+
+# Or from a cloned repo root:
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio
+
+# Rebuild docs/downloads/AlgoLang-Studio-Setup.exe with NSIS:
+powershell -ExecutionPolicy Bypass -File scripts\build-studio-installer.ps1</code></pre>
+          </div>
+
+          <h3>VS Code &amp; Antigravity Extension</h3>
+          <p>
+            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.1.4.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
           </p>
 
           <div class="ide-frame" aria-label="Preview of AlgoLang IDE extension interface">
@@ -2216,13 +2609,85 @@ powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconThe
             </div>
             <pre><code data-lang="sh">cd editor/vscode-algo
 vsce package
-code --install-extension algolang-1.1.3.vsix</code></pre>
+code --install-extension algolang-1.1.4.vsix</code></pre>
           </div>
         </section>
 
-        <!-- 05. LEXICAL RULES & SPELLING -->
+        <!-- 05. WEB SIMULATOR -->
+        <section class="doc-section" id="simulator" data-section-title="Web Simulator">
+          <div class="section-kicker">05 &bull; Try Online (WebAssembly)</div>
+          <h2>AlgoLang Web Simulator <a class="anchor-hash" href="#simulator" aria-label="Link to Web Simulator">#</a></h2>
+          <p>
+            Run and check AlgoLang programs directly in your browser—no installation required. The simulator compiles the real C++17 front end (<code>Lexer</code>, <code>Parser</code>, <code>Sema</code>, and diagnostics in <code>src/</code>) into WebAssembly (<code>wasm/algo_sim.wasm</code>), so syntax rules, French error messages, French decimal commas in <code>Lire</code>, bounds traps, and UTF-8 string counting match native binaries exactly.
+          </p>
+
+          <div class="sim-shell" id="algoSimulator">
+            <div class="sim-topbar">
+              <div class="sim-topbar-left">
+                <span class="sim-engine-badge" id="simEngineBadge" data-state="loading">
+                  <span class="sim-dot" aria-hidden="true"></span>
+                  <span id="simEngineText">Chargement Wasm&hellip;</span>
+                </span>
+                <label class="sr-only" for="simExampleSelect">Choisir un exemple</label>
+                <select class="sim-select" id="simExampleSelect">
+                  <option value="factorielle">Factorielle (Fonction récursive)</option>
+                  <option value="premier">Nombre Premier (Boucle Pour)</option>
+                  <option value="tableau">Tableau &amp; Moyenne</option>
+                  <option value="chaines">Chaînes, Réel (3,14) &amp; Lire</option>
+                  <option value="erreur">Test d'erreur (Diagnostics)</option>
+                </select>
+              </div>
+              <div class="sim-actions">
+                <button class="sim-btn" id="simCheckBtn" type="button">Vérifier</button>
+                <button class="sim-btn" id="simClearOutBtn" type="button">Effacer</button>
+                <button class="sim-btn sim-btn--run" id="simRunBtn" type="button" disabled>&#9654; Exécuter (Ctrl+Entrée)</button>
+              </div>
+            </div>
+
+            <div class="sim-symbar" aria-label="Quick AlgoLang symbol insertion">
+              <span>Symboles :</span>
+              <button class="sim-sym" type="button" data-sym="←">&#8592;</button>
+              <button class="sim-sym" type="button" data-sym="≠">&ne;</button>
+              <button class="sim-sym" type="button" data-sym="≤">&le;</button>
+              <button class="sim-sym" type="button" data-sym="≥">&ge;</button>
+              <button class="sim-sym" type="button" data-sym="à">à</button>
+              <button class="sim-sym" type="button" data-sym="é">é</button>
+              <button class="sim-sym" type="button" data-sym="è">è</button>
+              <button class="sim-sym" type="button" data-sym="ç">ç</button>
+            </div>
+
+            <div class="sim-workspace">
+              <div class="sim-editor-col">
+                <div class="sim-editor-wrap">
+                  <pre class="sim-gutter" id="simGutter" aria-hidden="true">1</pre>
+                  <textarea class="sim-textarea" id="simCode" spellcheck="false" aria-label="Éditeur AlgoLang"></textarea>
+                </div>
+                <div class="sim-diagbar" id="simDiagBar">En attente du module WebAssembly&hellip;</div>
+              </div>
+
+              <div class="sim-io-col">
+                <div class="sim-pane-head">
+                  <span>Entrées (Lire)</span>
+                  <span>1 ligne / saisie</span>
+                </div>
+                <textarea class="sim-stdin" id="simStdin" spellcheck="false" placeholder="Ex: 5&#10;3,14&#10;Alice" aria-label="Entrées standard pour Lire"></textarea>
+
+                <div class="sim-pane-head">
+                  <span>Console</span>
+                  <span id="simRunMeta">Prêt</span>
+                </div>
+                <pre class="sim-console" id="simConsole"><span class="sim-out-muted">Cliquez sur « Exécuter » pour simuler votre algorithme…</span></pre>
+              </div>
+            </div>
+          </div>
+          <p style="font-size:0.86rem;color:var(--ink-secondary);margin-top:8px;">
+            Note: Loops are capped at 2,000,000 evaluation steps in the browser to prevent freezing on accidental infinite loops. For interactive streaming console I/O and zero-overhead native executables, install <strong>AlgoLang Studio</strong> above.
+          </p>
+        </section>
+
+        <!-- 06. LEXICAL RULES & SPELLING -->
         <section class="doc-section" id="lexical-rules" data-section-title="Lexical Rules & Spelling">
-          <div class="section-kicker">05 &bull; Language Guide</div>
+          <div class="section-kicker">06 &bull; Language Guide</div>
           <h2>Lexical Rules &amp; Accepted Spelling <a class="anchor-hash" href="#lexical-rules" aria-label="Link to Lexical Rules">#</a></h2>
           <p>
             AlgoLang's lexer (<code>src/Lexer.cpp</code>) reads UTF-8 source files (automatically stripping an optional UTF-8 BOM <code>EF BB BF</code>) and folds both ASCII case and Latin-1 accented letters (<code>U+00C0..U+00FF</code>) into lowercase ASCII during identifier and keyword matching.
@@ -2303,9 +2768,9 @@ code --install-extension algolang-1.1.3.vsix</code></pre>
           </div>
         </section>
 
-        <!-- 06. TYPES & ARRAYS -->
+        <!-- 07. TYPES & ARRAYS -->
         <section class="doc-section" id="types-arrays" data-section-title="Types & Arrays">
-          <div class="section-kicker">06 &bull; Language Guide</div>
+          <div class="section-kicker">07 &bull; Language Guide</div>
           <h2>Types &amp; Arrays <a class="anchor-hash" href="#types-arrays" aria-label="Link to Types and Arrays">#</a></h2>
           <p>
             AlgoLang is statically typed. Every local variable is deterministically initialized on entry—scalars to zero/empty/false and arrays via <code>llvm.memset</code>—so uninitialized memory reads never occur.
@@ -2373,9 +2838,9 @@ code --install-extension algolang-1.1.3.vsix</code></pre>
           </ul>
         </section>
 
-        <!-- 07. OPERATORS & PRECEDENCE -->
+        <!-- 08. OPERATORS & PRECEDENCE -->
         <section class="doc-section" id="operators" data-section-title="Operators & Precedence">
-          <div class="section-kicker">07 &bull; Language Guide</div>
+          <div class="section-kicker">08 &bull; Language Guide</div>
           <h2>Operators &amp; Precedence <a class="anchor-hash" href="#operators" aria-label="Link to Operators and Precedence">#</a></h2>
           <p>
             AlgoLang defines 8 operator precedence levels (from highest to lowest). Notice in particular that comparisons bind <em>tighter</em> than <code>et</code> and <code>ou</code>, matching mathematical intuition in expressions like <code>0 ≤ x et x ≤ 100</code>.
@@ -2452,9 +2917,9 @@ code --install-extension algolang-1.1.3.vsix</code></pre>
           </div>
         </section>
 
-        <!-- 08. CONTROL FLOW -->
+        <!-- 09. CONTROL FLOW -->
         <section class="doc-section" id="control-flow" data-section-title="Control Flow">
-          <div class="section-kicker">08 &bull; Language Guide</div>
+          <div class="section-kicker">09 &bull; Language Guide</div>
           <h2>Control Flow <a class="anchor-hash" href="#control-flow" aria-label="Link to Control Flow">#</a></h2>
           <p>
             Condition expressions in <code>Si</code>, <code>SinonSi</code>, <code>TantQue</code>, and <code>Jusqu'à</code> must strictly evaluate to <code>Booléen</code>—integers are never implicitly treated as booleans.
@@ -2498,9 +2963,9 @@ Jusqu'à n ≥ 1 et n ≤ 10</code></pre>
           </div>
         </section>
 
-        <!-- 09. SUBPROGRAMS & SCOPE -->
+        <!-- 10. SUBPROGRAMS & SCOPE -->
         <section class="doc-section" id="subprograms" data-section-title="Subprograms & Scope">
-          <div class="section-kicker">09 &bull; Language Guide</div>
+          <div class="section-kicker">10 &bull; Language Guide</div>
           <h2>Subprograms &amp; Scope <a class="anchor-hash" href="#subprograms" aria-label="Link to Subprograms and Scope">#</a></h2>
           <p>
             AlgoLang supports value-returning <code>Fonction</code> definitions and void <code>Procédure</code> definitions. Subprogram headers and <code>Const</code> declarations are registered globally in a first pass, enabling <strong>forward calls</strong> and <strong>mutual recursion</strong> without forward prototypes.
@@ -2543,9 +3008,9 @@ FinFonction</code></pre>
           </ul>
         </section>
 
-        <!-- 10. I/O & BUILT-INS -->
+        <!-- 11. I/O & BUILT-INS -->
         <section class="doc-section" id="io-builtins" data-section-title="I/O & Built-ins">
-          <div class="section-kicker">10 &bull; Language Guide</div>
+          <div class="section-kicker">11 &bull; Language Guide</div>
           <h2>I/O &amp; Built-in Functions <a class="anchor-hash" href="#io-builtins" aria-label="Link to I/O and Built-ins">#</a></h2>
           <p>
             Console input/output and UTF-8 string utilities are backed by <code>runtime/algo_rt.c</code> (<code>libalgort.a</code>). On Windows, a constructor function sets both console input and output code pages to UTF-8 (<code>CP_UTF8</code>) before <code>main</code> runs.
@@ -2606,7 +3071,8 @@ FinFonction</code></pre>
         <li><a class="toc-link is-active" href="#overview">Overview</a></li>
         <li><a class="toc-link" href="#installation">Installation</a></li>
         <li><a class="toc-link" href="#cli">Quick Start &amp; CLI</a></li>
-        <li><a class="toc-link" href="#ide-extension">IDE Extension</a></li>
+        <li><a class="toc-link" href="#ide-extension">AlgoLang Studio &amp; IDE</a></li>
+        <li><a class="toc-link" href="#simulator">Web Simulator</a></li>
         <li><a class="toc-link" href="#lexical-rules">Lexical Rules &amp; Spelling</a></li>
         <li><a class="toc-link" href="#types-arrays">Types &amp; Arrays</a></li>
         <li><a class="toc-link" href="#operators">Operators &amp; Precedence</a></li>
@@ -3054,7 +3520,8 @@ FinFonction</code></pre>
         { id: 'installation', cat: 'Install', title: 'macOS Global Install (Homebrew)', desc: 'brew install llvm cmake and sudo ./scripts/install.sh.' },
         { id: 'cli', cat: 'CLI', title: 'algo run & algoc --run (ORC LLJIT)', desc: 'Instant in-process execution via LLVM ORC LLJIT without creating temporary files.' },
         { id: 'cli', cat: 'CLI', title: 'algo build & algoc Flags (-O0..-O3, -c, -o, --emit-llvm)', desc: 'Compile native executables, emit .o object files, or print textual LLVM IR with algo ir.' },
-        { id: 'ide-extension', cat: 'IDE', title: 'VS Code & Antigravity IDE Extension (scripts/install-ide)', desc: 'Global install with install-ide.ps1/.sh (no vsce needed), Ctrl+Shift+R Run, Minimal File Icon Theme, CodeLens.' },
+        { id: 'ide-extension', cat: 'IDE', title: 'AlgoLang Studio Desktop IDE & Installer (.ps1 / Releases)', desc: 'Install AlgoLang Studio (Tauri + Monaco + LSP + PTY console F5 + auto Save-As) or VS Code / Antigravity IDE extension.' },
+        { id: 'simulator', cat: 'Simulator', title: 'AlgoLang Web Simulator (WebAssembly)', desc: 'Run and syntax-check AlgoLang pseudocode directly in the browser via C++17 front end compiled to Wasm.' },
         { id: 'lexical-rules', cat: 'Lexical', title: 'UTF-8 Folding, Case/Accent Equivalence & BOM', desc: 'Écrire = ecrire, élève = ELEVE, Latin-1 folding U+00C0..U+00FF, optional UTF-8 BOM, // and /* */ comments.' },
         { id: 'lexical-rules', cat: 'Lexical', title: 'Accepted Spelling: ←, <-, :=, ≠, <>, !=, ≤, ≥, à, Jusqu\'à', desc: 'Unicode and ASCII operator synonyms, same-line two-word merges (Fin Si, Tant que, Sinon Si), a<-1 vs a < -1.' },
         { id: 'lexical-rules', cat: 'Lexical', title: 'Rejected Synonyms (Afficher, Saisir, Variables, Constante)', desc: 'Strict single-spelling keywords: use Écrire, Lire, Var, Const, Retourner.' },
@@ -3204,6 +3671,284 @@ FinFonction</code></pre>
           if (searchModal.classList.contains('is-open')) closeSearch(true);
           if (sidebar.classList.contains('is-open')) setDrawerOpen(false);
         }
+      });
+    })();
+  </script>
+  <script src="./wasm/algo_sim.js"></script>
+  <script>
+    (function () {
+      var codeEl = document.getElementById('simCode');
+      var gutterEl = document.getElementById('simGutter');
+      var stdinEl = document.getElementById('simStdin');
+      var consoleEl = document.getElementById('simConsole');
+      var diagBar = document.getElementById('simDiagBar');
+      var badgeEl = document.getElementById('simEngineBadge');
+      var badgeText = document.getElementById('simEngineText');
+      var runMetaEl = document.getElementById('simRunMeta');
+      var selectEl = document.getElementById('simExampleSelect');
+      var runBtn = document.getElementById('simRunBtn');
+      var checkBtn = document.getElementById('simCheckBtn');
+      var clearBtn = document.getElementById('simClearOutBtn');
+      var shellEl = document.getElementById('algoSimulator');
+      if (!codeEl || !shellEl) return;
+
+      var SAMPLES = {
+        factorielle: {
+          code: [
+            'Algorithme Factorielle',
+            '',
+            'Fonction fact(n : Entier) : Entier',
+            'Var r, i : Entier',
+            'Début',
+            '    r ← 1',
+            '    Pour i de 2 à n Faire',
+            '        r ← r * i',
+            '    FinPour',
+            '    Retourner r',
+            'FinFonction',
+            '',
+            'Var n : Entier',
+            'Début',
+            '    Écrire("Donnez n : ")',
+            '    Lire(n)',
+            '    Écrire(n, "! = ", fact(n))',
+            'Fin'
+          ].join('\n'),
+          stdin: '6\n'
+        },
+        premier: {
+          code: [
+            'Algorithme Premier',
+            'Var n, tst, i : Entier',
+            'Début',
+            '    Écrire("Donnez un entier n : ")',
+            '    Lire(n)',
+            '    tst ← 0',
+            '    Pour i de 2 à n div 2 Faire',
+            '        Si n mod i = 0 Alors',
+            '            tst ← tst + 1',
+            '        FinSi',
+            '    FinPour',
+            '    Si tst = 0 et n >= 2 Alors',
+            '        Écrire(n, " est premier")',
+            '    Sinon',
+            '        Écrire(n, " n est pas premier")',
+            '    FinSi',
+            'Fin'
+          ].join('\n'),
+          stdin: '17\n'
+        },
+        tableau: {
+          code: [
+            'Algorithme MoyenneTableau',
+            'Var',
+            '    notes : Tableau[1..5] de Réel',
+            '    i : Entier',
+            '    somme : Réel',
+            'Début',
+            '    somme ← 0',
+            '    Pour i de 1 à 5 Faire',
+            '        Lire(notes[i])',
+            '        somme ← somme + notes[i]',
+            '    FinPour',
+            '    Écrire("Moyenne = ", somme / 5)',
+            'Fin'
+          ].join('\n'),
+          stdin: '14,5\n16\n12,5\n18\n14\n'
+        },
+        chaines: {
+          code: [
+            'Algorithme ChaineEtReel',
+            'Var nom : Chaîne',
+            'Var x : Réel',
+            'Début',
+            '    Lire(nom, x)',
+            '    Écrire("Bonjour ", nom, " (", long(nom), " caractères), x = ", x)',
+            'Fin'
+          ].join('\n'),
+          stdin: 'Élève\n3,14\n'
+        },
+        erreur: {
+          code: [
+            'Algorithme TestErreur',
+            'Var n : Entier',
+            'Début',
+            '    n ← 3.5',
+            '    Écrire(inconnu)',
+            'Fin'
+          ].join('\n'),
+          stdin: ''
+        }
+      };
+
+      var wasmRun = null;
+      var wasmCheck = null;
+      var checkTimer = null;
+      var hasConsoleOutput = false;
+
+      function updateGutter() {
+        var lines = codeEl.value.split('\n').length;
+        var arr = [];
+        for (var i = 1; i <= lines; i++) arr.push(i);
+        gutterEl.textContent = arr.join('\n');
+        gutterEl.scrollTop = codeEl.scrollTop;
+      }
+
+      function setDiagStatus(ok, diags) {
+        if (!diagBar) return;
+        if (ok) {
+          diagBar.className = 'sim-diagbar';
+          diagBar.textContent = '✓ Aucune erreur syntaxique ou sémantique.';
+        } else if (diags && diags.length) {
+          diagBar.className = 'sim-diagbar has-errors';
+          diagBar.textContent = diags.map(function (d) {
+            return 'Ligne ' + d.line + ':' + d.col + ' — ' + d.message;
+          }).join(' | ');
+        } else {
+          diagBar.className = 'sim-diagbar has-errors';
+          diagBar.textContent = 'Erreur de compilation détectée.';
+        }
+      }
+
+      function runLiveCheck() {
+        if (!wasmCheck) return;
+        try {
+          var raw = wasmCheck(codeEl.value);
+          var parsed = JSON.parse(raw);
+          setDiagStatus(!!parsed.ok, parsed.diagnostics || []);
+        } catch (err) {
+          diagBar.className = 'sim-diagbar has-errors';
+          diagBar.textContent = 'Erreur interne du vérificateur : ' + err.message;
+        }
+      }
+
+      function appendConsoleBlock(stdoutText, stderrText, exitCode, steps, elapsedMs) {
+        if (!hasConsoleOutput) {
+          consoleEl.textContent = '';
+          hasConsoleOutput = true;
+        } else {
+          var sep = document.createElement('span');
+          sep.className = 'sim-out-muted';
+          sep.textContent = '\n─── Nouvelle exécution ───\n';
+          consoleEl.appendChild(sep);
+        }
+        if (stdoutText) {
+          consoleEl.appendChild(document.createTextNode(stdoutText));
+        }
+        if (stderrText) {
+          var errSpan = document.createElement('span');
+          errSpan.className = 'sim-out-err';
+          errSpan.textContent = (stdoutText && !stdoutText.endsWith('\n') ? '\n' : '') + stderrText;
+          consoleEl.appendChild(errSpan);
+        }
+        if (!stdoutText && !stderrText) {
+          var emptySpan = document.createElement('span');
+          emptySpan.className = 'sim-out-muted';
+          emptySpan.textContent = '(Programme terminé sans sortie)\n';
+          consoleEl.appendChild(emptySpan);
+        }
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+        runMetaEl.textContent = 'Code ' + exitCode + ' • ' + steps + ' étapes • ' + elapsedMs + ' ms';
+      }
+
+      function executeSimulation() {
+        if (!wasmRun) return;
+        runLiveCheck();
+        var t0 = performance.now();
+        try {
+          var raw = wasmRun(codeEl.value, stdinEl.value || '');
+          var res = JSON.parse(raw);
+          var ms = Math.max(0, Math.round(performance.now() - t0));
+          appendConsoleBlock(res.stdout || '', res.stderr || '', res.exitCode, res.steps || 0, ms);
+        } catch (err) {
+          appendConsoleBlock('', 'Erreur Wasm : ' + err.message + '\n', 2, 0, 0);
+        }
+      }
+
+      function loadSample(key) {
+        var s = SAMPLES[key] || SAMPLES.factorielle;
+        codeEl.value = s.code;
+        stdinEl.value = s.stdin;
+        updateGutter();
+        runLiveCheck();
+      }
+
+      codeEl.addEventListener('input', function () {
+        updateGutter();
+        clearTimeout(checkTimer);
+        checkTimer = setTimeout(runLiveCheck, 220);
+      });
+
+      codeEl.addEventListener('scroll', function () {
+        gutterEl.scrollTop = codeEl.scrollTop;
+      });
+
+      codeEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          var start = codeEl.selectionStart;
+          var end = codeEl.selectionEnd;
+          codeEl.value = codeEl.value.slice(0, start) + '    ' + codeEl.value.slice(end);
+          codeEl.selectionStart = codeEl.selectionEnd = start + 4;
+          updateGutter();
+        } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          executeSimulation();
+        }
+      });
+
+      shellEl.querySelectorAll('.sim-sym').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var sym = btn.getAttribute('data-sym') || '';
+          var start = codeEl.selectionStart || 0;
+          var end = codeEl.selectionEnd || 0;
+          codeEl.value = codeEl.value.slice(0, start) + sym + codeEl.value.slice(end);
+          codeEl.focus();
+          codeEl.selectionStart = codeEl.selectionEnd = start + sym.length;
+          updateGutter();
+          clearTimeout(checkTimer);
+          checkTimer = setTimeout(runLiveCheck, 220);
+        });
+      });
+
+      selectEl.addEventListener('change', function () {
+        loadSample(selectEl.value);
+      });
+
+      runBtn.addEventListener('click', executeSimulation);
+      checkBtn.addEventListener('click', runLiveCheck);
+      clearBtn.addEventListener('click', function () {
+        hasConsoleOutput = false;
+        consoleEl.innerHTML = '<span class="sim-out-muted">Console effacée.</span>';
+        runMetaEl.textContent = 'Prêt';
+      });
+
+      loadSample('factorielle');
+
+      if (typeof window.createAlgoSim !== 'function') {
+        badgeEl.setAttribute('data-state', 'error');
+        badgeText.textContent = 'Wasm indisponible';
+        diagBar.className = 'sim-diagbar has-errors';
+        diagBar.textContent = window.location.protocol === 'file:'
+          ? 'Ouvrez via un serveur HTTP local (ex: python -m http.server -d docs 8080) pour charger WebAssembly.'
+          : 'Impossible de charger ./wasm/algo_sim.js.';
+        return;
+      }
+
+      window.createAlgoSim().then(function (Module) {
+        wasmRun = Module.cwrap('algo_web_run', 'string', ['string', 'string']);
+        wasmCheck = Module.cwrap('algo_web_check', 'string', ['string']);
+        badgeEl.setAttribute('data-state', 'ready');
+        badgeText.textContent = 'Prêt (C++ Frontend → Wasm)';
+        runBtn.disabled = false;
+        runLiveCheck();
+      }).catch(function (err) {
+        badgeEl.setAttribute('data-state', 'error');
+        badgeText.textContent = 'Erreur chargement Wasm';
+        diagBar.className = 'sim-diagbar has-errors';
+        diagBar.textContent = window.location.protocol === 'file:'
+          ? 'Ouvrez la documentation via HTTP (python -m http.server -d docs 8080) : les navigateurs bloquent WebAssembly sur file://.'
+          : ('Échec du chargement WebAssembly : ' + err.message);
       });
     })();
   </script>

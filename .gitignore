@@ -1,7 +1,15 @@
 build/
+node_modules/
+dist/
+ide/src-tauri/target/
+ide/src-tauri/binaries/*.exe
+ide/src-tauri/binaries/*.a
+ide/src-tauri/binaries/algo-*
+ide/src-tauri/binaries/algoc-*
 *.o
 *.ll
 *.exe
+!docs/downloads/*.exe
 *.vsix
 *.pdf
 tests/

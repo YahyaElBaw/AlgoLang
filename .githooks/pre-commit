@@ -19,3 +19,8 @@ else
 fi
 
 git add VERSION editor/vscode-algo/package.json docs/index.html README.md
+for extra in ide/package.json ide/src-tauri/tauri.conf.json ide/src-tauri/Cargo.toml; do
+    if [ -f "$extra" ]; then
+        git add "$extra"
+    fi
+done

@@ -56,4 +56,16 @@ Update-RegexFile (Join-Path $Root "README.md") @(
     @{ Pattern = 'algolang-\d+\.\d+\.\d+\.vsix'; Value = "algolang-$new.vsix" }
 )
 
+Update-RegexFile (Join-Path $Root "ide\package.json") @(
+    @{ Pattern = '"version"\s*:\s*"\d+\.\d+\.\d+"'; Value = "`"version`": `"$new`"" }
+)
+
+Update-RegexFile (Join-Path $Root "ide\src-tauri\tauri.conf.json") @(
+    @{ Pattern = '"version"\s*:\s*"\d+\.\d+\.\d+"'; Value = "`"version`": `"$new`"" }
+)
+
+Update-RegexFile (Join-Path $Root "ide\src-tauri\Cargo.toml") @(
+    @{ Pattern = '(?m)^version\s*=\s*"\d+\.\d+\.\d+"'; Value = "version = `"$new`"" }
+)
+
 Write-Output $new

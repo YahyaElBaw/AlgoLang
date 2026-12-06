@@ -100,9 +100,10 @@ Token Lexer::word() {
             break;
         }
     }
-    if (raw == "\xC3\xA0" || raw == "\xC3\x80") { t.kind = Tok::KwA; return t; } // "à"
+    if (raw == "\xC3\xA0" || raw == "\xC3\x80") { t.kind = Tok::KwA; t.endLoc = {line, col}; return t; } // "à"
     auto kw = kKeywords.find(t.text);
     if (kw != kKeywords.end()) t.kind = kw->second;
+    t.endLoc = {line, col};
     return t;
 }
 
@@ -126,6 +127,7 @@ Token Lexer::number() {
     }
     if (t.kind == Tok::IntLit) t.ival = std::strtoll(t.text.c_str(), nullptr, 10);
     else t.rval = std::strtod(t.text.c_str(), nullptr);
+    t.endLoc = {line, col};
     return t;
 }
 
@@ -154,6 +156,7 @@ Token Lexer::string() {
         }
     }
     advance(); // closing "
+    t.endLoc = {line, col};
     return t;
 }
 
@@ -175,6 +178,7 @@ Token Lexer::character() {
     }
     if (cur() != '\'') fatal(t.loc, "caractère mal formé (attendu : 'x')");
     advance();
+    t.endLoc = {line, col};
     return t;
 }
 
@@ -184,9 +188,13 @@ std::vector<Token> Lexer::run() {
     for (;;) {
         skipSpaceAndComments();
         Loc loc{line, col};
-        auto sym = [&](Tok k, size_t len) { out.push_back({k, src.substr(i, len), loc}); advance(len); };
+        auto sym = [&](Tok k, size_t len) {
+            std::string txt = src.substr(i, len);
+            advance(len);
+            out.push_back({k, std::move(txt), loc, 0, 0.0, {line, col}});
+        };
         unsigned char c = cur();
-        if (!c) { out.push_back({Tok::Eof, "", loc}); break; }
+        if (!c) { out.push_back({Tok::Eof, "", loc, 0, 0.0, loc}); break; }
         if (isWordStart()) out.push_back(word());
         else if (std::isdigit(c)) out.push_back(number());
         else if (c == '"') out.push_back(string());
@@ -234,6 +242,7 @@ std::vector<Token> mergeKeywords(std::vector<Token> in) {
         if (isWord(t, "tant") && k + 1 < in.size() && isWord(in[k + 1], "que") &&
             sameLine(t, in[k + 1])) {
             t.kind = Tok::KwTantQue;
+            t.endLoc = in[k + 1].endLoc;
             ++k;
         }
         if (!out.empty() && sameLine(out.back(), t)) {
@@ -250,7 +259,7 @@ std::vector<Token> mergeKeywords(std::vector<Token> in) {
                     default: break;
                 }
             }
-            if (merged != Tok::Eof) { prev.kind = merged; continue; }
+            if (merged != Tok::Eof) { prev.kind = merged; prev.endLoc = t.endLoc; continue; }
         }
         out.push_back(t);
     }

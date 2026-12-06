@@ -27,11 +27,11 @@ Compiler and runner for the French *algorithmique* language (`Algorithme ... Dé
    ```sh
    pacman -S mingw-w64-ucrt-x86_64-llvm mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja diffutils grep
    ```
-2. Run this single **PowerShell** command from anywhere to clone AlgoLang and install **everything globally** (`algo`/`algoc` on User `PATH`, `.algo` Windows Explorer association & `algo.ico` file icon, and the IDE extension in VS Code / Antigravity IDE / Cursor):
+2. Run this single **PowerShell** command from anywhere to clone AlgoLang and install **everything globally** (`algo`/`algoc` on User `PATH`, default `.algo` projects folder, `.algo` Windows Explorer association & `algo.ico` file icon, and the IDE extension in VS Code / Antigravity IDE / Cursor):
    ```powershell
    git clone https://github.com/YahyaElBaw/AlgoLang.git "$env:LOCALAPPDATA\AlgoLang" ; powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\AlgoLang\scripts\install.ps1"
    ```
-   *(Or from inside an existing clone: `powershell -ExecutionPolicy Bypass -File scripts\install.ps1`. Add `-MinimalIconTheme` to also switch your IDE File Icon Theme to Minimal so the custom `AL` SVG shows in Explorer/tabs.)*
+   *(From an existing clone: `powershell -ExecutionPolicy Bypass -File scripts\install.ps1`. Add `-WithStudio` to also build & install **AlgoLang Studio** (`ide/`) with a Start Menu shortcut, `-ProjectsDir "D:\MesAlgos"` to pre-set your `.algo` root folder, or `-MinimalIconTheme` for the custom `AL` SVG inside VS Code/Antigravity.)*
 
 ### Linux (Ubuntu / Debian)
 ```sh
@@ -93,5 +93,5 @@ Or package & install manually from `editor/vscode-algo/`:
 ```sh
 cd editor/vscode-algo
 vsce package
-code --install-extension algolang-1.1.3.vsix
+code --install-extension algolang-1.1.4.vsix
 ```

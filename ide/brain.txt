@@ -1,0 +1,509 @@
+################################################################################
+#  BRAIN.TXT : AlgoLang IDE project context
+#  Read this whole file before writing any code. It is the single source of
+#  truth for the language, the existing compiler and the IDE to build.
+################################################################################
+
+================================================================================
+0. HOW TO USE THIS FILE
+================================================================================
+- Sections 1-5 describe what ALREADY EXISTS (language + compiler). Do not
+  change the language. Do not re-implement the language anywhere else.
+- Sections 6-12 describe what TO BUILD (language server + IDE).
+- Section 13 lists the milestones in order, each with acceptance criteria.
+- Section 14 lists hard rules. Section 15 lists known open items.
+- When this file and your assumptions disagree, this file wins. When this file
+  and the compiler's source code disagree, the source code wins: report it.
+
+================================================================================
+1. PROJECT IDENTITY
+================================================================================
+Name ............ AlgoLang (short: Algo). Source files use the extension .algo
+What it is ...... A compiled programming language whose syntax is the French
+                  "algorithmique" pseudocode taught in first-year CS courses
+                  (Algorithme ... Début ... Fin). Students write on paper and
+                  run the same text as a real native program.
+Compiler ........ "algo", C++17, built on LLVM 18+. Produces native executables.
+Audience ........ French-speaking students and teachers (Tunisia, France,
+                  Maghreb, francophone Africa). Beginners.
+UI language ..... French for everything the user sees (menus, messages,
+                  tooltips). English for code identifiers and code comments.
+Brand ........... Navy #1E3A8A, amber #F59E0B, dark #0F172A, white.
+                  Font: Poppins (Bold for "Algo", Regular for "Lang").
+                  Logo: "AL" monogram, the A and L fused, amber triangle tip on
+                  the A. Assets exist as SVG/PNG/ICO in AlgoLang-brand/
+                  (svg/mark.svg, svg/app-icon.svg, svg/file-icon-algo.svg,
+                  favicon/favicon.ico, png/app-icon-{16..1024}.png ...).
+
+================================================================================
+2. THE LANGUAGE (exact, current)
+================================================================================
+2.1 Lexical rules
+- UTF-8 source. Accented Latin-1 letters allowed in identifiers.
+- Keywords AND identifiers ignore case and accents:
+  "Écrire" = "ecrire" = "ECRIRE";  "élève" = "eleve".
+  Consequence: a constant N and a variable n are the SAME name (error).
+- Each keyword has ONE spelling. Synonyms such as Afficher, Saisir, Retourne,
+  Renvoyer, Variables, Constante are NOT keywords (they are plain names).
+- Two-word forms are merged when on the same line:
+  "Fin Si"->FinSi, "Sinon Si"->SinonSi, "Tant que"->TantQue,
+  "Fin Pour", "Fin TantQue", "Fin Fonction", "Fin Procédure".
+- Comments: // to end of line, and /* block */.
+- Literals: 42, 3.14, 1.5e3, "chaîne" (escapes \n \t \\ \" \0), 'c' (one ASCII
+  character), Vrai, Faux.
+- Line breaks separate statements. ";" is optional and ignored.
+- Symbols:
+    assignment      ←   (also <-  and :=)
+    not equal       ≠   (also <>  and !=)
+    less/equal      ≤   (also <=)      greater/equal  ≥  (also >=)
+    = < > + - * /   ( ) [ ] , : ..
+  Note: "a<-1" is an assignment. Write "a < -1" with spaces.
+
+2.2 Keywords (single spelling, case/accent-insensitive)
+  Algorithme  Const  Var  Début  Fin
+  Entier  Réel  Booléen  Caractère  Chaîne  Tableau  de
+  Si  Alors  SinonSi  Sinon  FinSi
+  TantQue  Faire  FinTantQue
+  Pour  de  a (or à)  Pas  Faire  FinPour
+  Répéter  Jusqu'à   (also written jusqu'a, jusqu’à)
+  Fonction  FinFonction   Procédure  FinProcédure   Retourner
+  Lire  Ecrire
+  et  ou  non  div  mod  Vrai  Faux
+  Built-in function: long(ch)
+  Note: "a" is a normal variable name everywhere except right after the start
+  value of a Pour loop, where it means "to".
+
+2.3 Program structure
+  Algorithme Nom
+  { Const block | Var block | Fonction | Procédure }     (any order)
+  Début
+      statements
+  Fin
+
+  Const  NB = 10
+         PI = 3.14159
+         MSG = "Bonjour"
+  Var    i, j : Entier
+         t : Tableau[1..NB] de Réel
+         m : Tableau[1..3, 1..4] de Entier      (= Tableau[1..3] de Tableau[1..4])
+
+  Fonction nom(a, b : Entier; Var c : Réel) : Entier
+  Var x : Entier
+  Début
+      ...
+      Retourner a + b
+  FinFonction                    (or Fin)
+
+  Procédure nom(Var t : Tableau[1..NB] de Entier)
+  Début
+      ...
+  FinProcédure                   (or Fin; parentheses optional with no params)
+
+2.4 Statements
+  x ← expression
+  t[i] ← expression        m[i, j] ← ...  (same as m[i][j])
+  nomProcedure(arg1, arg2)
+  Ecrire(expr1, expr2, ...)   prints all args with no separator, then a newline
+  Lire(var1, var2, ...)
+  Retourner expression        (in a Fonction)   Retourner   (in a Procédure)
+
+  Si condition Alors
+      ...
+  SinonSi condition Alors
+      ...
+  Sinon
+      ...
+  FinSi
+
+  Loops (exactly three; "faire" is REQUIRED in Pour and TantQue):
+    pour index de start a end faire
+        traitement
+    FinPour
+        optional step before faire:   pour i de 10 a 1 pas -1 faire
+
+    repeter
+        traitement
+    jusqu'a condition                 (stops when condition is Vrai)
+
+    tantque condition faire
+        traitement
+    FinTantque
+
+2.5 Types
+  Entier     64-bit signed integer          default 0
+  Réel       IEEE double                    default 0.0
+  Booléen    Vrai / Faux                    default Faux
+  Caractère  one byte (ASCII)               default '\0'
+  Chaîne     immutable text                 default ""
+  Tableau[lo..hi] de T   fixed size, any integer bounds (negative allowed),
+             bounds = integer literals or integer constants, all cells zeroed.
+
+2.6 Operators, highest precedence first
+  1  t[i]  f(x)                 left
+  2  unary -  +                 right
+  3  *  /  div  mod             left
+  4  +  -                       left
+  5  =  ≠  <  ≤  >  ≥           NOT associative (a < b < c is an error)
+  6  non                        right
+  7  et                         left
+  8  ou                         left
+  et/ou bind LOOSER than comparisons: "a < b et c < d" needs no parentheses.
+
+2.7 Semantics
+- Scopes: constants and subprograms are global. Main-algorithm variables are
+  visible only in the main algorithm. A subprogram sees its parameters, its own
+  Var block and the constants.
+- Subprograms may be called before they are defined; mutual recursion is OK.
+- Implicit conversion: only Entier -> Réel. "/" always gives Réel.
+  div/mod take and give Entier (truncation; mod sign follows the dividend).
+  Chaîne + Chaîne concatenates. Chaînes compare with = ≠ < ≤ > ≥.
+- Conditions (Si, TantQue, jusqu'a) must be Booléen.
+- et/ou short-circuit.
+- Pour: counter must be an Entier variable; start, end and pas are evaluated
+  once; pas ≥ 0 loops while i ≤ end, pas < 0 while i ≥ end; after the loop the
+  counter is end+1 (for pas 1). A loop with start > end runs zero times.
+- Parameters by value, except Var parameters and arrays (by reference; need a
+  variable of exactly the parameter's type).
+- Whole-array assignment (t ← u) is not allowed.
+- Lire: whitespace-separated values; a Chaîne reads the rest of the line;
+  Réel accepts the French decimal comma (3,14); Booléen accepts vrai/faux/1/0.
+- long(ch): number of characters (not bytes): long("élève") = 5.
+  A program may define its own Fonction long, which replaces the built-in.
+
+2.8 Example
+  Algorithme Factorielle
+  Fonction fact(n : Entier) : Entier
+  Var r, i : Entier
+  Début
+      r ← 1
+      pour i de 2 a n faire
+          r ← r * i
+      FinPour
+      Retourner r
+  FinFonction
+  Var n : Entier
+  Début
+      Ecrire("Donnez n : ")
+      Lire(n)
+      Ecrire(n, "! = ", fact(n))
+  Fin
+
+================================================================================
+3. ERROR MESSAGES (the IDE must parse these)
+================================================================================
+Compile errors go to stderr, one per line, exact format:
+    <file>:<line>:<column>: erreur : <message in French>
+  - line and column are 1-based; column counts characters (code points).
+  - Lexer and Parser stop at the FIRST error. Sema reports ALL its errors.
+  Examples:
+    prog.algo:4:5: erreur : variable « y » non déclarée
+    prog.algo:5:5: erreur : impossible d'affecter un Réel à une variable Entier
+    prog.algo:6:8: erreur : la condition du « Si » doit être un Booléen (trouvé : Entier)
+    prog.algo:5:9: erreur : « Alors » attendu après la condition
+    prog.algo:4:21: erreur : « Faire » attendu après les bornes du « Pour »
+    prog.algo:6:1: erreur : « FinPour » attendu pour fermer le « Pour »
+    prog.algo:5:5: erreur : fonction ou procédure « afficher » inconnue
+    prog.algo:3:5: erreur : « n » est déjà une constante
+Run-time errors (stderr, program stops):
+    erreur d'exécution (ligne 6) : indice 4 hors des bornes [1..3]      exit 2
+    erreur d'exécution (ligne 5) : division par zéro                      exit 2
+    erreur d'exécution : la fonction « f » (ligne 2) s'est terminée sans « Retourner »   exit 2
+    erreur d'exécution : saisie invalide (un Entier attendu)              exit 1
+    algo : le programme s'est arrêté anormalement (...)                   exit 3
+           (printed by "algo run" when the program is killed by the OS,
+            e.g. stack overflow; see section 15)
+
+================================================================================
+4. THE COMPILER "algo" (exists)
+================================================================================
+4.1 Command line
+  algo run   file.algo [-O0|-O1|-O2|-O3]
+        compile to a temporary executable, run it attached to the current
+        terminal (stdin/stdout/stderr shared), delete it, return its exit code.
+  algo build file.algo [-o out] [-O0..-O3] [-c] [--emit-llvm]
+        -c : object file only;  --emit-llvm : textual IR (-o - for stdout)
+  algo file.algo        same as "algo build file.algo"
+  Default optimization: -O2.
+  Exit codes: 0 ok | 1 compile error, bad usage or invalid input |
+              2 run-time error | 3 program killed by the OS (algo run only)
+
+4.2 Source layout (repository root)
+  CMakeLists.txt          builds "algo" (compiler) and "algort" (runtime lib)
+  src/Diag.h/.cpp         Loc{line,col}; error() prints and counts;
+                          fatal() prints and calls exit(1)   <-- see 7.2
+  src/AST.h/.cpp          Type, Expr*, Stmt*, VarDecl, ConstDecl, Subprogram,
+                          Program. Every node has Loc loc.
+  src/Lexer.h/.cpp        lex(source) -> vector<Token>; keyword folding,
+                          two-word merge. Token{kind, text, loc, ival, rval}
+  src/Parser.h/.cpp       recursive descent -> Program
+  src/Sema.h/.cpp         name resolution, types, IntToReal insertion
+  src/CodeGen.h/.cpp      AST -> LLVM IR (IRBuilder)
+  src/main.cpp            driver: run/build, optimize, emit object, link with cc
+  runtime/algo_rt.c       Lire/Ecrire, strings, run-time errors (libalgort.a)
+  tests/ok/*.algo (+ .out, .in)   tests/errors/*.algo (+ .err)
+  tests/run_tests.sh      suite runner        tests/test_app.sh   full app test
+  examples/               factorielle.algo, test_complet.algo (90 self-checks)
+  docs/                   static documentation site (GitHub Pages)
+  Build:  cmake -S . -B build && cmake --build build -j
+  Install: cmake --install build --prefix <dir>  -> <dir>/bin/algo,
+           <dir>/lib/libalgort.a (algo finds the runtime next to itself,
+           then in ../lib, then at the build-tree path).
+  Needs at run time: a C compiler driver "cc" on PATH (used as the linker).
+
+4.3 Useful facts for the IDE
+- AST nodes carry Loc (line, col) -> hover, go-to-definition, outline.
+- VarRef.decl / Call.callee point to declarations after Sema -> references,
+  rename, go-to-definition.
+- Expr.type is filled by Sema -> hover shows the type.
+- Type::str() returns the French type name ("Tableau[1..10] de Réel").
+
+================================================================================
+5. WHAT THE IDE IS
+================================================================================
+Working name: "AlgoLang Studio". A desktop, all-in-one IDE for AlgoLang:
+editor + compiler + run console + teaching tools, installable with one click on
+Windows, macOS and Linux, with the compiler bundled (no separate install).
+Target user: a beginner who has never used a terminal.
+
+================================================================================
+6. ARCHITECTURE
+================================================================================
+  ┌──────────────── AlgoLang Studio (Tauri 2 app) ─────────────────┐
+  │ Frontend: Vue 3 + TypeScript + Vite + Pinia                    │
+  │  ├─ Monaco editor ──(LSP, JSON-RPC)──► algo lsp   (sidecar)    │
+  │  ├─ Run console (xterm.js) ──(PTY)──► algo run    (sidecar)    │
+  │  ├─ Problems panel, Outline, Trace table, Flowchart            │
+  │  └─ AI assistant panel ──► LLM HTTP API (optional, key in settings)
+  │ Backend: Rust (Tauri commands): files, projects, PTY, LSP pipe  │
+  └────────────────────────────────────────────────────────────────┘
+- ONE source of truth for the language: the C++ compiler. The IDE never parses
+  AlgoLang itself (except TextMate/Monarch highlighting, which is lexical only).
+- The compiler binary "algo" is bundled as a Tauri sidecar
+  (bundle.externalBin, file names suffixed with the target triple) together
+  with libalgort.a. The Rust backend starts "algo lsp" once per window and
+  pipes stdio <-> frontend (Tauri events / channels).
+- Programs are run with a pseudo-terminal (Rust crate portable-pty) so that
+  Lire works interactively; xterm.js renders it.
+
+================================================================================
+7. LANGUAGE SERVER: "algo lsp" (to add to the C++ compiler)
+================================================================================
+7.1 Protocol
+- New subcommand: "algo lsp". LSP 3.17 over stdio, JSON-RPC with
+  "Content-Length: N\r\n\r\n" framing. JSON: nlohmann/json (header-only,
+  add with CMake FetchContent). Single-threaded loop is fine.
+- New files: src/lsp/Server.h/.cpp (loop, dispatch), src/lsp/Analysis.h/.cpp
+  (run lex+parse+sema on a document, collect results). Keep main.cpp thin.
+- Full document sync (TextDocumentSyncKind.Full) is acceptable: files are small.
+- Re-analyse on didOpen/didChange (debounce ~200 ms in the client).
+
+7.2 Required refactor (do this first)
+- Today Lexer/Parser call fatal() -> exit(1) and Diag prints to stderr.
+  A server must never exit on a user error. Change Diag to collect
+  diagnostics into a vector (with a mode that still prints for the CLI), and
+  make fatal() throw a C++ exception (e.g. struct CompileError) caught by the
+  driver and by the LSP. The CLI behaviour and messages must stay identical
+  (tests/run_tests.sh and tests/test_app.sh must still pass).
+- Sema must tolerate a partial AST (only run when parsing succeeded at first;
+  later add parser error recovery: skip to the next statement keyword).
+- Add an end position to diagnostics where easy (token length), else
+  highlight to the end of the word at (line, col).
+
+7.3 Capabilities, in order of priority
+  P0 textDocument/publishDiagnostics   (French messages, severity Error)
+  P0 textDocument/completion           keywords, types, variables/params in
+                                       scope, constants, subprograms, long;
+                                       snippets: si, sinonsi, pour, tantque,
+                                       repeter, fonction, procedure, algorithme
+  P1 textDocument/hover                type of a variable/expression, signature
+                                       of a Fonction/Procédure, short French doc
+                                       for keywords
+  P1 textDocument/definition           variables, constants, subprograms
+  P1 textDocument/documentSymbol       outline: Algorithme, Const, Var,
+                                       Fonction, Procédure
+  P1 textDocument/signatureHelp        inside a call
+  P2 textDocument/references, rename
+  P2 textDocument/formatting           via "algo fmt" (section 8)
+  P2 textDocument/codeAction (quick fixes):
+       Afficher -> Ecrire, Saisir -> Lire, Retourne/Renvoyer -> Retourner,
+       missing "faire", missing FinSi/FinPour/FinTantQue, constant/variable
+       name clash, Entier variable receiving a Réel
+  P2 textDocument/semanticTokens       (optional; TextMate is enough at first)
+- Positions: LSP uses 0-based line and UTF-16 character offsets; the compiler
+  uses 1-based line and code-point columns. Convert carefully (accents and
+  arrows like ← are 1 UTF-16 unit; keep a helper and unit-test it).
+
+================================================================================
+8. OTHER NEW COMPILER COMMANDS (C++, same binary)
+================================================================================
+  algo fmt file.algo [--write]   pretty-print from the AST: 4-space indent,
+                                 canonical keywords (Si, Alors, FinSi, Pour,
+                                 FinPour, TantQue, FinTantQue, Répéter,
+                                 Jusqu'à, Ecrire, Lire, Retourner), "←".
+                                 Must keep comments (attach them to tokens).
+  algo ast file.algo --json      AST as JSON (for the flowchart view).
+  algo trace file.algo           run in trace mode: the program prints JSON
+                                 lines on a separate channel (stderr or fd 3):
+                                 {"line":12,"var":"i","value":"3"} after every
+                                 assignment / Lire, {"line":..,"event":"call"}.
+                                 Implemented in CodeGen by calling a runtime
+                                 function algo_trace_* after each store
+                                 (only when the trace flag is on).
+  algo check file.algo           parse + sema only, print diagnostics, exit 0/1
+                                 (fast path for CI and for the IDE fallback).
+
+================================================================================
+9. IDE FEATURES (by priority)
+================================================================================
+MVP (milestones 1-4)
+- Open/save files and folders; tabs; recent files; new file from template
+  (Algorithme Nom / Var / Début / Fin).
+- Monaco with AlgoLang highlighting (Monarch or TextMate grammar), bracket
+  pairs for Si/FinSi, Pour/FinPour, TantQue/FinTantQue, Répéter/Jusqu'à,
+  Fonction/FinFonction, Procédure/FinProcédure, Début/Fin (folding too).
+- Toolbar: ▶ Exécuter (F5), Compiler (Ctrl+B), Arrêter, Formater
+  (Shift+Alt+F), optimization level select.
+- Problems panel fed by LSP diagnostics; click -> jump to line/col.
+- Run console: xterm.js + PTY, interactive Lire, colored run-time errors,
+  exit code and run time shown ("Programme terminé (code 0) en 0,24 s").
+- Symbol keyboard bar / shortcuts: ← (Alt+←), ≠ ≤ ≥, à; also auto-replace
+  "<-" by "←" (setting).
+- Settings: theme (light/dark, brand colors), font size, auto-save,
+  auto-replace arrows, language FR (EN later).
+Teaching tools (milestone 5)
+- Tableau de trace: table, one column per variable, one row per step, from
+  "algo trace"; step slider; highlight the current line in the editor.
+- Organigramme: flowchart generated from "algo ast --json", rendered with
+  ELK.js (layout) + SVG; click a box -> jump to code.
+- Examples gallery (factorielle, tri à bulles, recherche dichotomique, pgcd,
+  nombres premiers...) and exercise mode (statement + expected output +
+  "Vérifier" button that runs hidden tests).
+AI assistant (milestone 6, optional, off by default)
+- Panel: "Expliquer cette erreur", "Expliquer ce code", "Générer un
+  algorithme à partir d'une description", "Traduire en Python/C".
+- Provider-agnostic HTTP client (OpenAI-compatible, Anthropic, or local
+  Ollama), API key stored with the OS keychain (tauri-plugin-stronghold or
+  keyring crate). Send brain.txt section 2 as system context so generated
+  code follows the exact syntax. Always validate generated code with
+  "algo check" before inserting; show diagnostics if it fails.
+Debugger (milestone 7, later)
+- Compiler: debug info with llvm::DIBuilder (-g). IDE: breakpoints and
+  step via DAP using lldb-dap. Until then, the trace table is the debugger.
+
+================================================================================
+10. TECH STACK (pin these)
+================================================================================
+Desktop ........ Tauri 2.x (Rust stable), plugins: shell (sidecar), fs,
+                 dialog, store, updater, window-state, opener
+Frontend ....... Vue 3 + TypeScript (strict) + Vite + Pinia + Vue Router
+Editor ......... monaco-editor + monaco-languageclient (TypeFox); keep the
+                 versions compatible as their docs require
+Terminal ....... xterm.js (+ fit addon) ; Rust: portable-pty
+Flowchart ...... elkjs + hand-made SVG components
+UI ............. hand-made components with CSS variables for the brand
+                 colors (no heavy UI kit needed); icons: lucide
+Compiler side .. C++17, LLVM 18+, CMake, nlohmann/json (FetchContent)
+Tests .......... C++: existing shell suites + a small LSP test client
+                 (Python or Node script sending JSON-RPC);
+                 Frontend: Vitest; E2E: Playwright (or WebdriverIO with
+                 tauri-driver)
+CI/CD .......... GitHub Actions matrix (windows-latest, macos-latest,
+                 ubuntu-latest): build algo with LLVM, run tests, build the
+                 Tauri bundles (msi/nsis, dmg, AppImage/deb), attach to a
+                 GitHub Release; Tauri updater manifest
+
+================================================================================
+11. REPOSITORY LAYOUT (target, monorepo)
+================================================================================
+  AlgoLang/
+  ├── compiler/            (move current root files here: src/, runtime/,
+  │                         tests/, CMakeLists.txt) + src/lsp/
+  ├── ide/                 Tauri app
+  │   ├── src/             Vue app (components/, stores/, lsp/, views/)
+  │   ├── src-tauri/       Rust (commands/, pty.rs, lsp_bridge.rs,
+  │   │                     binaries/algo-<target-triple>[.exe])
+  │   └── package.json
+  ├── grammars/            algo.tmLanguage.json, monarch.ts
+  ├── vscode-extension/    (optional) same grammar + LSP client
+  ├── docs/                website (GitHub Pages)
+  ├── brand/               logos and icons
+  └── .github/workflows/
+  If moving files is risky, keep the compiler at the root and add ide/
+  beside it; ask before restructuring.
+
+================================================================================
+12. UX DETAILS
+================================================================================
+- Layout: left sidebar (Explorateur, Exemples, Plan), center editor tabs,
+  bottom panel tabs (Console, Problèmes, Trace, Organigramme), right panel
+  (Assistant IA, hidden by default). Status bar: line:col, "AlgoLang",
+  compiler version, LSP status dot.
+- French wording: Fichier, Édition, Affichage, Exécuter, Aide; Nouveau,
+  Ouvrir, Enregistrer, Enregistrer sous; Exécuter (F5), Compiler,
+  Arrêter, Formater; "Aucune erreur", "1 erreur", "N erreurs".
+- First launch: open a welcome tab with a ready-to-run example and a
+  60-second tour.
+- Never show raw LLVM or linker output to beginners; show it in a
+  "Détails" expander.
+- Accessibility: keyboard reachable, visible focus, contrast AA in both themes.
+
+================================================================================
+13. MILESTONES (do in order; each ends with passing tests)
+================================================================================
+M1  Compiler refactor for embedding (7.2) + "algo check". Acceptance: CLI
+    output byte-identical on all tests; a unit test shows that analysing a
+    file with an error returns diagnostics instead of exiting.
+M2  "algo lsp" with diagnostics + completion + document symbols. Acceptance:
+    scripted JSON-RPC test opens a file with 3 errors and receives 3
+    diagnostics at the right positions; completion inside a Pour body lists
+    the in-scope variables.
+M3  IDE skeleton: Tauri + Vue + Monaco, open/save, tabs, AlgoLang highlighting,
+    LSP connected (diagnostics + completion visible), sidecar bundled.
+    Acceptance: on a clean machine, the installer runs and an example shows
+    errors live.
+M4  Run console (PTY + xterm.js), toolbar, Problems panel, settings, themes,
+    hover/definition/signature help. Acceptance: tests/ok programs run inside
+    the IDE with interactive input; run-time errors appear in red with line
+    links.
+M5  Teaching tools: algo trace + Trace table; algo ast --json + Organigramme;
+    examples gallery; algo fmt + Formater.
+M6  AI assistant (optional, off by default), with validation through
+    "algo check".
+M7  Debug info + DAP debugger; release pipeline with auto-update.
+
+================================================================================
+14. HARD RULES
+================================================================================
+1. Do not change the language syntax or semantics (section 2). If something
+   seems missing, list it in a "Propositions" note instead of adding it.
+2. Never re-implement parsing or type checking in TypeScript or Rust: ask
+   the compiler (LSP or a subcommand).
+3. Keep all existing tests green: compiler/tests/run_tests.sh and
+   compiler/tests/test_app.sh. Add tests for every new command.
+4. All user-facing text in French; keep compiler messages exactly as they
+   are (the IDE and tests match on them).
+5. No network access from the IDE except the optional AI panel and the
+   updater; no telemetry.
+6. Small, reviewable steps: after each milestone, summarize what changed,
+   how to run it, and what is left.
+7. Ask before: restructuring folders, adding a dependency over ~1 MB,
+   changing a CLI flag or an error message.
+
+================================================================================
+15. KNOWN OPEN ITEMS (verify first)
+================================================================================
+- These three compiler fixes were written but NOT yet built and tested.
+  Build the compiler and run both suites before anything else:
+    a) Parser: a missing FinPour/FinSi/FinTantQue now reports
+       « FinPour » attendu pour fermer le « Pour » (parseBlock stops at any
+       closing keyword).
+    b) CodeGen: arrays of the main algorithm are static globals (fixes the
+       stack overflow with Tableau[1..2000000] de Entier).
+    c) main.cpp: "algo run" prints « le programme s'est arrêté anormalement »
+       and exits 3 when the program is killed by a signal.
+  tests/test_app.sh may still contain an over-strict check for
+  "define i32 @main" in --emit-llvm output (at -O2 LLVM writes
+  "define noundef i32 @main()"); the intended check is "i32 @main()".
+- Large arrays declared inside a Fonction/Procédure are still on the stack.
+- Strings are never freed (accepted for now).
+- No parser error recovery yet: only the first syntax error is reported.
