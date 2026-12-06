@@ -690,16 +690,23 @@
     .btn-primary {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      height: 40px;
-      padding: 0 18px;
+      min-height: 40px;
+      padding: 8px 18px;
       border-radius: 8px;
       background: var(--cobalt);
       color: #FFFFFF;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      white-space: nowrap;
       border: 1px solid transparent;
       transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary svg,
+    .btn-secondary svg {
+      flex-shrink: 0;
     }
     [data-theme="dark"] .btn-primary {
       color: #0B1120;
@@ -713,14 +720,17 @@
     .btn-secondary {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      height: 40px;
-      padding: 0 16px;
+      min-height: 40px;
+      padding: 8px 16px;
       border-radius: 8px;
       background: var(--surface);
       color: var(--ink);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      line-height: 1.25;
+      white-space: nowrap;
       border: 1px solid var(--border-strong);
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -1791,22 +1801,28 @@
     .studio-download-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+      gap: 16px;
       margin: 16px 0 20px;
     }
     .studio-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px 18px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .studio-card:hover {
+      border-color: var(--cobalt-border);
+      box-shadow: var(--shadow-md);
     }
     .studio-card-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -1820,7 +1836,7 @@
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--cobalt-soft);
       color: var(--cobalt);
@@ -1831,13 +1847,17 @@
       margin: 0;
       font-size: 0.88rem;
       color: var(--ink-secondary);
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .studio-card-actions {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
-      align-items: center;
+      padding-top: 2px;
+    }
+    .studio-card-actions .btn-primary,
+    .studio-card-actions .btn-secondary {
+      width: 100%;
     }
     @media (max-width: 720px) {
       .studio-download-grid {
@@ -2123,9 +2143,9 @@
           <span class="brand-wordmark">AlgoLang</span>
         </a>
 
-        <span class="version-pill" title="AlgoLang v1.1.5">
+        <span class="version-pill" title="AlgoLang v1.1.6">
           <span class="dot" aria-hidden="true"></span>
-          v1.1.5
+          v1.1.6
         </span>
       </div>
 
@@ -2344,7 +2364,7 @@ Fin</code></pre>
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
                       </svg>
-                      Download AlgoLang Studio Setup (.exe)
+                      Download Setup (.exe)
                     </a>
                   </div>
                 </div>
@@ -2404,7 +2424,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconThe
                 </div>
                 <pre><code data-lang="sh">cd editor/vscode-algo
 vsce package
-code --install-extension algolang-1.1.5.vsix</code></pre>
+code --install-extension algolang-1.1.6.vsix</code></pre>
               </div>
               <p style="margin-bottom:0;font-size:0.9rem;">
                 See <a href="#ide-extension">AlgoLang Studio &amp; IDE</a> below for shortcuts (<code>Ctrl+Shift+R</code> Run, <code>Ctrl+Shift+B</code> Build), CodeLens actions, and icon theme details.
@@ -2627,7 +2647,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-studio-installer.ps1</cod
 
           <h3>VS Code &amp; Antigravity Extension</h3>
           <p>
-            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.1.5.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
+            The official extension lives in <code>editor/vscode-algo/</code> (packaged as <code>algolang-1.1.6.vsix</code>) and activates automatically whenever you open a <code>.algo</code> file. It resolves <code>algo</code> from the workspace <code>build/</code> directory, ancestor folders, system <code>PATH</code>, or the <code>algo.executablePath</code> setting.
           </p>
 
           <div class="ide-frame" aria-label="Preview of AlgoLang IDE extension interface">
@@ -2691,7 +2711,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install-ide.ps1 -MinimalIconThe
             </div>
             <pre><code data-lang="sh">cd editor/vscode-algo
 vsce package
-code --install-extension algolang-1.1.5.vsix</code></pre>
+code --install-extension algolang-1.1.6.vsix</code></pre>
           </div>
         </section>
 
