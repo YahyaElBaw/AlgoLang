@@ -93,5 +93,5 @@ Or package & install manually from `editor/vscode-algo/`:
 ```sh
 cd editor/vscode-algo
 vsce package
-code --install-extension algolang-1.1.13.vsix
+code --install-extension algolang-1.1.14.vsix
 ```
