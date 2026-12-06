@@ -158,6 +158,20 @@ void CodeGen::genStmt(const Stmt& s) {
         case StmtKind::Assign: {
             auto& a = static_cast<const Assign&>(s);
             Value* v = genExpr(*a.value);
+            if (a.target->kind == ExprKind::Index) {
+                const auto& ix = static_cast<const Index&>(*a.target);
+                if (ix.base->type && ix.base->type->is(TypeKind::String)) {
+                    Value* strSlot = genAddr(*ix.base);
+                    Value* oldStr = b.CreateLoad(b.getPtrTy(), strSlot);
+                    Value* idx = genExpr(*ix.index);
+                    Value* updated = b.CreateCall(
+                        runtime("algo_str_set", b.getPtrTy(),
+                                {b.getPtrTy(), b.getInt64Ty(), b.getInt32Ty(), b.getInt32Ty()}),
+                        {oldStr, idx, b.CreateZExt(v, b.getInt32Ty()), b.getInt32(a.loc.line)});
+                    b.CreateStore(updated, strSlot);
+                    return;
+                }
+            }
             b.CreateStore(v, genAddr(*a.target));
             return;
         }
@@ -280,6 +294,21 @@ void CodeGen::genWrite(const Write& s) {
 
 void CodeGen::genRead(const Read& s) {
     for (auto& t : s.targets) {
+        if (t->kind == ExprKind::Index) {
+            const auto& ix = static_cast<const Index&>(*t);
+            if (ix.base->type && ix.base->type->is(TypeKind::String)) {
+                Value* strSlot = genAddr(*ix.base);
+                Value* oldStr = b.CreateLoad(b.getPtrTy(), strSlot);
+                Value* idx = genExpr(*ix.index);
+                Value* ch32 = b.CreateCall(runtime("algo_read_char", b.getInt32Ty(), {}));
+                Value* updated = b.CreateCall(
+                    runtime("algo_str_set", b.getPtrTy(),
+                            {b.getPtrTy(), b.getInt64Ty(), b.getInt32Ty(), b.getInt32Ty()}),
+                    {oldStr, idx, ch32, b.getInt32(t->loc.line)});
+                b.CreateStore(updated, strSlot);
+                continue;
+            }
+        }
         Value* dst = genAddr(*t);
         Value* v = nullptr;
         switch (t->type->kind) {
@@ -342,8 +371,18 @@ Value* CodeGen::genExpr(const Expr& e) {
             if (v.constant) return genExpr(*v.constant); // constants are inlined
             return b.CreateLoad(llvmType(*e.type), genAddr(e), v.name);
         }
-        case ExprKind::Index:
+        case ExprKind::Index: {
+            const auto& ix = static_cast<const Index&>(e);
+            if (ix.base->type && ix.base->type->is(TypeKind::String)) {
+                Value* s = genExpr(*ix.base);
+                Value* idx = genExpr(*ix.index);
+                Value* ch32 = b.CreateCall(
+                    runtime("algo_str_get", b.getInt32Ty(), {b.getPtrTy(), b.getInt64Ty(), b.getInt32Ty()}),
+                    {s, idx, b.getInt32(e.loc.line)});
+                return b.CreateTrunc(ch32, b.getInt8Ty());
+            }
             return b.CreateLoad(llvmType(*e.type), genAddr(e));
+        }
         case ExprKind::Unary: {
             auto& u = static_cast<const Unary&>(e);
             Value* v = genExpr(*u.operand);

@@ -2474,7 +2474,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio</code><
               <div class="callout callout--amber" style="margin-bottom:0;">
                 <div class="callout-title">Windows SmartScreen Notice &amp; Integrity Verification</div>
                 <p style="margin:6px 0 0;font-size:0.88rem;">
-                  Because <code>AlgoLang-Studio-Setup.exe</code> is an unsigned open-source release (no paid EV/OV Authenticode certificate yet), Windows SmartScreen may show <em>&ldquo;Windows protected your PC&rdquo;</em> on first launch. To install safely: verify the file's SHA-256 matches <code id="setupSha256">5F07CB8369934E49FF2F6A4C91014656E484BBBF089488A9E48114961920DAF9</code> (<code>Get-FileHash AlgoLang-Studio-Setup.exe</code>), click <strong>More info</strong> &rarr; <strong>Run anyway</strong>, or build directly from source above with <code>scripts\install.ps1 -WithStudio</code>.
+                  Because <code>AlgoLang-Studio-Setup.exe</code> is an unsigned open-source release (no paid EV/OV Authenticode certificate yet), Windows SmartScreen may show <em>&ldquo;Windows protected your PC&rdquo;</em> on first launch. To install safely: verify the file's SHA-256 matches <code id="setupSha256">FA00119CC1D3A7E743D8BD67ABCE7CB9335F074FF640D5F144AA4F881CBB596C</code> (<code>Get-FileHash AlgoLang-Studio-Setup.exe</code>), click <strong>More info</strong> &rarr; <strong>Run anyway</strong>, or build directly from source above with <code>scripts\install.ps1 -WithStudio</code>.
                 </p>
               </div>
             </div>
@@ -2843,6 +2843,7 @@ algo ir examples/max.algo -O0 -o max_O0.ll</code></pre>
           </p>
           <ul>
             <li><strong>Constant declarations</strong>: <code>Const N = 10</code> or <code>TITRE = "Tri"</code> support literal values (integer, negative integer, real, string, char, boolean). Prior integer constants can define array bounds.</li>
+            <li><strong>String indexing (<code>ch[i]</code>)</strong>: Strings are 1-based indexed (<code>1..long(ch)</code>) and return/modify a <code>Caractère</code> (e.g. <code>Pour i de 1 à long(ch) Faire Écrire(ch[i]) FinPour</code>), trapping on out-of-range access.</li>
             <li><strong>Bounds checking</strong>: Every array access computes <code>offset = index - lo</code> and performs a single unsigned check <code>offset &lt; (hi - lo + 1)</code>, trapping via <code>algo_error_bounds</code> on any out-of-range index.</li>
             <li><strong>Whole-array rules</strong>: Arrays are always passed by reference to subprograms, and whole-array assignment (<code>t1 ← t2</code>) is forbidden; copy element-by-element instead.</li>
           </ul>

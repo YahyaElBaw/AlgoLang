@@ -9,7 +9,10 @@ static bool isError(const TypePtr& t) { return !t || t->is(TypeKind::Error); }
 
 bool Sema::isLValue(const Expr& e) {
     if (e.kind == ExprKind::VarRef) return static_cast<const VarRef&>(e).decl != nullptr;
-    if (e.kind == ExprKind::Index) return isLValue(*static_cast<const Index&>(e).base);
+    if (e.kind == ExprKind::Index) {
+        const auto& ix = static_cast<const Index&>(e);
+        return isLValue(*ix.base);
+    }
     return false;
 }
 
@@ -210,10 +213,11 @@ TypePtr Sema::checkExpr(ExprPtr& e) {
             TypePtr it = checkExpr(ix.index);
             t = T(TypeKind::Error);
             if (!isError(it) && !it->is(TypeKind::Integer))
-                error(ix.index->loc, "un indice de tableau doit être un Entier");
+                error(ix.index->loc, "un indice doit être un Entier");
             if (isError(bt)) break;
-            if (!bt->is(TypeKind::Array)) error(ix.loc, "seul un tableau peut être indicé");
-            else t = bt->elem;
+            if (bt->is(TypeKind::Array)) t = bt->elem;
+            else if (bt->is(TypeKind::String)) t = T(TypeKind::Char);
+            else error(ix.loc, "seul un tableau ou une Chaîne peut être indicé");
             break;
         }
         case ExprKind::Unary: {
@@ -495,8 +499,12 @@ TypePtr Sema::checkCall(Call& c) {
         if (isError(at)) continue;
         std::string where = "argument " + std::to_string(k + 1) + " de « " + c.name + " »";
         if (p.byRef || p.type->is(TypeKind::Array)) {
-            // passed by address: needs a variable of exactly the parameter's type
+            // passed by address: needs a variable (or array element) of the parameter's exact type
             if (!isLValue(*c.args[k])) error(c.args[k]->loc, where + " : une variable est attendue");
+            else if (c.args[k]->kind == ExprKind::Index &&
+                     static_cast<const Index&>(*c.args[k]).base->type &&
+                     static_cast<const Index&>(*c.args[k]).base->type->is(TypeKind::String))
+                error(c.args[k]->loc, where + " : un caractère d'une Chaîne ne peut pas être passé par référence (Var)");
             else if (!sameType(*p.type, *at))
                 error(c.args[k]->loc, where + " : " + p.type->str() + " attendu, " + at->str() + " donné");
         } else if (!assignable(*p.type, *at)) {

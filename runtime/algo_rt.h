@@ -44,6 +44,8 @@ char* algo_upper_str(const char* s);
 char* algo_lower_str(const char* s);
 int64_t algo_str_pos(const char* sub, const char* s);
 char* algo_str_sub(const char* s, int64_t start1, int64_t count);
+int32_t algo_str_get(const char* s, int64_t idx1, int32_t line);
+char* algo_str_set(const char* s, int64_t idx1, int32_t c, int32_t line);
 char* algo_int_to_str(int64_t v);
 char* algo_real_to_str(double v);
 int32_t algo_is_num(const char* s);

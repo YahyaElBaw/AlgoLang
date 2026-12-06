@@ -91,6 +91,15 @@ export function formatDurationSeconds(ms: number): string {
   return (ms / 1000).toFixed(2).replace(".", ",");
 }
 
+function stripTerminalSequences(raw: string): string {
+  return raw
+    .replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, "")
+    .replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "")
+    .replace(/\x1b[@-Z\\-_]/g, "")
+    .replace(/[\x00-\x08\x0b-\x1f]/g, "")
+    .trim();
+}
+
 export function parseRuntimeErrorLinks(
   text: string,
   fallbackUri: string
@@ -98,7 +107,7 @@ export function parseRuntimeErrorLinks(
   const links: RuntimeErrorLink[] = [];
   const seen = new Set<string>();
   for (const rawLine of text.split(/\r?\n/)) {
-    const clean = rawLine.replace(/\x1b\[[0-9;]*m/g, "").trim();
+    const clean = stripTerminalSequences(rawLine);
     if (!clean) continue;
 
     // 1. Run-time error: `erreur d'exécution (ligne 6) : ...` or `(ligne 2)`
@@ -114,14 +123,15 @@ export function parseRuntimeErrorLinks(
     }
 
     // 2. Compile error: `<file>:<line>:<col>: erreur : ...`
-    const cmpMatch = clean.match(/^(.+?):(\d+):(\d+):\s*erreur\s*:\s*(.+)$/);
+    const cmpMatch = clean.match(/((?:[A-Za-z]:)?[^\r\n:]+):(\d+):(\d+):\s*erreur\s*:\s*(.+)$/);
     if (cmpMatch) {
       const line = Number(cmpMatch[2]);
       const column = Number(cmpMatch[3]);
-      const key = `${fallbackUri}:${line}:${column}:${clean}`;
+      const normalized = `${cmpMatch[1]}:${line}:${column}: erreur : ${cmpMatch[4]}`;
+      const key = `${fallbackUri}:${line}:${column}:${normalized}`;
       if (!seen.has(key)) {
         seen.add(key);
-        links.push({ uri: fallbackUri, line, column, text: clean });
+        links.push({ uri: fallbackUri, line, column, text: normalized });
       }
     }
   }

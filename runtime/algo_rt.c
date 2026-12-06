@@ -298,6 +298,46 @@ char* algo_str_sub(const char* s, int64_t start1, int64_t count) {
     return out;
 }
 
+static const char* utf8_char_at1(const char* s, int64_t idx1, int32_t line, size_t* outByteLen) {
+    if (!s) s = "";
+    int64_t len = algo_str_len(s);
+    if (idx1 < 1 || idx1 > len) {
+        fflush(stdout);
+        fprintf(stderr, "erreur d'exécution (ligne %d) : indice %lld hors des bornes [1..%lld]\n",
+                line, (long long)idx1, (long long)len);
+        exit(2);
+    }
+    const char* p = s;
+    for (int64_t k = 1; k < idx1; ++k) {
+        ++p;
+        while (*p && (((unsigned char)*p & 0xC0) == 0x80)) ++p;
+    }
+    const char* next = p + 1;
+    while (*next && (((unsigned char)*next & 0xC0) == 0x80)) ++next;
+    if (outByteLen) *outByteLen = (size_t)(next - p);
+    return p;
+}
+
+int32_t algo_str_get(const char* s, int64_t idx1, int32_t line) {
+    const char* p = utf8_char_at1(s, idx1, line, NULL);
+    return (int32_t)(unsigned char)*p;
+}
+
+char* algo_str_set(const char* s, int64_t idx1, int32_t c, int32_t line) {
+    if (!s) s = "";
+    size_t cpLen = 0;
+    const char* target = utf8_char_at1(s, idx1, line, &cpLen);
+    size_t total = strlen(s);
+    size_t prefix = (size_t)(target - s);
+    size_t suffix = total - prefix - cpLen;
+    char* out = malloc(prefix + 1 + suffix + 1);
+    if (!out) exit(2);
+    memcpy(out, s, prefix);
+    out[prefix] = (char)c;
+    memcpy(out + prefix + 1, target + cpLen, suffix + 1);
+    return out;
+}
+
 char* algo_int_to_str(int64_t v) {
     char buf[32];
     snprintf(buf, sizeof buf, "%lld", (long long)v);

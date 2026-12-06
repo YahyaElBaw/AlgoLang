@@ -39,15 +39,16 @@ describe("AlgoLang IDE frontend", () => {
     expect(extractAlgoName("Var x : Entier")).toBe("SansNom");
   });
 
-  it("parses runtime and compile error links cleanly", () => {
+  it("parses runtime and compile error links cleanly (including ConPTY VT codes)", () => {
     const out =
       "erreur d'exécution (ligne 6) : indice 4 hors des bornes [1..3]\r\n" +
-      "d:\\Roeya\\psst.algo:2:12: erreur : « : » attendu\r\n";
+      "\x1b[H\x1b]0;D:\\Algo\\studio\\algoc.exe\x07\x1b[?25hd:\\Roeya\\psst.algo:2:12: erreur : « : » attendu\r\n";
     const links = parseRuntimeErrorLinks(out, "file:///d:/Roeya/psst.algo");
     expect(links).toHaveLength(2);
     expect(links[0].line).toBe(6);
     expect(links[1].line).toBe(2);
     expect(links[1].column).toBe(12);
+    expect(links[1].text).toBe("d:\\Roeya\\psst.algo:2:12: erreur : « : » attendu");
     expect(formatDurationSeconds(240)).toBe("0,24");
   });
 

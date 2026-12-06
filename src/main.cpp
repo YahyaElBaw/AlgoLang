@@ -243,6 +243,8 @@ static int runWithJIT(std::unique_ptr<Module> mod, std::unique_ptr<LLVMContext> 
     reg("algo_lower_str", &algo_lower_str);
     reg("algo_str_pos", &algo_str_pos);
     reg("algo_str_sub", &algo_str_sub);
+    reg("algo_str_get", &algo_str_get);
+    reg("algo_str_set", &algo_str_set);
     reg("algo_int_to_str", &algo_int_to_str);
     reg("algo_real_to_str", &algo_real_to_str);
     reg("algo_is_num", &algo_is_num);

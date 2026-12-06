@@ -252,8 +252,32 @@ private:
                 if (vr.constant) return evalExpr(*vr.constant, frame);
                 return resolveLValue(e, frame)->val;
             }
-            case ExprKind::Index:
+            case ExprKind::Index: {
+                const auto& ix = static_cast<const Index&>(e);
+                if (ix.base->type && ix.base->type->is(TypeKind::String)) {
+                    std::string s = evalExpr(*ix.base, frame).sv;
+                    long long idx1 = evalExpr(*ix.index, frame).iv;
+                    std::vector<size_t> starts;
+                    for (size_t k = 0; k < s.size();) {
+                        starts.push_back(k);
+                        ++k;
+                        while (k < s.size() && ((static_cast<unsigned char>(s[k]) & 0xC0) == 0x80)) ++k;
+                    }
+                    long long len = static_cast<long long>(starts.size());
+                    if (idx1 < 1 || idx1 > len) {
+                        throw SimError(
+                            2,
+                            "erreur d'exécution (ligne " + std::to_string(ix.loc.line) +
+                                ") : indice " + std::to_string(idx1) + " hors des bornes [1.." +
+                                std::to_string(len) + "]");
+                    }
+                    Value res;
+                    res.type = Type::get(TypeKind::Char);
+                    res.cv = s[starts[static_cast<size_t>(idx1 - 1)]];
+                    return res;
+                }
                 return resolveLValue(e, frame)->val;
+            }
             case ExprKind::IntToReal: {
                 Value iv = evalExpr(*static_cast<const IntToReal&>(e).operand, frame);
                 Value v;
@@ -682,6 +706,31 @@ private:
             case StmtKind::Assign: {
                 const auto& a = static_cast<const Assign&>(s);
                 Value rhs = evalExpr(*a.value, frame);
+                if (a.target->kind == ExprKind::Index) {
+                    const auto& ix = static_cast<const Index&>(*a.target);
+                    if (ix.base->type && ix.base->type->is(TypeKind::String)) {
+                        CellPtr strCell = resolveLValue(*ix.base, frame);
+                        long long idx1 = evalExpr(*ix.index, frame).iv;
+                        std::string& str = strCell->val.sv;
+                        std::vector<std::pair<size_t, size_t>> spans;
+                        for (size_t k = 0; k < str.size();) {
+                            size_t start = k++;
+                            while (k < str.size() && ((static_cast<unsigned char>(str[k]) & 0xC0) == 0x80)) ++k;
+                            spans.push_back({start, k - start});
+                        }
+                        long long len = static_cast<long long>(spans.size());
+                        if (idx1 < 1 || idx1 > len) {
+                            throw SimError(
+                                2,
+                                "erreur d'exécution (ligne " + std::to_string(a.loc.line) +
+                                    ") : indice " + std::to_string(idx1) + " hors des bornes [1.." +
+                                    std::to_string(len) + "]");
+                        }
+                        auto [off, cpLen] = spans[static_cast<size_t>(idx1 - 1)];
+                        str.replace(off, cpLen, 1, rhs.cv);
+                        break;
+                    }
+                }
                 CellPtr dst = resolveLValue(*a.target, frame);
                 dst->val = std::move(rhs);
                 break;
@@ -738,6 +787,32 @@ private:
             case StmtKind::Read: {
                 const auto& rd = static_cast<const Read&>(s);
                 for (const auto& target : rd.targets) {
+                    if (target->kind == ExprKind::Index) {
+                        const auto& ix = static_cast<const Index&>(*target);
+                        if (ix.base->type && ix.base->type->is(TypeKind::String)) {
+                            CellPtr strCell = resolveLValue(*ix.base, frame);
+                            long long idx1 = evalExpr(*ix.index, frame).iv;
+                            char ch = stdinReader.readChar();
+                            std::string& str = strCell->val.sv;
+                            std::vector<std::pair<size_t, size_t>> spans;
+                            for (size_t k = 0; k < str.size();) {
+                                size_t start = k++;
+                                while (k < str.size() && ((static_cast<unsigned char>(str[k]) & 0xC0) == 0x80)) ++k;
+                                spans.push_back({start, k - start});
+                            }
+                            long long len = static_cast<long long>(spans.size());
+                            if (idx1 < 1 || idx1 > len) {
+                                throw SimError(
+                                    2,
+                                    "erreur d'exécution (ligne " + std::to_string(target->loc.line) +
+                                        ") : indice " + std::to_string(idx1) + " hors des bornes [1.." +
+                                        std::to_string(len) + "]");
+                            }
+                            auto [off, cpLen] = spans[static_cast<size_t>(idx1 - 1)];
+                            str.replace(off, cpLen, 1, ch);
+                            continue;
+                        }
+                    }
                     CellPtr dst = resolveLValue(*target, frame);
                     switch (dst->val.type->kind) {
                         case TypeKind::Integer: dst->val.iv = stdinReader.readInt(); break;
