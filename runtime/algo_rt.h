@@ -23,6 +23,32 @@ char* algo_str_concat(const char* a, const char* b);
 int64_t algo_str_len(const char* s);
 int32_t algo_str_cmp(const char* a, const char* b);
 
+int64_t algo_abs_int(int64_t x);
+double algo_abs_real(double x);
+double algo_sqrt(double x);
+double algo_pow(double x, double y);
+int64_t algo_round(double x);
+int64_t algo_floor(double x);
+int64_t algo_trunc(double x);
+int64_t algo_rand_range(int64_t lo, int64_t hi);
+double algo_sin(double x);
+double algo_cos(double x);
+double algo_tan(double x);
+double algo_exp(double x);
+double algo_ln(double x);
+
+int32_t algo_chr(int64_t code);
+int32_t algo_upper_char(int32_t c);
+int32_t algo_lower_char(int32_t c);
+char* algo_upper_str(const char* s);
+char* algo_lower_str(const char* s);
+int64_t algo_str_pos(const char* sub, const char* s);
+char* algo_str_sub(const char* s, int64_t start1, int64_t count);
+char* algo_int_to_str(int64_t v);
+char* algo_real_to_str(double v);
+int32_t algo_is_num(const char* s);
+double algo_str_to_real(const char* s);
+
 void algo_error_bounds(int64_t i, int64_t lo, int64_t hi, int32_t line);
 void algo_error_div_zero(int32_t line);
 void algo_error_no_return(const char* fn, int32_t line);

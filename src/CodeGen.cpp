@@ -427,8 +427,93 @@ Value* CodeGen::genCompare(const Binary& e) {
 }
 
 Value* CodeGen::genCall(const Call& c) {
-    if (!c.callee) // built-in long(ch): number of characters
-        return b.CreateCall(runtime("algo_str_len", b.getInt64Ty(), {b.getPtrTy()}), {genExpr(*c.args[0])});
+    if (!c.callee) {
+        llvm::Type* i64 = b.getInt64Ty();
+        llvm::Type* i32 = b.getInt32Ty();
+        llvm::Type* i8 = b.getInt8Ty();
+        llvm::Type* f64 = b.getDoubleTy();
+        llvm::Type* ptr = b.getPtrTy();
+        auto arg0 = [&]() { return genExpr(*c.args[0]); };
+        switch (c.builtin) {
+            case BuiltinKind::Long:
+                return b.CreateCall(runtime("algo_str_len", i64, {ptr}), {arg0()});
+            case BuiltinKind::AbsInt:
+                return b.CreateCall(runtime("algo_abs_int", i64, {i64}), {arg0()});
+            case BuiltinKind::AbsReal:
+                return b.CreateCall(runtime("algo_abs_real", f64, {f64}), {arg0()});
+            case BuiltinKind::Sqrt:
+                return b.CreateCall(runtime("algo_sqrt", f64, {f64}), {arg0()});
+            case BuiltinKind::Pow:
+                return b.CreateCall(runtime("algo_pow", f64, {f64, f64}), {genExpr(*c.args[0]), genExpr(*c.args[1])});
+            case BuiltinKind::SqInt: {
+                Value* v = arg0();
+                return b.CreateMul(v, v);
+            }
+            case BuiltinKind::SqReal: {
+                Value* v = arg0();
+                return b.CreateFMul(v, v);
+            }
+            case BuiltinKind::Round:
+                return b.CreateCall(runtime("algo_round", i64, {f64}), {arg0()});
+            case BuiltinKind::Floor:
+                return b.CreateCall(runtime("algo_floor", i64, {f64}), {arg0()});
+            case BuiltinKind::Trunc:
+                return b.CreateCall(runtime("algo_trunc", i64, {f64}), {arg0()});
+            case BuiltinKind::Rand1:
+                return b.CreateCall(runtime("algo_rand_range", i64, {i64, i64}), {b.getInt64(0), arg0()});
+            case BuiltinKind::Rand2:
+                return b.CreateCall(runtime("algo_rand_range", i64, {i64, i64}), {genExpr(*c.args[0]), genExpr(*c.args[1])});
+            case BuiltinKind::Sin:
+                return b.CreateCall(runtime("algo_sin", f64, {f64}), {arg0()});
+            case BuiltinKind::Cos:
+                return b.CreateCall(runtime("algo_cos", f64, {f64}), {arg0()});
+            case BuiltinKind::Tan:
+                return b.CreateCall(runtime("algo_tan", f64, {f64}), {arg0()});
+            case BuiltinKind::Exp:
+                return b.CreateCall(runtime("algo_exp", f64, {f64}), {arg0()});
+            case BuiltinKind::Ln:
+                return b.CreateCall(runtime("algo_ln", f64, {f64}), {arg0()});
+            case BuiltinKind::Ord:
+                return b.CreateZExt(arg0(), i64);
+            case BuiltinKind::Chr: {
+                Value* v32 = b.CreateCall(runtime("algo_chr", i32, {i64}), {arg0()});
+                return b.CreateTrunc(v32, i8);
+            }
+            case BuiltinKind::UpperChar: {
+                Value* ext = b.CreateZExt(arg0(), i32);
+                Value* res32 = b.CreateCall(runtime("algo_upper_char", i32, {i32}), {ext});
+                return b.CreateTrunc(res32, i8);
+            }
+            case BuiltinKind::UpperStr:
+                return b.CreateCall(runtime("algo_upper_str", ptr, {ptr}), {arg0()});
+            case BuiltinKind::LowerChar: {
+                Value* ext = b.CreateZExt(arg0(), i32);
+                Value* res32 = b.CreateCall(runtime("algo_lower_char", i32, {i32}), {ext});
+                return b.CreateTrunc(res32, i8);
+            }
+            case BuiltinKind::LowerStr:
+                return b.CreateCall(runtime("algo_lower_str", ptr, {ptr}), {arg0()});
+            case BuiltinKind::Concat:
+                return b.CreateCall(runtime("algo_str_concat", ptr, {ptr, ptr}), {genExpr(*c.args[0]), genExpr(*c.args[1])});
+            case BuiltinKind::Pos:
+                return b.CreateCall(runtime("algo_str_pos", i64, {ptr, ptr}), {genExpr(*c.args[0]), genExpr(*c.args[1])});
+            case BuiltinKind::SubStr:
+                return b.CreateCall(runtime("algo_str_sub", ptr, {ptr, i64, i64}),
+                                    {genExpr(*c.args[0]), genExpr(*c.args[1]), genExpr(*c.args[2])});
+            case BuiltinKind::IntToStr:
+                return b.CreateCall(runtime("algo_int_to_str", ptr, {i64}), {arg0()});
+            case BuiltinKind::RealToStr:
+                return b.CreateCall(runtime("algo_real_to_str", ptr, {f64}), {arg0()});
+            case BuiltinKind::IsNum: {
+                Value* res32 = b.CreateCall(runtime("algo_is_num", i32, {ptr}), {arg0()});
+                return b.CreateICmpNE(res32, b.getInt32(0));
+            }
+            case BuiltinKind::StrToReal:
+                return b.CreateCall(runtime("algo_str_to_real", f64, {ptr}), {arg0()});
+            case BuiltinKind::None:
+                return b.getInt64(0);
+        }
+    }
     std::vector<Value*> args;
     for (size_t k = 0; k < c.args.size(); ++k) {
         const VarDecl& p = *c.callee->params[k];

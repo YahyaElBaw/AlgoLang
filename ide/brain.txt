@@ -69,7 +69,13 @@ Brand ........... Navy #1E3A8A, amber #F59E0B, dark #0F172A, white.
   Fonction  FinFonction   Procédure  FinProcédure   Retourner
   Lire  Ecrire
   et  ou  non  div  mod  Vrai  Faux
-  Built-in function: long(ch)
+  Built-in functions:
+    Math:       abs(x), racine(x)/sqrt(x), puiss(x,y)/pow(x,y), carré(x),
+                arrondi(x), ent(x), tronque(x), aléa([min,] max),
+                sin(x), cos(x), tan(x), exp(x), ln(x)
+    Char/ASCII: ord(c), chr(n), majus(x), minus(x)
+    Strings:    long(ch), concat(a,b), pos(sous,ch), sous_chaine(ch,deb,nb),
+                convch(x), estnum(ch), valeur(ch)
   Note: "a" is a normal variable name everywhere except right after the start
   value of a Pour loop, where it means "to".
 

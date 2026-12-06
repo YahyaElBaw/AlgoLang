@@ -2474,7 +2474,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio</code><
               <div class="callout callout--amber" style="margin-bottom:0;">
                 <div class="callout-title">Windows SmartScreen Notice &amp; Integrity Verification</div>
                 <p style="margin:6px 0 0;font-size:0.88rem;">
-                  Because <code>AlgoLang-Studio-Setup.exe</code> is an unsigned open-source release (no paid EV/OV Authenticode certificate yet), Windows SmartScreen may show <em>&ldquo;Windows protected your PC&rdquo;</em> on first launch. To install safely: verify the file's SHA-256 matches <code id="setupSha256">92BBDDBB34FB80E847950B49E36C8E302F83869FBEB86C1EA923BA329EFA938E</code> (<code>Get-FileHash AlgoLang-Studio-Setup.exe</code>), click <strong>More info</strong> &rarr; <strong>Run anyway</strong>, or build directly from source above with <code>scripts\install.ps1 -WithStudio</code>.
+                  Because <code>AlgoLang-Studio-Setup.exe</code> is an unsigned open-source release (no paid EV/OV Authenticode certificate yet), Windows SmartScreen may show <em>&ldquo;Windows protected your PC&rdquo;</em> on first launch. To install safely: verify the file's SHA-256 matches <code id="setupSha256">5F07CB8369934E49FF2F6A4C91014656E484BBBF089488A9E48114961920DAF9</code> (<code>Get-FileHash AlgoLang-Studio-Setup.exe</code>), click <strong>More info</strong> &rarr; <strong>Run anyway</strong>, or build directly from source above with <code>scripts\install.ps1 -WithStudio</code>.
                 </p>
               </div>
             </div>
@@ -3056,6 +3056,101 @@ FinFonction</code></pre>
               </tbody>
             </table>
           </div>
+
+          <h3>Math Built-ins</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Function</th>
+                  <th>Signature</th>
+                  <th>Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>abs(x)</code></td>
+                  <td><code>Entier &rarr; Entier</code> | <code>Réel &rarr; Réel</code></td>
+                  <td>Absolute value (preserves operand type).</td>
+                </tr>
+                <tr>
+                  <td><code>racine(x)</code> / <code>sqrt(x)</code></td>
+                  <td><code>Réel &rarr; Réel</code></td>
+                  <td>Square root of <code>x</code> (traps at runtime if <code>x &lt; 0</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>puiss(x, y)</code> / <code>pow(x, y)</code></td>
+                  <td><code>(Réel, Réel) &rarr; Réel</code></td>
+                  <td>Power <code>x^y</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>carré(x)</code> / <code>carre(x)</code></td>
+                  <td><code>Entier &rarr; Entier</code> | <code>Réel &rarr; Réel</code></td>
+                  <td>Square <code>x * x</code>.</td>
+                </tr>
+                <tr>
+                  <td><code>arrondi(x)</code>, <code>ent(x)</code>, <code>tronque(x)</code></td>
+                  <td><code>Réel &rarr; Entier</code></td>
+                  <td>Nearest integer (<code>llround</code>), floor (<code>floor</code>), and truncation toward zero (<code>trunc</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>aléa(max)</code> / <code>aléa(min, max)</code></td>
+                  <td><code>(Entier[, Entier]) &rarr; Entier</code></td>
+                  <td>Random integer in <code>[0..max]</code> or inclusive <code>[min..max]</code> (traps if <code>min &gt; max</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>sin</code>, <code>cos</code>, <code>tan</code>, <code>exp</code>, <code>ln</code></td>
+                  <td><code>Réel &rarr; Réel</code></td>
+                  <td>Standard trigonometric (radians), exponential, and natural log functions (<code>ln</code> traps if <code>x &le; 0</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Characters, Strings &amp; Conversions</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Function</th>
+                  <th>Signature</th>
+                  <th>Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>ord(c)</code>, <code>chr(n)</code></td>
+                  <td><code>Caractère &harr; Entier</code></td>
+                  <td>ASCII code of <code>c</code>, and character for code <code>n</code> (traps if <code>n</code> outside <code>0..127</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>majus(x)</code>, <code>minus(x)</code></td>
+                  <td><code>Caractère|Chaîne</code></td>
+                  <td>Converts ASCII letters to uppercase or lowercase while preserving other characters.</td>
+                </tr>
+                <tr>
+                  <td><code>concat(a, b)</code></td>
+                  <td><code>(Chaîne, Chaîne) &rarr; Chaîne</code></td>
+                  <td>Concatenates two strings (equivalent to <code>a + b</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>pos(sous, ch)</code></td>
+                  <td><code>(Chaîne, Chaîne) &rarr; Entier</code></td>
+                  <td>1-based UTF-8 index of first occurrence of <code>sous</code> in <code>ch</code> (<code>0</code> if not found).</td>
+                </tr>
+                <tr>
+                  <td><code>sous_chaine(ch, deb, nb)</code></td>
+                  <td><code>(Chaîne, Entier, Entier) &rarr; Chaîne</code></td>
+                  <td>Extracts <code>nb</code> UTF-8 characters starting at 1-based position <code>deb</code> (also <code>souschaine</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>convch(x)</code>, <code>estnum(ch)</code>, <code>valeur(ch)</code></td>
+                  <td><code>Entier|Réel &harr; Chaîne</code></td>
+                  <td>Number-to-string, numeric check (supports <code>,</code> or <code>.</code>), and string-to-<code>Réel</code> conversion.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <!-- Footer -->
@@ -3575,7 +3670,7 @@ FinFonction</code></pre>
         { id: 'control-flow', cat: 'Control', title: 'Si / SinonSi / Sinon / FinSi Conditionals', desc: 'Boolean condition required; optional SinonSi and Sinon branches.' },
         { id: 'control-flow', cat: 'Control', title: 'Loops: Pour ... Pas, TantQue, Répéter ... Jusqu\'à', desc: 'Pour evaluates bounds & Pas once (step >= 0 checks i <= end, step < 0 checks i >= end); Répéter stops when true.' },
         { id: 'subprograms', cat: 'Subprograms', title: 'Fonction, Procédure, Var Pass-by-Reference & Scope', desc: 'Forward & mutual recursion, Var & array pass-by-address, strict local Var scope, Retourner rules.' },
-        { id: 'io-builtins', cat: 'Built-ins', title: 'Écrire, Lire (French Decimal Comma 3,14), & long(ch)', desc: 'Écrire prints without separator + newline; Lire parses Vrai/Faux/1/0 & rest-of-line strings; long counts UTF-8 chars.' }
+        { id: 'io-builtins', cat: 'Built-ins', title: 'I/O & Built-ins (Écrire, Lire, Math, Char & Strings)', desc: 'Écrire, Lire (3,14 comma), abs, racine/sqrt, puiss/pow, carré, arrondi, ent, tronque, aléa, sin/cos/tan/exp/ln, ord, chr, majus, minus, long, concat, pos, sous_chaine, convch, estnum, valeur.' }
       ];
 
       var searchModal = document.getElementById('searchModal');

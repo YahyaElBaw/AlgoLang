@@ -9,19 +9,26 @@ $Root = Split-Path -Parent $PSScriptRoot
 $OutDir = Join-Path $Root "docs\wasm"
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
-$empp = Get-Command em++ -ErrorAction SilentlyContinue
-if (-not $empp) {
+$emppCmd = Get-Command em++ -ErrorAction SilentlyContinue
+if (-not $emppCmd) {
     $envBat = Join-Path $EmsdkDir "emsdk_env.bat"
-    if (-not (Test-Path $envBat)) {
+    $emBin = Join-Path $EmsdkDir "upstream\emscripten"
+    $cand = @("em++.exe", "em++.bat") | ForEach-Object { Join-Path $emBin $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $cand) {
         throw "Emscripten SDK not found in $EmsdkDir and em++ is not in PATH."
     }
-    $envLines = cmd /c "`"$envBat`" > nul 2>&1 && set"
-    foreach ($line in $envLines) {
-        if ($line -match '^([^=]+)=(.*)$') {
-            [Environment]::SetEnvironmentVariable($matches[1], $matches[2], "Process")
+    if (Test-Path $envBat) {
+        $envLines = cmd /c "`"$envBat`" > nul 2>&1 && set"
+        foreach ($line in $envLines) {
+            if ($line -match '^([^=]+)=(.*)$') {
+                [Environment]::SetEnvironmentVariable($matches[1], $matches[2], "Process")
+            }
         }
     }
+    $env:PATH = "$emBin;$EmsdkDir;$env:PATH"
+    $emppCmd = Get-Command $cand
 }
+$emppExe = if ($emppCmd.Source) { $emppCmd.Source } else { $emppCmd.Path }
 
 $Sources = @(
     "src\Diag.cpp",
@@ -53,7 +60,7 @@ $ArgsList = @(
 )
 
 Write-Host "Building WebAssembly simulator -> $OutJs"
-& em++ @ArgsList
+& $emppExe @ArgsList
 if ($LASTEXITCODE -ne 0) {
     throw "em++ failed with exit code $LASTEXITCODE"
 }

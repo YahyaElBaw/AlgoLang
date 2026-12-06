@@ -2,10 +2,12 @@
  * Input/output (Lire / Écrire), strings, and run-time error reporting. */
 #include "algo_rt.h"
 #include <ctype.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -130,6 +132,222 @@ int64_t algo_str_len(const char* s) {
 
 int32_t algo_str_cmp(const char* a, const char* b) {
     return strcmp(a ? a : "", b ? b : "");
+}
+
+/* ------------------------ Fonctions prédéfinies --------------------- */
+
+int64_t algo_abs_int(int64_t x) {
+    return x < 0 ? -x : x;
+}
+
+double algo_abs_real(double x) {
+    return fabs(x);
+}
+
+double algo_sqrt(double x) {
+    if (x < 0.0) {
+        fflush(stdout);
+        fprintf(stderr, "erreur d'exécution : racine carrée d'un nombre négatif\n");
+        exit(2);
+    }
+    return sqrt(x);
+}
+
+double algo_pow(double x, double y) {
+    return pow(x, y);
+}
+
+int64_t algo_round(double x) {
+    return (int64_t)llround(x);
+}
+
+int64_t algo_floor(double x) {
+    return (int64_t)floor(x);
+}
+
+int64_t algo_trunc(double x) {
+    return (int64_t)trunc(x);
+}
+
+int64_t algo_rand_range(int64_t lo, int64_t hi) {
+    static int seeded = 0;
+    if (lo > hi) {
+        fflush(stdout);
+        fprintf(stderr, "erreur d'exécution : bornes aléa [%lld..%lld] invalides\n",
+                (long long)lo, (long long)hi);
+        exit(2);
+    }
+    if (!seeded) {
+        srand((unsigned)time(NULL));
+        seeded = 1;
+    }
+    uint64_t span = (uint64_t)(hi - lo) + 1ULL;
+    uint64_t r = ((uint64_t)(rand() & 0x7FFF) << 30) |
+                 ((uint64_t)(rand() & 0x7FFF) << 15) |
+                 (uint64_t)(rand() & 0x7FFF);
+    return lo + (int64_t)(r % span);
+}
+
+double algo_sin(double x) { return sin(x); }
+double algo_cos(double x) { return cos(x); }
+double algo_tan(double x) { return tan(x); }
+double algo_exp(double x) { return exp(x); }
+
+double algo_ln(double x) {
+    if (x <= 0.0) {
+        fflush(stdout);
+        fprintf(stderr, "erreur d'exécution : logarithme d'un nombre négatif ou nul\n");
+        exit(2);
+    }
+    return log(x);
+}
+
+int32_t algo_chr(int64_t code) {
+    if (code < 0 || code > 127) {
+        fflush(stdout);
+        fprintf(stderr, "erreur d'exécution : code ASCII %lld hors [0..127]\n", (long long)code);
+        exit(2);
+    }
+    return (int32_t)code;
+}
+
+int32_t algo_upper_char(int32_t c) {
+    return (c >= 'a' && c <= 'z') ? (c - 'a' + 'A') : c;
+}
+
+int32_t algo_lower_char(int32_t c) {
+    return (c >= 'A' && c <= 'Z') ? (c - 'A' + 'a') : c;
+}
+
+char* algo_upper_str(const char* s) {
+    if (!s) s = "";
+    size_t len = strlen(s);
+    char* out = malloc(len + 1);
+    if (!out) exit(2);
+    for (size_t i = 0; i < len; ++i) {
+        unsigned char ch = (unsigned char)s[i];
+        out[i] = (ch >= 'a' && ch <= 'z') ? (char)(ch - 'a' + 'A') : (char)ch;
+    }
+    out[len] = 0;
+    return out;
+}
+
+char* algo_lower_str(const char* s) {
+    if (!s) s = "";
+    size_t len = strlen(s);
+    char* out = malloc(len + 1);
+    if (!out) exit(2);
+    for (size_t i = 0; i < len; ++i) {
+        unsigned char ch = (unsigned char)s[i];
+        out[i] = (ch >= 'A' && ch <= 'Z') ? (char)(ch - 'A' + 'a') : (char)ch;
+    }
+    out[len] = 0;
+    return out;
+}
+
+int64_t algo_str_pos(const char* sub, const char* s) {
+    if (!sub) sub = "";
+    if (!s) s = "";
+    if (*sub == 0) return 1;
+    const char* found = strstr(s, sub);
+    if (!found) return 0;
+    int64_t idx1 = 1;
+    for (const char* p = s; p < found; ++p) {
+        if (((unsigned char)*p & 0xC0) != 0x80) ++idx1;
+    }
+    return idx1;
+}
+
+char* algo_str_sub(const char* s, int64_t start1, int64_t count) {
+    if (!s) s = "";
+    if (count <= 0) {
+        char* e = malloc(1);
+        if (!e) exit(2);
+        e[0] = 0;
+        return e;
+    }
+    if (start1 < 1) {
+        count -= (1 - start1);
+        start1 = 1;
+        if (count <= 0) {
+            char* e = malloc(1);
+            if (!e) exit(2);
+            e[0] = 0;
+            return e;
+        }
+    }
+    const char* p = s;
+    int64_t curChar = 1;
+    while (*p && curChar < start1) {
+        ++p;
+        while (*p && (((unsigned char)*p & 0xC0) == 0x80)) ++p;
+        ++curChar;
+    }
+    const char* begin = p;
+    int64_t taken = 0;
+    while (*p && taken < count) {
+        ++p;
+        while (*p && (((unsigned char)*p & 0xC0) == 0x80)) ++p;
+        ++taken;
+    }
+    size_t nbytes = (size_t)(p - begin);
+    char* out = malloc(nbytes + 1);
+    if (!out) exit(2);
+    memcpy(out, begin, nbytes);
+    out[nbytes] = 0;
+    return out;
+}
+
+char* algo_int_to_str(int64_t v) {
+    char buf[32];
+    snprintf(buf, sizeof buf, "%lld", (long long)v);
+    char* out = malloc(strlen(buf) + 1);
+    if (!out) exit(2);
+    strcpy(out, buf);
+    return out;
+}
+
+char* algo_real_to_str(double v) {
+    char buf[64];
+    snprintf(buf, sizeof buf, "%.15g", v);
+    char* out = malloc(strlen(buf) + 1);
+    if (!out) exit(2);
+    strcpy(out, buf);
+    return out;
+}
+
+static int parse_num_str(const char* s, double* outVal) {
+    if (!s) return 0;
+    while (*s && isspace((unsigned char)*s)) ++s;
+    if (*s == 0) return 0;
+    size_t len = strlen(s);
+    while (len > 0 && isspace((unsigned char)s[len - 1])) --len;
+    if (len == 0 || len >= 128) return 0;
+    char norm[128];
+    memcpy(norm, s, len);
+    norm[len] = 0;
+    for (size_t i = 0; i < len; ++i) {
+        if (norm[i] == ',') norm[i] = '.';
+    }
+    char* end = NULL;
+    double v = strtod(norm, &end);
+    if (end != norm + len) return 0;
+    if (outVal) *outVal = v;
+    return 1;
+}
+
+int32_t algo_is_num(const char* s) {
+    return parse_num_str(s, NULL) ? 1 : 0;
+}
+
+double algo_str_to_real(const char* s) {
+    double v = 0.0;
+    if (!parse_num_str(s, &v)) {
+        fflush(stdout);
+        fprintf(stderr, "erreur d'exécution : impossible de convertir « %s » en nombre\n", s ? s : "");
+        exit(2);
+    }
+    return v;
 }
 
 /* -------------------------- Erreurs d'exécution --------------------- */

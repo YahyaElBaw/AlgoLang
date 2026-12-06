@@ -103,10 +103,45 @@ struct Binary : Expr {
     Binary(Loc l, Op o, ExprPtr a, ExprPtr b)
         : Expr(ExprKind::Binary, l), op(o), lhs(std::move(a)), rhs(std::move(b)) {}
 };
+enum class BuiltinKind {
+    None,
+    Long,
+    AbsInt,
+    AbsReal,
+    Sqrt,
+    Pow,
+    SqInt,
+    SqReal,
+    Round,
+    Floor,
+    Trunc,
+    Rand1,
+    Rand2,
+    Sin,
+    Cos,
+    Tan,
+    Exp,
+    Ln,
+    Ord,
+    Chr,
+    UpperChar,
+    UpperStr,
+    LowerChar,
+    LowerStr,
+    Concat,
+    Pos,
+    SubStr,
+    IntToStr,
+    RealToStr,
+    IsNum,
+    StrToReal,
+};
+
 struct Call : Expr {
     std::string name;
     std::vector<ExprPtr> args;
     Subprogram* callee = nullptr; // set by Sema
+    BuiltinKind builtin = BuiltinKind::None; // set by Sema when built-in
     Call(Loc l, std::string n, std::vector<ExprPtr> a)
         : Expr(ExprKind::Call, l), name(std::move(n)), args(std::move(a)) {}
 };

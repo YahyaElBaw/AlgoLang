@@ -1,4 +1,5 @@
 #include "lsp/Analysis.h"
+#include "Builtins.h"
 #include "Frontend.h"
 #include "Lexer.h"
 
@@ -546,9 +547,15 @@ json completeAt(const std::string& /*uri*/,
         pushUnique(sub.normName, makeCompletionItem(sub.displayName, 3, sig)); // Function
     }
 
-    // 4. Built-in long(ch)
-    pushUnique("long",
-               makeCompletionItem("long", 3, "long(ch : Chaîne) : Entier (fonction prédéfinie)", "long($1)", true));
+    // 4. Built-in curriculum functions
+    {
+        unsigned n = 0;
+        const BuiltinDocInfo* bList = allBuiltinDocs(n);
+        for (unsigned i = 0; i < n; ++i) {
+            pushUnique(bList[i].normName,
+                       makeCompletionItem(bList[i].displayName, 3, bList[i].detail, bList[i].snippet, true));
+        }
+    }
 
     // 5. Types
     static const char* kTypes[] = {"Entier", "Réel", "Booléen", "Caractère", "Chaîne", "Tableau"};
@@ -801,10 +808,12 @@ const char* keywordDocFr(const std::string& norm) {
         {"et", "**`a et b`** — Et logique court-circuit (`Booléen`)."},
         {"ou", "**`a ou b`** — Ou logique court-circuit (`Booléen`)."},
         {"non", "**`non a`** — Négation logique (`Booléen`)."},
-        {"long", "**`long(ch : Chaîne) : Entier`** — Retourne le nombre de caractères UTF-8 de `ch`."},
     };
     for (const auto& e : kDocs) {
         if (norm == e.key) return e.doc;
+    }
+    if (const BuiltinDocInfo* bi = findBuiltinDoc(norm.c_str())) {
+        return bi->hoverMd;
     }
     return nullptr;
 }
@@ -1000,17 +1009,6 @@ json signatureHelpAt(const std::string& /*uri*/,
                 {"activeParameter", 0},
             };
         }
-        if (calleeTok.text == "long") {
-            return json{
-                {"signatures", json::array({
-                    {{"label", "long(ch : Chaîne) : Entier"},
-                     {"parameters", json::array({{{"label", "ch : Chaîne"}}})}}
-                })},
-                {"activeSignature", 0},
-                {"activeParameter", 0},
-            };
-        }
-
         ParsedOutline outline = scanOutlineFromTokens(source);
         for (const auto& sub : outline.subprograms) {
             if (sub.normName == calleeTok.text) {
@@ -1035,6 +1033,28 @@ json signatureHelpAt(const std::string& /*uri*/,
                     {"activeParameter", active},
                 };
             }
+        }
+        if (const BuiltinDocInfo* bi = findBuiltinDoc(calleeTok.text.c_str())) {
+            json paramsJson = json::array();
+            std::string csv = bi->sigParamsCsv;
+            size_t start = 0;
+            while (start <= csv.size()) {
+                size_t comma = csv.find(',', start);
+                std::string item = (comma == std::string::npos) ? csv.substr(start) : csv.substr(start, comma - start);
+                if (!item.empty()) paramsJson.push_back({{"label", item}});
+                if (comma == std::string::npos) break;
+                start = comma + 1;
+            }
+            int active = paramsJson.empty()
+                             ? 0
+                             : std::min(it->commas, static_cast<int>(paramsJson.size()) - 1);
+            return json{
+                {"signatures", json::array({
+                    {{"label", bi->sigLabel}, {"parameters", paramsJson}}
+                })},
+                {"activeSignature", 0},
+                {"activeParameter", active},
+            };
         }
     }
 

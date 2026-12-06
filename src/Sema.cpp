@@ -293,18 +293,191 @@ TypePtr Sema::checkBinary(Binary& b) {
 
 TypePtr Sema::checkCall(Call& c) {
     auto it = subprograms.find(c.name);
-    // Built-in long(ch) : Entier, unless the program defines its own "long"
-    if (it == subprograms.end() && c.name == "long") {
-        if (c.args.size() != 1) {
-            error(c.loc, "« long » attend 1 argument, " + std::to_string(c.args.size()) + " donné(s)");
+    if (it == subprograms.end()) {
+        // Resolve predefined curriculum functions (unless shadowed by user subprogram).
+        auto checkExactArity = [&](size_t expected) -> bool {
+            if (c.args.size() != expected) {
+                error(c.loc, "« " + c.name + " » attend " + std::to_string(expected) +
+                             (expected == 1 ? " argument, " : " arguments, ") +
+                             std::to_string(c.args.size()) + " donné(s)");
+                for (auto& a : c.args) checkExpr(a);
+                return false;
+            }
+            return true;
+        };
+        auto checkRealUnary = [&](BuiltinKind kind) -> TypePtr {
+            c.builtin = kind;
+            if (!checkExactArity(1)) return T(TypeKind::Real);
+            TypePtr at = checkExpr(c.args[0]);
+            if (!isError(at) && !assignable(*T(TypeKind::Real), *at))
+                error(c.args[0]->loc, "« " + c.name + " » attend un Réel ou un Entier, " + at->str() + " donné");
+            else if (!isError(at))
+                coerce(c.args[0], *T(TypeKind::Real));
+            return T(TypeKind::Real);
+        };
+        auto checkRealToIntUnary = [&](BuiltinKind kind) -> TypePtr {
+            c.builtin = kind;
+            if (!checkExactArity(1)) return T(TypeKind::Integer);
+            TypePtr at = checkExpr(c.args[0]);
+            if (!isError(at) && !assignable(*T(TypeKind::Real), *at))
+                error(c.args[0]->loc, "« " + c.name + " » attend un Réel ou un Entier, " + at->str() + " donné");
+            else if (!isError(at))
+                coerce(c.args[0], *T(TypeKind::Real));
+            return T(TypeKind::Integer);
+        };
+        auto checkStrUnary = [&](BuiltinKind kind, TypePtr ret) -> TypePtr {
+            c.builtin = kind;
+            if (!checkExactArity(1)) return ret;
+            TypePtr at = checkExpr(c.args[0]);
+            if (!isError(at) && !at->is(TypeKind::String))
+                error(c.args[0]->loc, "« " + c.name + " » attend une Chaîne, " + at->str() + " donné");
+            return ret;
+        };
+
+        const std::string& n = c.name;
+        if (n == "long") return checkStrUnary(BuiltinKind::Long, T(TypeKind::Integer));
+        if (n == "estnum") return checkStrUnary(BuiltinKind::IsNum, T(TypeKind::Boolean));
+        if (n == "valeur") return checkStrUnary(BuiltinKind::StrToReal, T(TypeKind::Real));
+
+        if (n == "racine" || n == "sqrt") return checkRealUnary(BuiltinKind::Sqrt);
+        if (n == "sin") return checkRealUnary(BuiltinKind::Sin);
+        if (n == "cos") return checkRealUnary(BuiltinKind::Cos);
+        if (n == "tan") return checkRealUnary(BuiltinKind::Tan);
+        if (n == "exp") return checkRealUnary(BuiltinKind::Exp);
+        if (n == "ln") return checkRealUnary(BuiltinKind::Ln);
+
+        if (n == "arrondi") return checkRealToIntUnary(BuiltinKind::Round);
+        if (n == "ent") return checkRealToIntUnary(BuiltinKind::Floor);
+        if (n == "tronque") return checkRealToIntUnary(BuiltinKind::Trunc);
+
+        if (n == "puiss" || n == "pow") {
+            c.builtin = BuiltinKind::Pow;
+            if (!checkExactArity(2)) return T(TypeKind::Real);
+            for (size_t k = 0; k < 2; ++k) {
+                TypePtr at = checkExpr(c.args[k]);
+                if (!isError(at) && !assignable(*T(TypeKind::Real), *at))
+                    error(c.args[k]->loc, "argument " + std::to_string(k + 1) + " de « " + c.name +
+                                          " » : Réel ou Entier attendu, " + at->str() + " donné");
+                else if (!isError(at))
+                    coerce(c.args[k], *T(TypeKind::Real));
+            }
+            return T(TypeKind::Real);
+        }
+
+        if (n == "abs" || n == "carre") {
+            bool isSq = (n == "carre");
+            if (!checkExactArity(1)) return T(TypeKind::Real);
+            TypePtr at = checkExpr(c.args[0]);
+            if (isError(at)) return T(TypeKind::Error);
+            if (at->is(TypeKind::Integer)) {
+                c.builtin = isSq ? BuiltinKind::SqInt : BuiltinKind::AbsInt;
+                return T(TypeKind::Integer);
+            }
+            if (at->is(TypeKind::Real)) {
+                c.builtin = isSq ? BuiltinKind::SqReal : BuiltinKind::AbsReal;
+                return T(TypeKind::Real);
+            }
+            error(c.args[0]->loc, "« " + c.name + " » attend un Entier ou un Réel, " + at->str() + " donné");
+            return T(TypeKind::Error);
+        }
+
+        if (n == "alea") {
+            if (c.args.size() != 1 && c.args.size() != 2) {
+                error(c.loc, "« alea » attend 1 ou 2 argument(s) Entier, " +
+                             std::to_string(c.args.size()) + " donné(s)");
+                for (auto& a : c.args) checkExpr(a);
+                return T(TypeKind::Integer);
+            }
+            c.builtin = (c.args.size() == 1) ? BuiltinKind::Rand1 : BuiltinKind::Rand2;
+            for (size_t k = 0; k < c.args.size(); ++k) {
+                TypePtr at = checkExpr(c.args[k]);
+                if (!isError(at) && !at->is(TypeKind::Integer))
+                    error(c.args[k]->loc, "argument " + std::to_string(k + 1) +
+                                          " de « alea » : Entier attendu, " + at->str() + " donné");
+            }
             return T(TypeKind::Integer);
         }
-        TypePtr at = checkExpr(c.args[0]);
-        if (!isError(at) && !at->is(TypeKind::String))
-            error(c.args[0]->loc, "« long » attend une Chaîne, " + at->str() + " donné");
-        return T(TypeKind::Integer);
-    }
-    if (it == subprograms.end()) {
+
+        if (n == "ord") {
+            c.builtin = BuiltinKind::Ord;
+            if (!checkExactArity(1)) return T(TypeKind::Integer);
+            TypePtr at = checkExpr(c.args[0]);
+            if (!isError(at) && !at->is(TypeKind::Char))
+                error(c.args[0]->loc, "« ord » attend un Caractère, " + at->str() + " donné");
+            return T(TypeKind::Integer);
+        }
+
+        if (n == "chr") {
+            c.builtin = BuiltinKind::Chr;
+            if (!checkExactArity(1)) return T(TypeKind::Char);
+            TypePtr at = checkExpr(c.args[0]);
+            if (!isError(at) && !at->is(TypeKind::Integer))
+                error(c.args[0]->loc, "« chr » attend un Entier, " + at->str() + " donné");
+            return T(TypeKind::Char);
+        }
+
+        if (n == "majus" || n == "minus") {
+            bool up = (n == "majus");
+            if (!checkExactArity(1)) return T(TypeKind::String);
+            TypePtr at = checkExpr(c.args[0]);
+            if (isError(at)) return T(TypeKind::Error);
+            if (at->is(TypeKind::Char)) {
+                c.builtin = up ? BuiltinKind::UpperChar : BuiltinKind::LowerChar;
+                return T(TypeKind::Char);
+            }
+            if (at->is(TypeKind::String)) {
+                c.builtin = up ? BuiltinKind::UpperStr : BuiltinKind::LowerStr;
+                return T(TypeKind::String);
+            }
+            error(c.args[0]->loc, "« " + c.name + " » attend un Caractère ou une Chaîne, " + at->str() + " donné");
+            return T(TypeKind::Error);
+        }
+
+        if (n == "concat" || n == "pos") {
+            bool isCat = (n == "concat");
+            c.builtin = isCat ? BuiltinKind::Concat : BuiltinKind::Pos;
+            TypePtr ret = isCat ? T(TypeKind::String) : T(TypeKind::Integer);
+            if (!checkExactArity(2)) return ret;
+            for (size_t k = 0; k < 2; ++k) {
+                TypePtr at = checkExpr(c.args[k]);
+                if (!isError(at) && !at->is(TypeKind::String))
+                    error(c.args[k]->loc, "argument " + std::to_string(k + 1) + " de « " + c.name +
+                                          " » : Chaîne attendue, " + at->str() + " donné");
+            }
+            return ret;
+        }
+
+        if (n == "sous_chaine" || n == "souschaine") {
+            c.builtin = BuiltinKind::SubStr;
+            if (!checkExactArity(3)) return T(TypeKind::String);
+            TypePtr t0 = checkExpr(c.args[0]);
+            if (!isError(t0) && !t0->is(TypeKind::String))
+                error(c.args[0]->loc, "argument 1 de « " + c.name + " » : Chaîne attendue, " + t0->str() + " donné");
+            for (size_t k = 1; k < 3; ++k) {
+                TypePtr tk = checkExpr(c.args[k]);
+                if (!isError(tk) && !tk->is(TypeKind::Integer))
+                    error(c.args[k]->loc, "argument " + std::to_string(k + 1) + " de « " + c.name +
+                                          " » : Entier attendu, " + tk->str() + " donné");
+            }
+            return T(TypeKind::String);
+        }
+
+        if (n == "convch") {
+            if (!checkExactArity(1)) return T(TypeKind::String);
+            TypePtr at = checkExpr(c.args[0]);
+            if (isError(at)) return T(TypeKind::Error);
+            if (at->is(TypeKind::Integer)) {
+                c.builtin = BuiltinKind::IntToStr;
+                return T(TypeKind::String);
+            }
+            if (at->is(TypeKind::Real)) {
+                c.builtin = BuiltinKind::RealToStr;
+                return T(TypeKind::String);
+            }
+            error(c.args[0]->loc, "« convch » attend un Entier ou un Réel, " + at->str() + " donné");
+            return T(TypeKind::String);
+        }
+
         error(c.loc, "fonction ou procédure « " + c.name + " » inconnue");
         for (auto& a : c.args) checkExpr(a);
         return T(TypeKind::Error);

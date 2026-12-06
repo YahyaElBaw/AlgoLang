@@ -3,8 +3,10 @@
 #include "Frontend.h"
 
 #include <cctype>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -386,16 +388,225 @@ private:
     }
 
     Value evalCall(const Call& c, Frame& frame) {
-        if (!c.callee && c.name == "long") {
-            Value arg = evalExpr(*c.args[0], frame);
-            long long n = 0;
-            for (unsigned char ch : arg.sv) {
-                if ((ch & 0xC0) != 0x80) ++n;
+        if (!c.callee) {
+            auto makeInt = [](long long v) {
+                Value r;
+                r.type = Type::get(TypeKind::Integer);
+                r.iv = v;
+                return r;
+            };
+            auto makeReal = [](double v) {
+                Value r;
+                r.type = Type::get(TypeKind::Real);
+                r.rv = v;
+                return r;
+            };
+            auto makeBool = [](bool v) {
+                Value r;
+                r.type = Type::get(TypeKind::Boolean);
+                r.bv = v;
+                return r;
+            };
+            auto makeChar = [](char v) {
+                Value r;
+                r.type = Type::get(TypeKind::Char);
+                r.cv = v;
+                return r;
+            };
+            auto makeStr = [](std::string v) {
+                Value r;
+                r.type = Type::get(TypeKind::String);
+                r.sv = std::move(v);
+                return r;
+            };
+            auto parseNumStr = [](const std::string& raw, double& outVal) -> bool {
+                size_t a = 0;
+                while (a < raw.size() && std::isspace(static_cast<unsigned char>(raw[a]))) ++a;
+                size_t b = raw.size();
+                while (b > a && std::isspace(static_cast<unsigned char>(raw[b - 1]))) --b;
+                if (a >= b) return false;
+                std::string norm = raw.substr(a, b - a);
+                for (char& ch : norm) if (ch == ',') ch = '.';
+                char* end = nullptr;
+                double v = std::strtod(norm.c_str(), &end);
+                if (end != norm.c_str() + norm.size()) return false;
+                outVal = v;
+                return true;
+            };
+
+            switch (c.builtin) {
+                case BuiltinKind::Long: {
+                    Value arg = evalExpr(*c.args[0], frame);
+                    long long n = 0;
+                    for (unsigned char ch : arg.sv) {
+                        if ((ch & 0xC0) != 0x80) ++n;
+                    }
+                    return makeInt(n);
+                }
+                case BuiltinKind::AbsInt: {
+                    long long v = evalExpr(*c.args[0], frame).iv;
+                    return makeInt(v < 0 ? -v : v);
+                }
+                case BuiltinKind::AbsReal:
+                    return makeReal(std::fabs(evalExpr(*c.args[0], frame).rv));
+                case BuiltinKind::Sqrt: {
+                    double x = evalExpr(*c.args[0], frame).rv;
+                    if (x < 0.0) {
+                        throw SimError(2, "erreur d'exécution : racine carrée d'un nombre négatif\n");
+                    }
+                    return makeReal(std::sqrt(x));
+                }
+                case BuiltinKind::Pow: {
+                    double x = evalExpr(*c.args[0], frame).rv;
+                    double y = evalExpr(*c.args[1], frame).rv;
+                    return makeReal(std::pow(x, y));
+                }
+                case BuiltinKind::SqInt: {
+                    long long v = evalExpr(*c.args[0], frame).iv;
+                    return makeInt(v * v);
+                }
+                case BuiltinKind::SqReal: {
+                    double v = evalExpr(*c.args[0], frame).rv;
+                    return makeReal(v * v);
+                }
+                case BuiltinKind::Round:
+                    return makeInt(static_cast<long long>(std::llround(evalExpr(*c.args[0], frame).rv)));
+                case BuiltinKind::Floor:
+                    return makeInt(static_cast<long long>(std::floor(evalExpr(*c.args[0], frame).rv)));
+                case BuiltinKind::Trunc:
+                    return makeInt(static_cast<long long>(std::trunc(evalExpr(*c.args[0], frame).rv)));
+                case BuiltinKind::Rand1:
+                case BuiltinKind::Rand2: {
+                    long long lo = (c.builtin == BuiltinKind::Rand1) ? 0 : evalExpr(*c.args[0], frame).iv;
+                    long long hi = (c.builtin == BuiltinKind::Rand1) ? evalExpr(*c.args[0], frame).iv : evalExpr(*c.args[1], frame).iv;
+                    if (lo > hi) {
+                        throw SimError(2, "erreur d'exécution : bornes aléa [" +
+                                          std::to_string(lo) + ".." + std::to_string(hi) + "] invalides\n");
+                    }
+                    static bool seeded = false;
+                    if (!seeded) {
+                        std::srand(static_cast<unsigned>(std::time(nullptr)));
+                        seeded = true;
+                    }
+                    unsigned long long span = static_cast<unsigned long long>(hi - lo) + 1ULL;
+                    unsigned long long r = (static_cast<unsigned long long>(std::rand() & 0x7FFF) << 30) |
+                                           (static_cast<unsigned long long>(std::rand() & 0x7FFF) << 15) |
+                                           static_cast<unsigned long long>(std::rand() & 0x7FFF);
+                    return makeInt(lo + static_cast<long long>(r % span));
+                }
+                case BuiltinKind::Sin:
+                    return makeReal(std::sin(evalExpr(*c.args[0], frame).rv));
+                case BuiltinKind::Cos:
+                    return makeReal(std::cos(evalExpr(*c.args[0], frame).rv));
+                case BuiltinKind::Tan:
+                    return makeReal(std::tan(evalExpr(*c.args[0], frame).rv));
+                case BuiltinKind::Exp:
+                    return makeReal(std::exp(evalExpr(*c.args[0], frame).rv));
+                case BuiltinKind::Ln: {
+                    double x = evalExpr(*c.args[0], frame).rv;
+                    if (x <= 0.0) {
+                        throw SimError(2, "erreur d'exécution : logarithme d'un nombre négatif ou nul\n");
+                    }
+                    return makeReal(std::log(x));
+                }
+                case BuiltinKind::Ord:
+                    return makeInt(static_cast<unsigned char>(evalExpr(*c.args[0], frame).cv));
+                case BuiltinKind::Chr: {
+                    long long code = evalExpr(*c.args[0], frame).iv;
+                    if (code < 0 || code > 127) {
+                        throw SimError(2, "erreur d'exécution : code ASCII " + std::to_string(code) + " hors [0..127]\n");
+                    }
+                    return makeChar(static_cast<char>(code));
+                }
+                case BuiltinKind::UpperChar: {
+                    char ch = evalExpr(*c.args[0], frame).cv;
+                    if (ch >= 'a' && ch <= 'z') ch = static_cast<char>(ch - 'a' + 'A');
+                    return makeChar(ch);
+                }
+                case BuiltinKind::LowerChar: {
+                    char ch = evalExpr(*c.args[0], frame).cv;
+                    if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+                    return makeChar(ch);
+                }
+                case BuiltinKind::UpperStr: {
+                    std::string s = evalExpr(*c.args[0], frame).sv;
+                    for (char& ch : s) {
+                        if (ch >= 'a' && ch <= 'z') ch = static_cast<char>(ch - 'a' + 'A');
+                    }
+                    return makeStr(std::move(s));
+                }
+                case BuiltinKind::LowerStr: {
+                    std::string s = evalExpr(*c.args[0], frame).sv;
+                    for (char& ch : s) {
+                        if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+                    }
+                    return makeStr(std::move(s));
+                }
+                case BuiltinKind::Concat: {
+                    std::string a = evalExpr(*c.args[0], frame).sv;
+                    std::string b = evalExpr(*c.args[1], frame).sv;
+                    return makeStr(a + b);
+                }
+                case BuiltinKind::Pos: {
+                    std::string sub = evalExpr(*c.args[0], frame).sv;
+                    std::string s = evalExpr(*c.args[1], frame).sv;
+                    if (sub.empty()) return makeInt(1);
+                    size_t bytePos = s.find(sub);
+                    if (bytePos == std::string::npos) return makeInt(0);
+                    long long idx1 = 1;
+                    for (size_t i = 0; i < bytePos; ++i) {
+                        if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) ++idx1;
+                    }
+                    return makeInt(idx1);
+                }
+                case BuiltinKind::SubStr: {
+                    std::string s = evalExpr(*c.args[0], frame).sv;
+                    long long start1 = evalExpr(*c.args[1], frame).iv;
+                    long long count = evalExpr(*c.args[2], frame).iv;
+                    if (count <= 0) return makeStr("");
+                    if (start1 < 1) {
+                        count -= (1 - start1);
+                        start1 = 1;
+                        if (count <= 0) return makeStr("");
+                    }
+                    size_t p = 0;
+                    long long curChar = 1;
+                    while (p < s.size() && curChar < start1) {
+                        ++p;
+                        while (p < s.size() && ((static_cast<unsigned char>(s[p]) & 0xC0) == 0x80)) ++p;
+                        ++curChar;
+                    }
+                    size_t begin = p;
+                    long long taken = 0;
+                    while (p < s.size() && taken < count) {
+                        ++p;
+                        while (p < s.size() && ((static_cast<unsigned char>(s[p]) & 0xC0) == 0x80)) ++p;
+                        ++taken;
+                    }
+                    return makeStr(s.substr(begin, p - begin));
+                }
+                case BuiltinKind::IntToStr:
+                    return makeStr(std::to_string(evalExpr(*c.args[0], frame).iv));
+                case BuiltinKind::RealToStr: {
+                    char buf[64];
+                    std::snprintf(buf, sizeof(buf), "%.15g", evalExpr(*c.args[0], frame).rv);
+                    return makeStr(buf);
+                }
+                case BuiltinKind::IsNum: {
+                    double v = 0.0;
+                    return makeBool(parseNumStr(evalExpr(*c.args[0], frame).sv, v));
+                }
+                case BuiltinKind::StrToReal: {
+                    std::string s = evalExpr(*c.args[0], frame).sv;
+                    double v = 0.0;
+                    if (!parseNumStr(s, v)) {
+                        throw SimError(2, "erreur d'exécution : impossible de convertir « " + s + " » en nombre\n");
+                    }
+                    return makeReal(v);
+                }
+                case BuiltinKind::None:
+                    throw SimError(2, "erreur interne : fonction prédéfinie inconnue\n");
             }
-            Value res;
-            res.type = Type::get(TypeKind::Integer);
-            res.iv = n;
-            return res;
         }
 
         const Subprogram& sp = *c.callee;
