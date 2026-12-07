@@ -2,7 +2,7 @@
   "name": "algolang",
   "displayName": "Algo (LLVM)",
   "description": "Language support and one-click Run/Build for Algo (.algo) on LLVM",
-  "version": "1.1.19",
+  "version": "1.1.20",
   "publisher": "algolang",
   "license": "MIT",
   "icon": "icon.png",
