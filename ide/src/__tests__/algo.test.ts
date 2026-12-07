@@ -7,6 +7,7 @@ import {
 } from "../monaco/algoLanguage";
 import {
   formatDurationSeconds,
+  parentDir,
   parseRuntimeErrorLinks,
   useWorkspaceStore,
 } from "../stores/workspace";
@@ -37,6 +38,13 @@ describe("AlgoLang IDE frontend", () => {
       "Mon_Test2"
     );
     expect(extractAlgoName("Var x : Entier")).toBe("SansNom");
+  });
+
+  it("extracts parent folder cleanly when saving files", () => {
+    expect(parentDir("D:\\Roeya\\LongChaine.algo")).toBe("D:\\Roeya");
+    expect(parentDir("D:\\Test.algo")).toBe("D:\\");
+    expect(parentDir("/home/user/prog.algo")).toBe("/home/user");
+    expect(parentDir("SansNom.algo")).toBe("");
   });
 
   it("parses runtime and compile error links cleanly (including ConPTY VT codes)", () => {

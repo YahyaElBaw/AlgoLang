@@ -51,7 +51,9 @@ if (-not $SettingsObj) {
         setupCompleted = $true
     }
 } else {
-    $SettingsObj | Add-Member -NotePropertyName "defaultProjectsDir" -NotePropertyValue $ProjectsDir -Force
+    if (-not $SettingsObj.defaultProjectsDir -or $PSBoundParameters.ContainsKey('ProjectsDir')) {
+        $SettingsObj | Add-Member -NotePropertyName "defaultProjectsDir" -NotePropertyValue $ProjectsDir -Force
+    }
     $SettingsObj | Add-Member -NotePropertyName "setupCompleted" -NotePropertyValue $true -Force
 }
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)

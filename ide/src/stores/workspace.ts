@@ -90,6 +90,15 @@ function basename(path: string): string {
   return parts[parts.length - 1] || "SansNom.algo";
 }
 
+export function parentDir(path: string): string {
+  const cleaned = path.replace(/[/\\]+$/, "");
+  const sepIdx = Math.max(cleaned.lastIndexOf("\\"), cleaned.lastIndexOf("/"));
+  if (sepIdx < 0) return "";
+  if (sepIdx === 0) return "/";
+  const dir = cleaned.slice(0, sepIdx);
+  return /^[A-Za-z]:$/.test(dir) ? `${dir}\\` : dir;
+}
+
 function joinPath(dir: string, file: string): string {
   if (!dir) return file;
   const sep = dir.includes("\\") ? "\\" : "/";
@@ -399,6 +408,13 @@ export const useWorkspaceStore = defineStore("workspace", {
       }
       tab.dirty = false;
       this.statusMessage = `Enregistré : ${tab.title}`;
+      const savedDir = parentDir(targetPath);
+      if (savedDir && savedDir !== this.settings.defaultProjectsDir) {
+        await this.saveSettings({
+          defaultProjectsDir: savedDir,
+          setupCompleted: true,
+        });
+      }
       return true;
     },
 

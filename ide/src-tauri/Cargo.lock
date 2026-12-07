@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "algolang-studio"
-version = "1.1.19"
+version = "1.1.20"
 dependencies = [
  "portable-pty",
  "serde",

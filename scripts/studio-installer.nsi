@@ -1,7 +1,5 @@
 Unicode True
 !include "MUI2.nsh"
-!include "nsDialogs.nsh"
-!include "LogicLib.nsh"
 
 !ifndef VERSION
   !define VERSION "1.1.3"
@@ -28,14 +26,8 @@ SetCompressor /SOLID lzma
 !define MUI_FINISHPAGE_RUN "$INSTDIR\studio\algolang-studio.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Lancer AlgoLang Studio maintenant"
 
-Var DialogProjects
-Var ProjectsDirEdit
-Var BrowseBtn
-Var ProjectsDirPath
-
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
-Page custom ProjectsPageCreate ProjectsPageLeave
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 
@@ -43,50 +35,6 @@ Page custom ProjectsPageCreate ProjectsPageLeave
 !insertmacro MUI_UNPAGE_INSTFILES
 
 !insertmacro MUI_LANGUAGE "French"
-
-Function ProjectsPageCreate
-  StrCmp $ProjectsDirPath "" 0 +2
-    StrCpy $ProjectsDirPath "$DOCUMENTS\AlgoLang"
-
-  !insertmacro MUI_HEADER_TEXT "Dossier des projets .algo" "Choisissez le dossier par défaut pour enregistrer vos algorithmes (Enregistrer sous / F5)."
-  nsDialogs::Create 1018
-  Pop $DialogProjects
-  ${If} $DialogProjects == error
-    Abort
-  ${EndIf}
-
-  ${NSD_CreateLabel} 0 0 100% 24u "Lorsque vous exécutez (F5) un fichier non enregistré dans AlgoLang Studio, l'assistant « Enregistrer sous » s'ouvrira dans ce dossier :"
-  Pop $0
-
-  ${NSD_CreateText} 0 30u 78% 14u "$ProjectsDirPath"
-  Pop $ProjectsDirEdit
-
-  ${NSD_CreateButton} 80% 29u 20% 15u "Parcourir..."
-  Pop $BrowseBtn
-  ${NSD_OnClick} $BrowseBtn OnBrowseProjectsDir
-
-  ${NSD_CreateLabel} 0 56u 100% 34u "Remarque : la compilation native (Ctrl+B) et « algo run » utilisent LLVM 18+ (MSYS2 UCRT64). Vous pourrez modifier ce dossier à tout moment dans Paramètres."
-  Pop $0
-
-  nsDialogs::Show
-FunctionEnd
-
-Function OnBrowseProjectsDir
-  ${NSD_GetText} $ProjectsDirEdit $ProjectsDirPath
-  nsDialogs::SelectFolderDialog "Sélectionner le dossier racine de vos fichiers .algo" "$ProjectsDirPath"
-  Pop $0
-  ${If} $0 != "error"
-    StrCpy $ProjectsDirPath $0
-    ${NSD_SetText} $ProjectsDirEdit "$ProjectsDirPath"
-  ${EndIf}
-FunctionEnd
-
-Function ProjectsPageLeave
-  ${NSD_GetText} $ProjectsDirEdit $ProjectsDirPath
-  ${If} $ProjectsDirPath == ""
-    StrCpy $ProjectsDirPath "$DOCUMENTS\AlgoLang"
-  ${EndIf}
-FunctionEnd
 
 Section "AlgoLang Studio & CLI" SecMain
   ; Close running Studio / compiler binaries cleanly so upgrades overwrite all files
@@ -113,19 +61,6 @@ Section "AlgoLang Studio & CLI" SecMain
 
   SetOutPath "$INSTDIR\studio\binaries"
   File "${SRC_ROOT}\ide\src-tauri\binaries\libalgort.a"
-
-  ; Ensure default .algo projects folder exists
-  CreateDirectory "$ProjectsDirPath"
-
-  ; Write AlgoLang Studio settings.json so Save-As (F5) defaults to $ProjectsDirPath
-  CreateDirectory "$APPDATA\org.algolang.studio"
-  IfFileExists "$APPDATA\org.algolang.studio\settings.json" SkipSettings WriteSettings
-  WriteSettings:
-    FileOpen $1 "$APPDATA\org.algolang.studio\settings.json" w
-    ; Escape backslashes in JSON via PowerShell helper right after install or write clean forward slashes
-    FileClose $1
-    ExecWait 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$$p = [Environment]::GetFolderPath(\"ApplicationData\") + \"\\org.algolang.studio\\settings.json\"; $$obj = [PSCustomObject]@{ defaultProjectsDir = \"$ProjectsDirPath\"; theme = \"system\"; fontSize = 14; autoSave = $$false; autoReplaceArrows = $$true; optLevel = \"O2\"; setupCompleted = $$true }; [IO.File]::WriteAllText($$p, ($$obj | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($$false)))"'
-  SkipSettings:
 
   ; Add bin (and MSYS2 ucrt64\bin if present) to User PATH
   ExecWait 'powershell -NoProfile -ExecutionPolicy Bypass -Command "$$bin = \"$INSTDIR\\bin\"; $$cur = [Environment]::GetEnvironmentVariable(\"Path\", \"User\"); $$parts = @(($$cur -split \";\") | Where-Object { $$_ -and $$_.Trim() -ne \"\" }); if ($$parts -notcontains $$bin) { $$parts += $$bin }; if ((Test-Path \"C:\\msys64\\ucrt64\\bin\") -and ($$parts -notcontains \"C:\\msys64\\ucrt64\\bin\")) { $$parts += \"C:\\msys64\\ucrt64\\bin\" }; [Environment]::SetEnvironmentVariable(\"Path\", ($$parts -join \";\"), \"User\")"'

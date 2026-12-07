@@ -32,7 +32,7 @@ impl Default for StudioSettings {
             auto_save: false,
             auto_replace_arrows: true,
             opt_level: "O2".to_string(),
-            setup_completed: false,
+            setup_completed: true,
         }
     }
 }
