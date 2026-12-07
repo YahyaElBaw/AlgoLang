@@ -122,16 +122,21 @@ TypePtr Parser::parseType() {
             expect(Tok::LBracket, "après « Tableau »");
             std::vector<std::pair<long long, long long>> dims;
             do {
-                long long lo = parseBound();
-                expect(Tok::DotDot, "entre les bornes du tableau");
-                long long hi = parseBound();
-                if (hi < lo) fatal(loc, "borne supérieure plus petite que la borne inférieure");
-                dims.emplace_back(lo, hi);
+                long long first = parseBound();
+                if (match(Tok::DotDot)) {
+                    long long hi = parseBound();
+                    if (hi < first) fatal(loc, "borne supérieure plus petite que la borne inférieure");
+                    dims.emplace_back(first, hi);
+                } else {
+                    if (first < 1) fatal(loc, "taille de tableau invalide (doit être >= 1)");
+                    dims.emplace_back(0, first - 1);
+                }
             } while (match(Tok::Comma));
             expect(Tok::RBracket, "après les bornes du tableau");
             expect(Tok::KwDe, "dans « Tableau[..] de Type »");
             TypePtr t = parseType();
             // Tableau[1..3, 1..4] de X == Tableau[1..3] de Tableau[1..4] de X
+            // Tableau[N] de X == Tableau[0..N-1] de X
             for (auto it = dims.rbegin(); it != dims.rend(); ++it)
                 t = Type::array(it->first, it->second, t);
             return t;

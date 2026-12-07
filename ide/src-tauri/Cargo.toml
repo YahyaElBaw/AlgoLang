@@ -1,6 +1,6 @@
 [package]
 name = "algolang-studio"
-version = "1.1.18"
+version = "1.1.19"
 description = "AlgoLang Studio — Environnement de développement pour AlgoLang"
 authors = ["AlgoLang"]
 edition = "2021"

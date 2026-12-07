@@ -154,6 +154,11 @@ double algo_sqrt(double x) {
 }
 
 double algo_pow(double x, double y) {
+    if (x == 0.0 && y < 0.0) {
+        fflush(stdout);
+        fprintf(stderr, "erreur d'exécution : « Puissance » : division par zéro\n");
+        exit(2);
+    }
     return pow(x, y);
 }
 
@@ -167,6 +172,34 @@ int64_t algo_floor(double x) {
 
 int64_t algo_trunc(double x) {
     return (int64_t)trunc(x);
+}
+
+int64_t algo_min_int_arr(const int64_t* arr, int64_t count) {
+    int64_t best = arr[0];
+    for (int64_t i = 1; i < count; ++i)
+        if (arr[i] < best) best = arr[i];
+    return best;
+}
+
+int64_t algo_max_int_arr(const int64_t* arr, int64_t count) {
+    int64_t best = arr[0];
+    for (int64_t i = 1; i < count; ++i)
+        if (arr[i] > best) best = arr[i];
+    return best;
+}
+
+double algo_min_real_arr(const double* arr, int64_t count) {
+    double best = arr[0];
+    for (int64_t i = 1; i < count; ++i)
+        if (arr[i] < best) best = arr[i];
+    return best;
+}
+
+double algo_max_real_arr(const double* arr, int64_t count) {
+    double best = arr[0];
+    for (int64_t i = 1; i < count; ++i)
+        if (arr[i] > best) best = arr[i];
+    return best;
 }
 
 int64_t algo_rand_range(int64_t lo, int64_t hi) {
@@ -211,6 +244,14 @@ int32_t algo_chr(int64_t code) {
     return (int32_t)code;
 }
 
+int32_t algo_is_digit(int32_t c) {
+    return (c >= '0' && c <= '9') ? 1 : 0;
+}
+
+int32_t algo_is_alpha(int32_t c) {
+    return ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) ? 1 : 0;
+}
+
 int32_t algo_upper_char(int32_t c) {
     return (c >= 'a' && c <= 'z') ? (c - 'a' + 'A') : c;
 }
@@ -219,78 +260,96 @@ int32_t algo_lower_char(int32_t c) {
     return (c >= 'A' && c <= 'Z') ? (c - 'A' + 'a') : c;
 }
 
-char* algo_upper_str(const char* s) {
+static char* algo_case_str(const char* s, int to_upper) {
     if (!s) s = "";
     size_t len = strlen(s);
     char* out = malloc(len + 1);
     if (!out) exit(2);
-    for (size_t i = 0; i < len; ++i) {
-        unsigned char ch = (unsigned char)s[i];
-        out[i] = (ch >= 'a' && ch <= 'z') ? (char)(ch - 'a' + 'A') : (char)ch;
+    size_t i = 0;
+    while (i < len) {
+        unsigned char b0 = (unsigned char)s[i];
+        if (b0 < 0x80) {
+            if (to_upper && b0 >= 'a' && b0 <= 'z') out[i] = (char)(b0 - 'a' + 'A');
+            else if (!to_upper && b0 >= 'A' && b0 <= 'Z') out[i] = (char)(b0 - 'A' + 'a');
+            else out[i] = (char)b0;
+            ++i;
+        } else if (b0 == 0xC3 && i + 1 < len) {
+            unsigned char b1 = (unsigned char)s[i + 1];
+            out[i] = (char)b0;
+            if (to_upper && ((b1 >= 0xA0 && b1 <= 0xB6) || (b1 >= 0xB8 && b1 <= 0xBE))) {
+                out[i + 1] = (char)(b1 - 0x20);
+            } else if (!to_upper && ((b1 >= 0x80 && b1 <= 0x96) || (b1 >= 0x98 && b1 <= 0x9E))) {
+                out[i + 1] = (char)(b1 + 0x20);
+            } else if (to_upper && b1 == 0xBF) {
+                /* U+00FF (ÿ) -> U+0178 (Ÿ = C5 B8) */
+                out[i] = (char)0xC5;
+                out[i + 1] = (char)0xB8;
+            } else {
+                out[i + 1] = (char)b1;
+            }
+            i += 2;
+        } else if (b0 == 0xC5 && i + 1 < len) {
+            unsigned char b1 = (unsigned char)s[i + 1];
+            out[i] = (char)b0;
+            if (to_upper && b1 == 0x93) out[i + 1] = (char)0x92;      /* œ -> Œ */
+            else if (!to_upper && b1 == 0x92) out[i + 1] = (char)0x93; /* Œ -> œ */
+            else if (!to_upper && b1 == 0xB8) {
+                /* U+0178 (Ÿ) -> U+00FF (ÿ = C3 BF) */
+                out[i] = (char)0xC3;
+                out[i + 1] = (char)0xBF;
+            } else {
+                out[i + 1] = (char)b1;
+            }
+            i += 2;
+        } else {
+            out[i] = (char)b0;
+            ++i;
+        }
     }
     out[len] = 0;
     return out;
 }
 
-char* algo_lower_str(const char* s) {
-    if (!s) s = "";
-    size_t len = strlen(s);
-    char* out = malloc(len + 1);
-    if (!out) exit(2);
-    for (size_t i = 0; i < len; ++i) {
-        unsigned char ch = (unsigned char)s[i];
-        out[i] = (ch >= 'A' && ch <= 'Z') ? (char)(ch - 'A' + 'a') : (char)ch;
+char* algo_upper_str(const char* s) { return algo_case_str(s, 1); }
+char* algo_lower_str(const char* s) { return algo_case_str(s, 0); }
+
+static const char* utf8_advance(const char* p, int64_t chars) {
+    for (int64_t k = 0; *p && k < chars; ++k) {
+        ++p;
+        while (*p && (((unsigned char)*p & 0xC0) == 0x80)) ++p;
     }
-    out[len] = 0;
-    return out;
+    return p;
 }
 
 int64_t algo_str_pos(const char* sub, const char* s) {
     if (!sub) sub = "";
     if (!s) s = "";
-    if (*sub == 0) return 1;
+    if (*sub == 0) return 0;
     const char* found = strstr(s, sub);
-    if (!found) return 0;
-    int64_t idx1 = 1;
+    if (!found) return -1;
+    int64_t idx0 = 0;
     for (const char* p = s; p < found; ++p) {
-        if (((unsigned char)*p & 0xC0) != 0x80) ++idx1;
+        if (((unsigned char)*p & 0xC0) != 0x80) ++idx0;
     }
-    return idx1;
+    return idx0;
 }
 
-char* algo_str_sub(const char* s, int64_t start1, int64_t count) {
+char* algo_str_sub(const char* s, int64_t start0, int64_t count) {
     if (!s) s = "";
+    if (start0 < 0) {
+        fflush(stdout);
+        fprintf(stderr, "erreur d'exécution : « SousChaîne » : la position doit être >= 0\n");
+        exit(2);
+    }
     if (count <= 0) {
         char* e = malloc(1);
         if (!e) exit(2);
         e[0] = 0;
         return e;
     }
-    if (start1 < 1) {
-        count -= (1 - start1);
-        start1 = 1;
-        if (count <= 0) {
-            char* e = malloc(1);
-            if (!e) exit(2);
-            e[0] = 0;
-            return e;
-        }
-    }
-    const char* p = s;
-    int64_t curChar = 1;
-    while (*p && curChar < start1) {
-        ++p;
-        while (*p && (((unsigned char)*p & 0xC0) == 0x80)) ++p;
-        ++curChar;
-    }
-    const char* begin = p;
-    int64_t taken = 0;
-    while (*p && taken < count) {
-        ++p;
-        while (*p && (((unsigned char)*p & 0xC0) == 0x80)) ++p;
-        ++taken;
-    }
-    size_t nbytes = (size_t)(p - begin);
+    const char* begin = utf8_advance(s, start0);
+    const char* end = utf8_advance(begin, count);
+    size_t nbytes = (size_t)(end - begin);
     char* out = malloc(nbytes + 1);
     if (!out) exit(2);
     memcpy(out, begin, nbytes);
@@ -298,35 +357,103 @@ char* algo_str_sub(const char* s, int64_t start1, int64_t count) {
     return out;
 }
 
-static const char* utf8_char_at1(const char* s, int64_t idx1, int32_t line, size_t* outByteLen) {
+char* algo_str_erase(const char* s, int64_t start0, int64_t count) {
     if (!s) s = "";
-    int64_t len = algo_str_len(s);
-    if (idx1 < 1 || idx1 > len) {
+    if (start0 < 0) {
         fflush(stdout);
-        fprintf(stderr, "erreur d'exécution (ligne %d) : indice %lld hors des bornes [1..%lld]\n",
-                line, (long long)idx1, (long long)len);
+        fprintf(stderr, "erreur d'exécution : « Effacer » : la position doit être >= 0\n");
         exit(2);
     }
-    const char* p = s;
-    for (int64_t k = 1; k < idx1; ++k) {
-        ++p;
-        while (*p && (((unsigned char)*p & 0xC0) == 0x80)) ++p;
+    size_t total = strlen(s);
+    if (count <= 0) {
+        char* copy = malloc(total + 1);
+        if (!copy) exit(2);
+        memcpy(copy, s, total + 1);
+        return copy;
     }
-    const char* next = p + 1;
-    while (*next && (((unsigned char)*next & 0xC0) == 0x80)) ++next;
+    const char* cutStart = utf8_advance(s, start0);
+    const char* cutEnd = utf8_advance(cutStart, count);
+    size_t prefix = (size_t)(cutStart - s);
+    size_t suffix = total - (size_t)(cutEnd - s);
+    char* out = malloc(prefix + suffix + 1);
+    if (!out) exit(2);
+    memcpy(out, s, prefix);
+    memcpy(out + prefix, cutEnd, suffix + 1);
+    return out;
+}
+
+char* algo_str_insert(const char* s, const char* sub, int64_t pos0) {
+    if (!s) s = "";
+    if (!sub) sub = "";
+    int64_t len = algo_str_len(s);
+    if (pos0 < 0 || pos0 > len) {
+        fflush(stdout);
+        fprintf(stderr, "erreur d'exécution : « Insérer » : position %lld hors des bornes [0..%lld]\n",
+                (long long)pos0, (long long)len);
+        exit(2);
+    }
+    const char* at = utf8_advance(s, pos0);
+    size_t prefix = (size_t)(at - s);
+    size_t subLen = strlen(sub);
+    size_t suffix = strlen(at);
+    char* out = malloc(prefix + subLen + suffix + 1);
+    if (!out) exit(2);
+    memcpy(out, s, prefix);
+    memcpy(out + prefix, sub, subLen);
+    memcpy(out + prefix + subLen, at, suffix + 1);
+    return out;
+}
+
+static const char* utf8_char_at0(const char* s, int64_t idx0, int32_t line, const char* fnLabel, size_t* outByteLen) {
+    if (!s) s = "";
+    int64_t len = algo_str_len(s);
+    if (idx0 < 0 || idx0 >= len) {
+        fflush(stdout);
+        if (fnLabel) {
+            fprintf(stderr, "erreur d'exécution (ligne %d) : « %s » : la position %lld est hors de la chaîne [0..%lld]\n",
+                    line, fnLabel, (long long)idx0, (long long)(len - 1));
+        } else {
+            fprintf(stderr, "erreur d'exécution (ligne %d) : indice %lld hors des bornes [0..%lld]\n",
+                    line, (long long)idx0, (long long)(len - 1));
+        }
+        exit(2);
+    }
+    const char* p = utf8_advance(s, idx0);
+    const char* next = utf8_advance(p, 1);
     if (outByteLen) *outByteLen = (size_t)(next - p);
     return p;
 }
 
-int32_t algo_str_get(const char* s, int64_t idx1, int32_t line) {
-    const char* p = utf8_char_at1(s, idx1, line, NULL);
-    return (int32_t)(unsigned char)*p;
+static int32_t read_ascii_at0(const char* s, int64_t idx0, int32_t line, const char* fnLabel) {
+    size_t cpLen = 0;
+    const char* p = utf8_char_at0(s, idx0, line, fnLabel, &cpLen);
+    unsigned char b0 = (unsigned char)*p;
+    if (cpLen != 1 || b0 >= 0x80) {
+        fflush(stdout);
+        if (fnLabel) {
+            fprintf(stderr, "erreur d'exécution (ligne %d) : « %s » : le caractère %lld de la chaîne n'est pas ASCII\n",
+                    line, fnLabel, (long long)idx0);
+        } else {
+            fprintf(stderr, "erreur d'exécution (ligne %d) : le caractère %lld de la chaîne n'est pas ASCII\n",
+                    line, (long long)idx0);
+        }
+        exit(2);
+    }
+    return (int32_t)b0;
 }
 
-char* algo_str_set(const char* s, int64_t idx1, int32_t c, int32_t line) {
+int32_t algo_str_get(const char* s, int64_t idx0, int32_t line) {
+    return read_ascii_at0(s, idx0, line, NULL);
+}
+
+int32_t algo_str_car(const char* s, int64_t idx0, int32_t line) {
+    return read_ascii_at0(s, idx0, line, "Car");
+}
+
+char* algo_str_set(const char* s, int64_t idx0, int32_t c, int32_t line) {
     if (!s) s = "";
     size_t cpLen = 0;
-    const char* target = utf8_char_at1(s, idx1, line, &cpLen);
+    const char* target = utf8_char_at0(s, idx0, line, NULL, &cpLen);
     size_t total = strlen(s);
     size_t prefix = (size_t)(target - s);
     size_t suffix = total - prefix - cpLen;

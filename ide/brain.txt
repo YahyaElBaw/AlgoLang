@@ -70,12 +70,14 @@ Brand ........... Navy #1E3A8A, amber #F59E0B, dark #0F172A, white.
   Lire  Ecrire
   et  ou  non  div  mod  Vrai  Faux
   Built-in functions:
-    Math:       abs(x), racine(x)/sqrt(x), puiss(x,y)/pow(x,y), carré(x),
-                arrondi(x), ent(x), tronque(x), aléa([min,] max),
-                sin(x), cos(x), tan(x), exp(x), ln(x)
-    Char/ASCII: ord(c), chr(n), majus(x), minus(x)
-    Strings:    long(ch), concat(a,b), pos(sous,ch), sous_chaine(ch,deb,nb),
-                convch(x), estnum(ch), valeur(ch)
+    Math:       abs(x), RacineCarrée(x)/racine/sqrt, Puissance(x,n)/puiss/pow,
+                carré(x), arrondi(x), ent(x), Tronc(x)/tronque(x),
+                Min(...)/Max(...) (2+ numbers or 1D numeric array),
+                aléa([min,] max), sin(x), cos(x), tan(x), exp(x), ln(x)
+    Char/ASCII: ord(c), chr(n), EstChiffre(c), EstLettre(c), majus(x), minus(x)
+    Strings:    long(ch|t), concat(a,b), pos(sous,ch) [0..long-1 or -1],
+                sous_chaine(ch,deb,nb), Effacer(ch,p,nb), Insérer(ch,sous,p),
+                Car(ch,i) [0..long-1], convch(x), estnum(ch), valeur(ch)
   Note: "a" is a normal variable name everywhere except right after the start
   value of a Pour loop, where it means "to".
 
@@ -90,7 +92,7 @@ Brand ........... Navy #1E3A8A, amber #F59E0B, dark #0F172A, white.
          PI = 3.14159
          MSG = "Bonjour"
   Var    i, j : Entier
-         t : Tableau[1..NB] de Réel
+         t : Tableau[NB] de Réel                (= Tableau[0..NB-1]; Tableau[lo..hi] also supported)
          m : Tableau[1..3, 1..4] de Entier      (= Tableau[1..3] de Tableau[1..4])
 
   Fonction nom(a, b : Entier; Var c : Réel) : Entier
@@ -108,7 +110,7 @@ Brand ........... Navy #1E3A8A, amber #F59E0B, dark #0F172A, white.
 2.4 Statements
   x ← expression
   t[i] ← expression        m[i, j] ← ...  (same as m[i][j])
-  ch[i] / ch[i] ← 'c'      (1-based Chaîne character indexing 1..long(ch) : Caractère)
+  ch[i] / ch[i] ← 'c'      (0-based Chaîne character indexing 0..long(ch)-1 : Caractère)
   nomProcedure(arg1, arg2)
   Ecrire(expr1, expr2, ...)   prints all args with no separator, then a newline
   Lire(var1, var2, ...)

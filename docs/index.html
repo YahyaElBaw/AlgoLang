@@ -2474,7 +2474,7 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -WithStudio</code><
               <div class="callout callout--amber" style="margin-bottom:0;">
                 <div class="callout-title">Windows SmartScreen Notice &amp; Integrity Verification</div>
                 <p style="margin:6px 0 0;font-size:0.88rem;">
-                  Because <code>AlgoLang-Studio-Setup.exe</code> is an unsigned open-source release (no paid EV/OV Authenticode certificate yet), Windows SmartScreen may show <em>&ldquo;Windows protected your PC&rdquo;</em> on first launch. To install safely: verify the file's SHA-256 matches <code id="setupSha256">C686B5F13198AF153ADF73953487094AE8411D28318243B7D0E5DF0D77006303</code> (<code>Get-FileHash AlgoLang-Studio-Setup.exe</code>), click <strong>More info</strong> &rarr; <strong>Run anyway</strong>, or build directly from source above with <code>scripts\install.ps1 -WithStudio</code>.
+                  Because <code>AlgoLang-Studio-Setup.exe</code> is an unsigned open-source release (no paid EV/OV Authenticode certificate yet), Windows SmartScreen may show <em>&ldquo;Windows protected your PC&rdquo;</em> on first launch. To install safely: verify the file's SHA-256 matches <code id="setupSha256">C62559F630D532208B93C7BFC9CC01576713683018CD7F1D0EC90B7C0AFEE176</code> (<code>Get-FileHash AlgoLang-Studio-Setup.exe</code>), click <strong>More info</strong> &rarr; <strong>Run anyway</strong>, or build directly from source above with <code>scripts\install.ps1 -WithStudio</code>.
                 </p>
               </div>
             </div>
@@ -2843,7 +2843,8 @@ algo ir examples/max.algo -O0 -o max_O0.ll</code></pre>
           </p>
           <ul>
             <li><strong>Constant declarations</strong>: <code>Const N = 10</code> or <code>TITRE = "Tri"</code> support literal values (integer, negative integer, real, string, char, boolean). Prior integer constants can define array bounds.</li>
-            <li><strong>String indexing (<code>ch[i]</code>)</strong>: Strings are 1-based indexed (<code>1..long(ch)</code>) and return/modify a <code>Caractère</code> (e.g. <code>Pour i de 1 à long(ch) Faire Écrire(ch[i]) FinPour</code>), trapping on out-of-range access.</li>
+            <li><strong>Zero-based shorthand (<code>Tableau[N]</code>) &amp; bounds</strong>: Writing <code>Tableau[N] de Type</code> (or <code>Tableau[R, C] de Type</code>) declares a 0-based array with bounds <code>0..N-1</code>; explicit ranges like <code>Tableau[1..N]</code> keep their declared bounds. Use <code>long(t)</code> to get an array's element count (valid indices for 0-based arrays are <code>0..long(t)-1</code>).</li>
+            <li><strong>String indexing (<code>ch[i]</code> &amp; <code>Car(ch, i)</code>)</strong>: Strings are 0-based indexed (<code>0..long(ch)-1</code>) and return/modify an ASCII <code>Caractère</code> (e.g. <code>Pour i de 0 à long(ch)-1 Faire Écrire(ch[i]) FinPour</code>), trapping on out-of-range or non-ASCII read access.</li>
             <li><strong>Bounds checking</strong>: Every array access computes <code>offset = index - lo</code> and performs a single unsigned check <code>offset &lt; (hi - lo + 1)</code>, trapping via <code>algo_error_bounds</code> on any out-of-range index.</li>
             <li><strong>Whole-array rules</strong>: Arrays are always passed by reference to subprograms, and whole-array assignment (<code>t1 ← t2</code>) is forbidden; copy element-by-element instead.</li>
           </ul>
@@ -3050,9 +3051,9 @@ FinFonction</code></pre>
                   </td>
                 </tr>
                 <tr>
-                  <td><code>long(ch)</code></td>
-                  <td>Returns <code>Entier</code> count of UTF-8 characters (not raw bytes) in <code>ch</code>.</td>
-                  <td><code>long("élève")</code> returns <code>5</code> (skips UTF-8 continuation bytes <code>(b &amp; 0xC0) != 0x80</code>). Can be shadowed if you define your own <code>Fonction long</code>.</td>
+                  <td><code>long(x)</code></td>
+                  <td>Returns <code>Entier</code> count of UTF-8 characters for <code>Chaîne</code>, or element count for <code>Tableau</code>.</td>
+                  <td><code>long("élève")</code> returns <code>5</code>; <code>long(t)</code> returns array length (<code>hi - lo + 1</code>). Can be shadowed by your own <code>Fonction long</code>.</td>
                 </tr>
               </tbody>
             </table>
@@ -3075,14 +3076,14 @@ FinFonction</code></pre>
                   <td>Absolute value (preserves operand type).</td>
                 </tr>
                 <tr>
-                  <td><code>racine(x)</code> / <code>sqrt(x)</code></td>
+                  <td><code>RacineCarrée(x)</code> / <code>racine(x)</code> / <code>sqrt(x)</code></td>
                   <td><code>Réel &rarr; Réel</code></td>
                   <td>Square root of <code>x</code> (traps at runtime if <code>x &lt; 0</code>).</td>
                 </tr>
                 <tr>
-                  <td><code>puiss(x, y)</code> / <code>pow(x, y)</code></td>
+                  <td><code>Puissance(x, n)</code> / <code>puiss(x, n)</code> / <code>pow(x, n)</code></td>
                   <td><code>(Réel, Réel) &rarr; Réel</code></td>
-                  <td>Power <code>x^y</code>.</td>
+                  <td>Power <code>x^n</code> (traps with division by zero when <code>x = 0</code> and <code>n &lt; 0</code>).</td>
                 </tr>
                 <tr>
                   <td><code>carré(x)</code> / <code>carre(x)</code></td>
@@ -3090,9 +3091,14 @@ FinFonction</code></pre>
                   <td>Square <code>x * x</code>.</td>
                 </tr>
                 <tr>
-                  <td><code>arrondi(x)</code>, <code>ent(x)</code>, <code>tronque(x)</code></td>
+                  <td><code>arrondi(x)</code>, <code>ent(x)</code>, <code>Tronc(x)</code> / <code>tronque(x)</code></td>
                   <td><code>Réel &rarr; Entier</code></td>
                   <td>Nearest integer (<code>llround</code>), floor (<code>floor</code>), and truncation toward zero (<code>trunc</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>Min(&hellip;)</code>, <code>Max(&hellip;)</code></td>
+                  <td><code>2+ nombres</code> ou <code>Tableau[&hellip;] de Entier|Réel</code></td>
+                  <td>Smallest or largest value among 2+ numbers, a 1D numeric array, or one row of a 2D array (<code>Max(m[0])</code>).</td>
                 </tr>
                 <tr>
                   <td><code>aléa(max)</code> / <code>aléa(min, max)</code></td>
@@ -3125,9 +3131,14 @@ FinFonction</code></pre>
                   <td>ASCII code of <code>c</code>, and character for code <code>n</code> (traps if <code>n</code> outside <code>0..127</code>).</td>
                 </tr>
                 <tr>
+                  <td><code>EstChiffre(c)</code>, <code>EstLettre(c)</code></td>
+                  <td><code>Caractère &rarr; Booléen</code></td>
+                  <td>Checks whether <code>c</code> is an ASCII digit (<code>'0'..'9'</code>) or letter (<code>'a'..'z'</code>, <code>'A'..'Z'</code>).</td>
+                </tr>
+                <tr>
                   <td><code>majus(x)</code>, <code>minus(x)</code></td>
                   <td><code>Caractère|Chaîne</code></td>
-                  <td>Converts ASCII letters to uppercase or lowercase while preserving other characters.</td>
+                  <td>Converts letters to uppercase or lowercase (including French accents on <code>Chaîne</code>, e.g. <code>Majus("été") &rarr; "ÉTÉ"</code>).</td>
                 </tr>
                 <tr>
                   <td><code>concat(a, b)</code></td>
@@ -3137,12 +3148,27 @@ FinFonction</code></pre>
                 <tr>
                   <td><code>pos(sous, ch)</code></td>
                   <td><code>(Chaîne, Chaîne) &rarr; Entier</code></td>
-                  <td>1-based UTF-8 index of first occurrence of <code>sous</code> in <code>ch</code> (<code>0</code> if not found).</td>
+                  <td>0-based UTF-8 index of first occurrence of <code>sous</code> in <code>ch</code> (<code>-1</code> if not found).</td>
                 </tr>
                 <tr>
-                  <td><code>sous_chaine(ch, deb, nb)</code></td>
+                  <td><code>SousChaîne(ch, p, nb)</code> / <code>sous_chaine</code></td>
                   <td><code>(Chaîne, Entier, Entier) &rarr; Chaîne</code></td>
-                  <td>Extracts <code>nb</code> UTF-8 characters starting at 1-based position <code>deb</code> (also <code>souschaine</code>).</td>
+                  <td>Extracts up to <code>nb</code> UTF-8 characters starting at 0-based index <code>p</code> (traps if <code>p &lt; 0</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>Effacer(ch, p, nb)</code></td>
+                  <td><code>(Chaîne, Entier, Entier) &rarr; Chaîne</code></td>
+                  <td>Returns copy of <code>ch</code> without <code>nb</code> characters starting at 0-based index <code>p</code> (traps if <code>p &lt; 0</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>Insérer(ch, sous, p)</code></td>
+                  <td><code>(Chaîne, Chaîne, Entier) &rarr; Chaîne</code></td>
+                  <td>Returns copy of <code>ch</code> with <code>sous</code> inserted at 0-based index <code>p</code> (<code>0..long(ch)</code>).</td>
+                </tr>
+                <tr>
+                  <td><code>Car(ch, i)</code> / <code>ch[i]</code></td>
+                  <td><code>(Chaîne, Entier) &rarr; Caractère</code></td>
+                  <td>0-based ASCII character at index <code>i</code> (<code>0..long(ch)-1</code>); <code>ch[i] &larr; c</code> also modifies strings.</td>
                 </tr>
                 <tr>
                   <td><code>convch(x)</code>, <code>estnum(ch)</code>, <code>valeur(ch)</code></td>
@@ -3671,7 +3697,7 @@ FinFonction</code></pre>
         { id: 'control-flow', cat: 'Control', title: 'Si / SinonSi / Sinon / FinSi Conditionals', desc: 'Boolean condition required; optional SinonSi and Sinon branches.' },
         { id: 'control-flow', cat: 'Control', title: 'Loops: Pour ... Pas, TantQue, Répéter ... Jusqu\'à', desc: 'Pour evaluates bounds & Pas once (step >= 0 checks i <= end, step < 0 checks i >= end); Répéter stops when true.' },
         { id: 'subprograms', cat: 'Subprograms', title: 'Fonction, Procédure, Var Pass-by-Reference & Scope', desc: 'Forward & mutual recursion, Var & array pass-by-address, strict local Var scope, Retourner rules.' },
-        { id: 'io-builtins', cat: 'Built-ins', title: 'I/O & Built-ins (Écrire, Lire, Math, Char & Strings)', desc: 'Écrire, Lire (3,14 comma), abs, racine/sqrt, puiss/pow, carré, arrondi, ent, tronque, aléa, sin/cos/tan/exp/ln, ord, chr, majus, minus, long, concat, pos, sous_chaine, convch, estnum, valeur.' }
+        { id: 'io-builtins', cat: 'Built-ins', title: 'I/O & Built-ins (Écrire, Lire, Math, Char & Strings)', desc: 'Écrire, Lire (3,14 comma), abs, RacineCarrée/racine/sqrt, Puissance/puiss/pow, carré, arrondi, ent, Tronc/tronque, Min/Max, aléa, sin/cos/tan/exp/ln, ord, chr, EstChiffre, EstLettre, majus, minus, long, concat, pos, SousChaîne, Effacer, Insérer, Car, ch[i], convch, estnum, valeur.' }
       ];
 
       var searchModal = document.getElementById('searchModal');

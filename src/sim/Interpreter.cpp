@@ -186,6 +186,99 @@ private:
 
     using Frame = std::unordered_map<const VarDecl*, CellPtr>;
 
+    static std::vector<std::pair<size_t, size_t>> utf8Spans(const std::string& s) {
+        std::vector<std::pair<size_t, size_t>> spans;
+        for (size_t k = 0; k < s.size();) {
+            size_t start = k++;
+            while (k < s.size() && ((static_cast<unsigned char>(s[k]) & 0xC0) == 0x80)) ++k;
+            spans.push_back({start, k - start});
+        }
+        return spans;
+    }
+
+    static char readAsciiCharAt0(const std::string& s, long long idx0, int line, const char* fnLabel) {
+        auto spans = utf8Spans(s);
+        long long len = static_cast<long long>(spans.size());
+        if (idx0 < 0 || idx0 >= len) {
+            if (fnLabel) {
+                throw SimError(
+                    2,
+                    "erreur d'exécution (ligne " + std::to_string(line) +
+                        ") : « " + std::string(fnLabel) + " » : la position " + std::to_string(idx0) +
+                        " est hors de la chaîne [0.." + std::to_string(len - 1) + "]");
+            }
+            throw SimError(
+                2,
+                "erreur d'exécution (ligne " + std::to_string(line) +
+                    ") : indice " + std::to_string(idx0) + " hors des bornes [0.." +
+                    std::to_string(len - 1) + "]");
+        }
+        auto [off, cpLen] = spans[static_cast<size_t>(idx0)];
+        unsigned char b0 = static_cast<unsigned char>(s[off]);
+        if (cpLen != 1 || b0 >= 0x80) {
+            if (fnLabel) {
+                throw SimError(
+                    2,
+                    "erreur d'exécution (ligne " + std::to_string(line) +
+                        ") : « " + std::string(fnLabel) + " » : le caractère " +
+                        std::to_string(idx0) + " de la chaîne n'est pas ASCII");
+            }
+            throw SimError(
+                2,
+                "erreur d'exécution (ligne " + std::to_string(line) +
+                    ") : le caractère " + std::to_string(idx0) + " de la chaîne n'est pas ASCII");
+        }
+        return static_cast<char>(b0);
+    }
+
+    static void setStringCharAt0(std::string& str, long long idx0, char ch, int line) {
+        auto spans = utf8Spans(str);
+        long long len = static_cast<long long>(spans.size());
+        if (idx0 < 0 || idx0 >= len) {
+            throw SimError(
+                2,
+                "erreur d'exécution (ligne " + std::to_string(line) +
+                    ") : indice " + std::to_string(idx0) + " hors des bornes [0.." +
+                    std::to_string(len - 1) + "]");
+        }
+        auto [off, cpLen] = spans[static_cast<size_t>(idx0)];
+        str.replace(off, cpLen, 1, ch);
+    }
+
+    static std::string caseUtf8String(std::string s, bool toUpper) {
+        for (size_t i = 0; i < s.size();) {
+            unsigned char b0 = static_cast<unsigned char>(s[i]);
+            if (b0 < 0x80) {
+                if (toUpper && b0 >= 'a' && b0 <= 'z') s[i] = static_cast<char>(b0 - 'a' + 'A');
+                else if (!toUpper && b0 >= 'A' && b0 <= 'Z') s[i] = static_cast<char>(b0 - 'A' + 'a');
+                ++i;
+            } else if (b0 == 0xC3 && i + 1 < s.size()) {
+                unsigned char b1 = static_cast<unsigned char>(s[i + 1]);
+                if (toUpper && ((b1 >= 0xA0 && b1 <= 0xB6) || (b1 >= 0xB8 && b1 <= 0xBE))) {
+                    s[i + 1] = static_cast<char>(b1 - 0x20);
+                } else if (!toUpper && ((b1 >= 0x80 && b1 <= 0x96) || (b1 >= 0x98 && b1 <= 0x9E))) {
+                    s[i + 1] = static_cast<char>(b1 + 0x20);
+                } else if (toUpper && b1 == 0xBF) {
+                    s[i] = static_cast<char>(0xC5);
+                    s[i + 1] = static_cast<char>(0xB8);
+                }
+                i += 2;
+            } else if (b0 == 0xC5 && i + 1 < s.size()) {
+                unsigned char b1 = static_cast<unsigned char>(s[i + 1]);
+                if (toUpper && b1 == 0x93) s[i + 1] = static_cast<char>(0x92);
+                else if (!toUpper && b1 == 0x92) s[i + 1] = static_cast<char>(0x93);
+                else if (!toUpper && b1 == 0xB8) {
+                    s[i] = static_cast<char>(0xC3);
+                    s[i + 1] = static_cast<char>(0xBF);
+                }
+                i += 2;
+            } else {
+                ++i;
+            }
+        }
+        return s;
+    }
+
     CellPtr resolveLValue(const Expr& e, Frame& frame) {
         if (e.kind == ExprKind::VarRef) {
             const auto& vr = static_cast<const VarRef&>(e);
@@ -256,24 +349,10 @@ private:
                 const auto& ix = static_cast<const Index&>(e);
                 if (ix.base->type && ix.base->type->is(TypeKind::String)) {
                     std::string s = evalExpr(*ix.base, frame).sv;
-                    long long idx1 = evalExpr(*ix.index, frame).iv;
-                    std::vector<size_t> starts;
-                    for (size_t k = 0; k < s.size();) {
-                        starts.push_back(k);
-                        ++k;
-                        while (k < s.size() && ((static_cast<unsigned char>(s[k]) & 0xC0) == 0x80)) ++k;
-                    }
-                    long long len = static_cast<long long>(starts.size());
-                    if (idx1 < 1 || idx1 > len) {
-                        throw SimError(
-                            2,
-                            "erreur d'exécution (ligne " + std::to_string(ix.loc.line) +
-                                ") : indice " + std::to_string(idx1) + " hors des bornes [1.." +
-                                std::to_string(len) + "]");
-                    }
+                    long long idx0 = evalExpr(*ix.index, frame).iv;
                     Value res;
                     res.type = Type::get(TypeKind::Char);
-                    res.cv = s[starts[static_cast<size_t>(idx1 - 1)]];
+                    res.cv = readAsciiCharAt0(s, idx0, ix.loc.line, nullptr);
                     return res;
                 }
                 return resolveLValue(e, frame)->val;
@@ -461,12 +540,10 @@ private:
             switch (c.builtin) {
                 case BuiltinKind::Long: {
                     Value arg = evalExpr(*c.args[0], frame);
-                    long long n = 0;
-                    for (unsigned char ch : arg.sv) {
-                        if ((ch & 0xC0) != 0x80) ++n;
-                    }
-                    return makeInt(n);
+                    return makeInt(static_cast<long long>(utf8Spans(arg.sv).size()));
                 }
+                case BuiltinKind::ArrayLen:
+                    return makeInt(c.args[0]->type->length());
                 case BuiltinKind::AbsInt: {
                     long long v = evalExpr(*c.args[0], frame).iv;
                     return makeInt(v < 0 ? -v : v);
@@ -483,6 +560,9 @@ private:
                 case BuiltinKind::Pow: {
                     double x = evalExpr(*c.args[0], frame).rv;
                     double y = evalExpr(*c.args[1], frame).rv;
+                    if (x == 0.0 && y < 0.0) {
+                        throw SimError(2, "erreur d'exécution : « Puissance » : division par zéro\n");
+                    }
                     return makeReal(std::pow(x, y));
                 }
                 case BuiltinKind::SqInt: {
@@ -499,6 +579,46 @@ private:
                     return makeInt(static_cast<long long>(std::floor(evalExpr(*c.args[0], frame).rv)));
                 case BuiltinKind::Trunc:
                     return makeInt(static_cast<long long>(std::trunc(evalExpr(*c.args[0], frame).rv)));
+                case BuiltinKind::MinNums:
+                case BuiltinKind::MaxNums: {
+                    bool isMax = (c.builtin == BuiltinKind::MaxNums);
+                    if (c.type->is(TypeKind::Real)) {
+                        double best = evalExpr(*c.args[0], frame).rv;
+                        for (size_t k = 1; k < c.args.size(); ++k) {
+                            double rhs = evalExpr(*c.args[k], frame).rv;
+                            if (isMax ? (rhs > best) : (rhs < best)) best = rhs;
+                        }
+                        return makeReal(best);
+                    }
+                    long long best = evalExpr(*c.args[0], frame).iv;
+                    for (size_t k = 1; k < c.args.size(); ++k) {
+                        long long rhs = evalExpr(*c.args[k], frame).iv;
+                        if (isMax ? (rhs > best) : (rhs < best)) best = rhs;
+                    }
+                    return makeInt(best);
+                }
+                case BuiltinKind::MinArrayInt:
+                case BuiltinKind::MaxArrayInt: {
+                    bool isMax = (c.builtin == BuiltinKind::MaxArrayInt);
+                    CellPtr arr = resolveLValue(*c.args[0], frame);
+                    long long best = arr->val.elems[0]->val.iv;
+                    for (size_t k = 1; k < arr->val.elems.size(); ++k) {
+                        long long v = arr->val.elems[k]->val.iv;
+                        if (isMax ? (v > best) : (v < best)) best = v;
+                    }
+                    return makeInt(best);
+                }
+                case BuiltinKind::MinArrayReal:
+                case BuiltinKind::MaxArrayReal: {
+                    bool isMax = (c.builtin == BuiltinKind::MaxArrayReal);
+                    CellPtr arr = resolveLValue(*c.args[0], frame);
+                    double best = arr->val.elems[0]->val.rv;
+                    for (size_t k = 1; k < arr->val.elems.size(); ++k) {
+                        double v = arr->val.elems[k]->val.rv;
+                        if (isMax ? (v > best) : (v < best)) best = v;
+                    }
+                    return makeReal(best);
+                }
                 case BuiltinKind::Rand1:
                 case BuiltinKind::Rand2: {
                     long long lo = (c.builtin == BuiltinKind::Rand1) ? 0 : evalExpr(*c.args[0], frame).iv;
@@ -542,6 +662,14 @@ private:
                     }
                     return makeChar(static_cast<char>(code));
                 }
+                case BuiltinKind::IsDigit: {
+                    char ch = evalExpr(*c.args[0], frame).cv;
+                    return makeBool(ch >= '0' && ch <= '9');
+                }
+                case BuiltinKind::IsAlpha: {
+                    char ch = evalExpr(*c.args[0], frame).cv;
+                    return makeBool((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z'));
+                }
                 case BuiltinKind::UpperChar: {
                     char ch = evalExpr(*c.args[0], frame).cv;
                     if (ch >= 'a' && ch <= 'z') ch = static_cast<char>(ch - 'a' + 'A');
@@ -552,20 +680,10 @@ private:
                     if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
                     return makeChar(ch);
                 }
-                case BuiltinKind::UpperStr: {
-                    std::string s = evalExpr(*c.args[0], frame).sv;
-                    for (char& ch : s) {
-                        if (ch >= 'a' && ch <= 'z') ch = static_cast<char>(ch - 'a' + 'A');
-                    }
-                    return makeStr(std::move(s));
-                }
-                case BuiltinKind::LowerStr: {
-                    std::string s = evalExpr(*c.args[0], frame).sv;
-                    for (char& ch : s) {
-                        if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
-                    }
-                    return makeStr(std::move(s));
-                }
+                case BuiltinKind::UpperStr:
+                    return makeStr(caseUtf8String(evalExpr(*c.args[0], frame).sv, true));
+                case BuiltinKind::LowerStr:
+                    return makeStr(caseUtf8String(evalExpr(*c.args[0], frame).sv, false));
                 case BuiltinKind::Concat: {
                     std::string a = evalExpr(*c.args[0], frame).sv;
                     std::string b = evalExpr(*c.args[1], frame).sv;
@@ -574,40 +692,64 @@ private:
                 case BuiltinKind::Pos: {
                     std::string sub = evalExpr(*c.args[0], frame).sv;
                     std::string s = evalExpr(*c.args[1], frame).sv;
-                    if (sub.empty()) return makeInt(1);
+                    if (sub.empty()) return makeInt(0);
                     size_t bytePos = s.find(sub);
-                    if (bytePos == std::string::npos) return makeInt(0);
-                    long long idx1 = 1;
+                    if (bytePos == std::string::npos) return makeInt(-1);
+                    long long idx0 = 0;
                     for (size_t i = 0; i < bytePos; ++i) {
-                        if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) ++idx1;
+                        if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) ++idx0;
                     }
-                    return makeInt(idx1);
+                    return makeInt(idx0);
                 }
                 case BuiltinKind::SubStr: {
                     std::string s = evalExpr(*c.args[0], frame).sv;
-                    long long start1 = evalExpr(*c.args[1], frame).iv;
+                    long long start0 = evalExpr(*c.args[1], frame).iv;
                     long long count = evalExpr(*c.args[2], frame).iv;
-                    if (count <= 0) return makeStr("");
-                    if (start1 < 1) {
-                        count -= (1 - start1);
-                        start1 = 1;
-                        if (count <= 0) return makeStr("");
+                    if (start0 < 0) {
+                        throw SimError(2, "erreur d'exécution : « SousChaîne » : la position doit être >= 0\n");
                     }
-                    size_t p = 0;
-                    long long curChar = 1;
-                    while (p < s.size() && curChar < start1) {
-                        ++p;
-                        while (p < s.size() && ((static_cast<unsigned char>(s[p]) & 0xC0) == 0x80)) ++p;
-                        ++curChar;
+                    auto spans = utf8Spans(s);
+                    long long len = static_cast<long long>(spans.size());
+                    if (count <= 0 || start0 >= len) return makeStr("");
+                    long long endChar = std::min(len, start0 + count);
+                    size_t b0 = spans[static_cast<size_t>(start0)].first;
+                    size_t b1 = (endChar >= len) ? s.size() : spans[static_cast<size_t>(endChar)].first;
+                    return makeStr(s.substr(b0, b1 - b0));
+                }
+                case BuiltinKind::Erase: {
+                    std::string s = evalExpr(*c.args[0], frame).sv;
+                    long long start0 = evalExpr(*c.args[1], frame).iv;
+                    long long count = evalExpr(*c.args[2], frame).iv;
+                    if (start0 < 0) {
+                        throw SimError(2, "erreur d'exécution : « Effacer » : la position doit être >= 0\n");
                     }
-                    size_t begin = p;
-                    long long taken = 0;
-                    while (p < s.size() && taken < count) {
-                        ++p;
-                        while (p < s.size() && ((static_cast<unsigned char>(s[p]) & 0xC0) == 0x80)) ++p;
-                        ++taken;
+                    auto spans = utf8Spans(s);
+                    long long len = static_cast<long long>(spans.size());
+                    if (count <= 0 || start0 >= len) return makeStr(std::move(s));
+                    long long endChar = std::min(len, start0 + count);
+                    size_t b0 = spans[static_cast<size_t>(start0)].first;
+                    size_t b1 = (endChar >= len) ? s.size() : spans[static_cast<size_t>(endChar)].first;
+                    s.erase(b0, b1 - b0);
+                    return makeStr(std::move(s));
+                }
+                case BuiltinKind::Insert: {
+                    std::string s = evalExpr(*c.args[0], frame).sv;
+                    std::string sub = evalExpr(*c.args[1], frame).sv;
+                    long long pos0 = evalExpr(*c.args[2], frame).iv;
+                    auto spans = utf8Spans(s);
+                    long long len = static_cast<long long>(spans.size());
+                    if (pos0 < 0 || pos0 > len) {
+                        throw SimError(2, "erreur d'exécution : « Insérer » : position " + std::to_string(pos0) +
+                                          " hors des bornes [0.." + std::to_string(len) + "]\n");
                     }
-                    return makeStr(s.substr(begin, p - begin));
+                    size_t at = (pos0 == len) ? s.size() : spans[static_cast<size_t>(pos0)].first;
+                    s.insert(at, sub);
+                    return makeStr(std::move(s));
+                }
+                case BuiltinKind::StrAt: {
+                    std::string s = evalExpr(*c.args[0], frame).sv;
+                    long long idx0 = evalExpr(*c.args[1], frame).iv;
+                    return makeChar(readAsciiCharAt0(s, idx0, c.loc.line, "Car"));
                 }
                 case BuiltinKind::IntToStr:
                     return makeStr(std::to_string(evalExpr(*c.args[0], frame).iv));
@@ -710,24 +852,8 @@ private:
                     const auto& ix = static_cast<const Index&>(*a.target);
                     if (ix.base->type && ix.base->type->is(TypeKind::String)) {
                         CellPtr strCell = resolveLValue(*ix.base, frame);
-                        long long idx1 = evalExpr(*ix.index, frame).iv;
-                        std::string& str = strCell->val.sv;
-                        std::vector<std::pair<size_t, size_t>> spans;
-                        for (size_t k = 0; k < str.size();) {
-                            size_t start = k++;
-                            while (k < str.size() && ((static_cast<unsigned char>(str[k]) & 0xC0) == 0x80)) ++k;
-                            spans.push_back({start, k - start});
-                        }
-                        long long len = static_cast<long long>(spans.size());
-                        if (idx1 < 1 || idx1 > len) {
-                            throw SimError(
-                                2,
-                                "erreur d'exécution (ligne " + std::to_string(a.loc.line) +
-                                    ") : indice " + std::to_string(idx1) + " hors des bornes [1.." +
-                                    std::to_string(len) + "]");
-                        }
-                        auto [off, cpLen] = spans[static_cast<size_t>(idx1 - 1)];
-                        str.replace(off, cpLen, 1, rhs.cv);
+                        long long idx0 = evalExpr(*ix.index, frame).iv;
+                        setStringCharAt0(strCell->val.sv, idx0, rhs.cv, a.loc.line);
                         break;
                     }
                 }
@@ -791,25 +917,9 @@ private:
                         const auto& ix = static_cast<const Index&>(*target);
                         if (ix.base->type && ix.base->type->is(TypeKind::String)) {
                             CellPtr strCell = resolveLValue(*ix.base, frame);
-                            long long idx1 = evalExpr(*ix.index, frame).iv;
+                            long long idx0 = evalExpr(*ix.index, frame).iv;
                             char ch = stdinReader.readChar();
-                            std::string& str = strCell->val.sv;
-                            std::vector<std::pair<size_t, size_t>> spans;
-                            for (size_t k = 0; k < str.size();) {
-                                size_t start = k++;
-                                while (k < str.size() && ((static_cast<unsigned char>(str[k]) & 0xC0) == 0x80)) ++k;
-                                spans.push_back({start, k - start});
-                            }
-                            long long len = static_cast<long long>(spans.size());
-                            if (idx1 < 1 || idx1 > len) {
-                                throw SimError(
-                                    2,
-                                    "erreur d'exécution (ligne " + std::to_string(target->loc.line) +
-                                        ") : indice " + std::to_string(idx1) + " hors des bornes [1.." +
-                                        std::to_string(len) + "]");
-                            }
-                            auto [off, cpLen] = spans[static_cast<size_t>(idx1 - 1)];
-                            str.replace(off, cpLen, 1, ch);
+                            setStringCharAt0(strCell->val.sv, idx0, ch, target->loc.line);
                             continue;
                         }
                     }

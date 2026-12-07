@@ -27,14 +27,24 @@ inline const BuiltinDocInfo* allBuiltinDocs(unsigned& count) {
             "racine(x : Réel) : Réel", "x : Réel",
         },
         {
+            "racinecarree", "RacineCarrée", "RacineCarrée(x : Réel) : Réel (prédéfinie)", "RacineCarrée($1)",
+            "**`RacineCarrée(x : Réel) : Réel`** — Retourne la racine carrée de `x` (`x ≥ 0`).",
+            "RacineCarrée(x : Réel) : Réel", "x : Réel",
+        },
+        {
             "sqrt", "sqrt", "sqrt(x : Réel) : Réel (prédéfinie)", "sqrt($1)",
-            "**`sqrt(x : Réel) : Réel`** — Alias de `racine(x)` : racine carrée de `x` (`x ≥ 0`).",
+            "**`sqrt(x : Réel) : Réel`** — Alias de `RacineCarrée(x)` : racine carrée de `x` (`x ≥ 0`).",
             "sqrt(x : Réel) : Réel", "x : Réel",
         },
         {
             "puiss", "puiss", "puiss(x, y : Réel) : Réel (prédéfinie)", "puiss($1, $2)",
             "**`puiss(x : Réel, y : Réel) : Réel`** — Retourne `x` élevé à la puissance `y` ($x^y$).",
             "puiss(x : Réel, y : Réel) : Réel", "x : Réel,y : Réel",
+        },
+        {
+            "puissance", "Puissance", "Puissance(x, n : Réel) : Réel (prédéfinie)", "Puissance($1, $2)",
+            "**`Puissance(x : Réel, n : Entier | Réel) : Réel`** — Retourne `x` élevé à la puissance `n` ($x^n$).",
+            "Puissance(x : Réel, n : Entier | Réel) : Réel", "x : Réel,n : Entier | Réel",
         },
         {
             "pow", "pow", "pow(x, y : Réel) : Réel (prédéfinie)", "pow($1, $2)",
@@ -60,6 +70,21 @@ inline const BuiltinDocInfo* allBuiltinDocs(unsigned& count) {
             "tronque", "tronque", "tronque(x : Réel) : Entier (prédéfinie)", "tronque($1)",
             "**`tronque(x : Réel) : Entier`** — Supprime la partie décimale de `x` (`trunc(x)`).",
             "tronque(x : Réel) : Entier", "x : Réel",
+        },
+        {
+            "tronc", "Tronc", "Tronc(x : Réel) : Entier (prédéfinie)", "Tronc($1)",
+            "**`Tronc(x : Réel) : Entier`** — Supprime la partie décimale de `x` (`trunc(x)`).",
+            "Tronc(x : Réel) : Entier", "x : Réel",
+        },
+        {
+            "min", "Min", "Min(a, b, ...) ou Min(tableau) (prédéfinie)", "Min($1, $2)",
+            "**`Min(...)`** — Plus petite valeur parmi 2+ nombres ou dans un tableau de nombres (ou ligne 1D d'une matrice).",
+            "Min(x1, x2, ...) | Min(tableau)", "x1, x2, ... | tableau",
+        },
+        {
+            "max", "Max", "Max(a, b, ...) ou Max(tableau) (prédéfinie)", "Max($1, $2)",
+            "**`Max(...)`** — Plus grande valeur parmi 2+ nombres ou dans un tableau de nombres (ou ligne 1D d'une matrice).",
+            "Max(x1, x2, ...) | Max(tableau)", "x1, x2, ... | tableau",
         },
         {
             "alea", "aléa", "aléa(min, max : Entier) : Entier (prédéfinie)", "aléa($1, $2)",
@@ -102,19 +127,29 @@ inline const BuiltinDocInfo* allBuiltinDocs(unsigned& count) {
             "chr(n : Entier) : Caractère", "n : Entier",
         },
         {
+            "estchiffre", "EstChiffre", "EstChiffre(c : Caractère) : Booléen (prédéfinie)", "EstChiffre($1)",
+            "**`EstChiffre(c : Caractère) : Booléen`** — Retourne `Vrai` si `c` est un chiffre `'0'..'9'`.",
+            "EstChiffre(c : Caractère) : Booléen", "c : Caractère",
+        },
+        {
+            "estlettre", "EstLettre", "EstLettre(c : Caractère) : Booléen (prédéfinie)", "EstLettre($1)",
+            "**`EstLettre(c : Caractère) : Booléen`** — Retourne `Vrai` si `c` est une lettre `'a'..'z'` ou `'A'..'Z'`.",
+            "EstLettre(c : Caractère) : Booléen", "c : Caractère",
+        },
+        {
             "majus", "majus", "majus(x : Caractère|Chaîne) : Caractère|Chaîne (prédéfinie)", "majus($1)",
-            "**`majus(x : Caractère | Chaîne)`** — Convertit les lettres ASCII en majuscules.",
+            "**`majus(x : Caractère | Chaîne)`** — Convertit les lettres (accents français inclus pour `Chaîne`) en majuscules.",
             "majus(x : Caractère | Chaîne) : Caractère | Chaîne", "x : Caractère | Chaîne",
         },
         {
             "minus", "minus", "minus(x : Caractère|Chaîne) : Caractère|Chaîne (prédéfinie)", "minus($1)",
-            "**`minus(x : Caractère | Chaîne)`** — Convertit les lettres ASCII en minuscules.",
+            "**`minus(x : Caractère | Chaîne)`** — Convertit les lettres (accents français inclus pour `Chaîne`) en minuscules.",
             "minus(x : Caractère | Chaîne) : Caractère | Chaîne", "x : Caractère | Chaîne",
         },
         {
-            "long", "long", "long(ch : Chaîne) : Entier (prédéfinie)", "long($1)",
-            "**`long(ch : Chaîne) : Entier`** — Retourne le nombre de caractères UTF-8 de `ch`.",
-            "long(ch : Chaîne) : Entier", "ch : Chaîne",
+            "long", "long", "long(x : Chaîne|Tableau) : Entier (prédéfinie)", "long($1)",
+            "**`long(x : Chaîne | Tableau) : Entier`** — Retourne la longueur (nombre de caractères UTF-8 ou d'éléments).",
+            "long(x : Chaîne | Tableau) : Entier", "x : Chaîne | Tableau",
         },
         {
             "concat", "concat", "concat(a, b : Chaîne) : Chaîne (prédéfinie)", "concat($1, $2)",
@@ -123,18 +158,33 @@ inline const BuiltinDocInfo* allBuiltinDocs(unsigned& count) {
         },
         {
             "pos", "pos", "pos(sous, ch : Chaîne) : Entier (prédéfinie)", "pos($1, $2)",
-            "**`pos(sous : Chaîne, ch : Chaîne) : Entier`** — Position (indexée à 1) de `sous` dans `ch`, ou `0` si absente.",
+            "**`pos(sous : Chaîne, ch : Chaîne) : Entier`** — Indice (à partir de `0`) de `sous` dans `ch`, ou `-1` si absente.",
             "pos(sous : Chaîne, ch : Chaîne) : Entier", "sous : Chaîne,ch : Chaîne",
         },
         {
             "sous_chaine", "sous_chaine", "sous_chaine(ch : Chaîne, deb, nb : Entier) : Chaîne (prédéfinie)", "sous_chaine($1, $2, $3)",
-            "**`sous_chaine(ch : Chaîne, deb : Entier, nb : Entier) : Chaîne`** — Extrait `nb` caractères UTF-8 à partir de la position `deb` (indexée à 1).",
+            "**`sous_chaine(ch : Chaîne, deb : Entier, nb : Entier) : Chaîne`** — Extrait `nb` caractères UTF-8 à partir de la position `deb` (indexée à `0`).",
             "sous_chaine(ch : Chaîne, deb : Entier, nb : Entier) : Chaîne", "ch : Chaîne,deb : Entier,nb : Entier",
         },
         {
             "souschaine", "souschaine", "souschaine(ch : Chaîne, deb, nb : Entier) : Chaîne (prédéfinie)", "souschaine($1, $2, $3)",
-            "**`souschaine(ch : Chaîne, deb : Entier, nb : Entier) : Chaîne`** — Alias de `sous_chaine(ch, deb, nb)`.",
+            "**`souschaine(ch : Chaîne, deb : Entier, nb : Entier) : Chaîne`** — Extrait `nb` caractères UTF-8 à partir de la position `deb` (indexée à `0`).",
             "souschaine(ch : Chaîne, deb : Entier, nb : Entier) : Chaîne", "ch : Chaîne,deb : Entier,nb : Entier",
+        },
+        {
+            "effacer", "Effacer", "Effacer(ch : Chaîne, p, nb : Entier) : Chaîne (prédéfinie)", "Effacer($1, $2, $3)",
+            "**`Effacer(ch : Chaîne, p : Entier, nb : Entier) : Chaîne`** — Copie de `ch` sans les `nb` caractères à partir de la position `p` (`0..long(ch)-1`).",
+            "Effacer(ch : Chaîne, p : Entier, nb : Entier) : Chaîne", "ch : Chaîne,p : Entier,nb : Entier",
+        },
+        {
+            "inserer", "Insérer", "Insérer(ch, sous : Chaîne, p : Entier) : Chaîne (prédéfinie)", "Insérer($1, $2, $3)",
+            "**`Insérer(ch : Chaîne, sous : Chaîne, p : Entier) : Chaîne`** — Copie de `ch` avec `sous` insérée à la position `p` (`0..long(ch)`).",
+            "Insérer(ch : Chaîne, sous : Chaîne, p : Entier) : Chaîne", "ch : Chaîne,sous : Chaîne,p : Entier",
+        },
+        {
+            "car", "Car", "Car(ch : Chaîne, i : Entier) : Caractère (prédéfinie)", "Car($1, $2)",
+            "**`Car(ch : Chaîne, i : Entier) : Caractère`** — Retourne le caractère ASCII à la position `i` (`0..long(ch)-1`), équivalent en lecture à `ch[i]`.",
+            "Car(ch : Chaîne, i : Entier) : Caractère", "ch : Chaîne,i : Entier",
         },
         {
             "convch", "convch", "convch(x : Entier|Réel) : Chaîne (prédéfinie)", "convch($1)",
