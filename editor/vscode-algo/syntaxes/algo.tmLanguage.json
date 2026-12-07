@@ -85,7 +85,7 @@
     },
     "builtins": {
       "name": "support.function.algo",
-      "match": "(?i)\\b([EÉeé]crire|Lire|long)\\b"
+      "match": "(?i)\\b([EÉeé]crire|Lire|abs|racine|sqrt|puiss|pow|carr[eé]|arrondi|ent|tronque|al[eé]a|sin|cos|tan|exp|ln|ord|chr|majus|minus|long|concat|pos|sous_?chaine|convch|estnum|valeur)\\b"
     },
     "operators": {
       "name": "keyword.operator.algo",

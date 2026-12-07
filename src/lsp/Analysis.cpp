@@ -1011,7 +1011,7 @@ json signatureHelpAt(const std::string& /*uri*/,
         }
         ParsedOutline outline = scanOutlineFromTokens(source);
         for (const auto& sub : outline.subprograms) {
-            if (sub.normName == calleeTok.text) {
+            if (sub.normName == foldNorm(calleeTok.text)) {
                 std::string label = sub.displayName + formatParams(sub.params);
                 if (sub.isFunction && !sub.returnTypeStr.empty()) {
                     label += " : " + sub.returnTypeStr;
@@ -1034,7 +1034,7 @@ json signatureHelpAt(const std::string& /*uri*/,
                 };
             }
         }
-        if (const BuiltinDocInfo* bi = findBuiltinDoc(calleeTok.text.c_str())) {
+        if (const BuiltinDocInfo* bi = findBuiltinDoc(foldNorm(calleeTok.text).c_str())) {
             json paramsJson = json::array();
             std::string csv = bi->sigParamsCsv;
             size_t start = 0;
