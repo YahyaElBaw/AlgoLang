@@ -71,6 +71,15 @@ export interface CompileOutput {
   rawDetails: string;
 }
 
+export interface UpdateInfo {
+  currentVersion: string;
+  latestVersion: string;
+  updateAvailable: boolean;
+  downloadUrl: string;
+  sha256: string;
+  isMsix: boolean;
+}
+
 function pathToUri(path: string): string {
   const norm = path.replace(/\\/g, "/");
   return norm.startsWith("/") ? `file://${norm}` : `file:///${norm}`;
@@ -170,6 +179,11 @@ export const useWorkspaceStore = defineStore("workspace", {
       runtimeErrorLinks: [] as RuntimeErrorLink[],
       settingsOpen: false,
       firstRunPrompt: false,
+      appVersion: "",
+      updateInfo: null as UpdateInfo | null,
+      updateChecking: false,
+      updateInstalling: false,
+      updateStatus: "",
       consoleNonce: 0,
       consoleHasHistory: false,
       consolePendingWrites: [] as string[],
@@ -230,6 +244,9 @@ export const useWorkspaceStore = defineStore("workspace", {
       this.initSystemThemeSync();
       if (!isTauriRuntime()) return;
       try {
+        if (!this.appVersion) {
+          this.appVersion = await invoke<string>("get_app_version");
+        }
         const loaded = await invoke<StudioSettings>("get_studio_settings");
         const mode: ThemeMode =
           loaded.theme === "light" || loaded.theme === "dark" || loaded.theme === "system"
@@ -509,6 +526,55 @@ export const useWorkspaceStore = defineStore("workspace", {
         this.statusMessage = "Programme arrêté";
       } catch {
         // Ignore stop errors.
+      }
+    },
+
+    async checkForUpdates(silent = false) {
+      if (!isTauriRuntime() || this.updateChecking) return;
+      this.updateChecking = true;
+      if (!silent) this.updateStatus = "Vérification en cours…";
+      try {
+        if (!this.appVersion) {
+          this.appVersion = await invoke<string>("get_app_version");
+        }
+        const info = await invoke<UpdateInfo>("check_app_update");
+        this.updateInfo = info;
+        this.appVersion = info.currentVersion;
+        if (info.updateAvailable) {
+          this.updateStatus = info.isMsix
+            ? `Nouvelle version v${info.latestVersion} disponible via Microsoft Store.`
+            : `Mise à jour v${info.latestVersion} disponible.`;
+        } else if (!silent) {
+          this.updateStatus = `Vous utilisez déjà la dernière version (v${info.currentVersion}).`;
+        }
+      } catch (err) {
+        if (!silent) {
+          this.updateStatus = `Vérification impossible : ${String(err)}`;
+        }
+      } finally {
+        this.updateChecking = false;
+      }
+    },
+
+    async installUpdate() {
+      if (!isTauriRuntime() || this.updateInstalling || !this.updateInfo?.updateAvailable) return;
+      if (this.updateInfo.isMsix) {
+        this.updateStatus =
+          "Cette installation provient du Microsoft Store : ouvrez le Microsoft Store pour mettre à jour.";
+        return;
+      }
+      this.updateInstalling = true;
+      this.updateStatus = `Téléchargement de AlgoLang Studio v${this.updateInfo.latestVersion}…`;
+      this.statusMessage = this.updateStatus;
+      try {
+        await invoke("install_app_update", {
+          downloadUrl: this.updateInfo.downloadUrl,
+          expectedSha256: this.updateInfo.sha256,
+        });
+      } catch (err) {
+        this.updateStatus = `Échec de la mise à jour : ${String(err)}`;
+        this.statusMessage = this.updateStatus;
+        this.updateInstalling = false;
       }
     },
 

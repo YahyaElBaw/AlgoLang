@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { Folder, X } from "lucide-vue-next";
+import { Download, Folder, RefreshCw, X } from "lucide-vue-next";
 import { useWorkspaceStore } from "../stores/workspace";
 
 const workspace = useWorkspaceStore();
@@ -106,6 +106,41 @@ async function applySettings() {
           <input v-model="localAutoSave" type="checkbox" />
           <span>Enregistrer automatiquement les fichiers déjà sauvegardés</span>
         </label>
+
+        <div class="update-box">
+          <div class="update-row">
+            <span class="label">
+              Version installée :
+              <strong>{{ workspace.appVersion ? `v${workspace.appVersion}` : "—" }}</strong>
+            </span>
+            <div class="update-actions">
+              <button
+                type="button"
+                class="browse-btn"
+                :disabled="workspace.updateChecking || workspace.updateInstalling"
+                @click="workspace.checkForUpdates(false)"
+              >
+                <RefreshCw :size="13" />
+                <span>{{ workspace.updateChecking ? "Vérification…" : "Vérifier" }}</span>
+              </button>
+              <button
+                v-if="workspace.updateInfo?.updateAvailable && !workspace.updateInfo.isMsix"
+                type="button"
+                class="btn-pri"
+                :disabled="workspace.updateInstalling"
+                @click="workspace.installUpdate()"
+              >
+                <Download :size="13" style="margin-right: 4px; vertical-align: -2px;" />
+                <span>{{
+                  workspace.updateInstalling
+                    ? "Installation…"
+                    : `Mettre à jour v${workspace.updateInfo.latestVersion}`
+                }}</span>
+              </button>
+            </div>
+          </div>
+          <p v-if="workspace.updateStatus" class="update-note">{{ workspace.updateStatus }}</p>
+        </div>
       </div>
 
       <div class="modal-foot">
@@ -264,5 +299,33 @@ async function applySettings() {
 
 .btn-pri:hover {
   background: var(--navy-hover);
+}
+
+.update-box {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.update-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.update-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.update-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ink-muted);
 }
 </style>

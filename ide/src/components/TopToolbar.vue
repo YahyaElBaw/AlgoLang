@@ -11,6 +11,7 @@ import {
   Sun,
   Moon,
   Monitor,
+  Download,
 } from "lucide-vue-next";
 import { useWorkspaceStore, type StudioSettings } from "../stores/workspace";
 
@@ -115,6 +116,24 @@ function onOptChange(e: Event) {
     </div>
 
     <div class="spacer" />
+
+    <button
+      v-if="workspace.updateInfo?.updateAvailable && !workspace.updateInfo.isMsix"
+      type="button"
+      class="btn btn-update"
+      :disabled="workspace.updateInstalling"
+      :title="`Télécharger et installer AlgoLang Studio v${workspace.updateInfo.latestVersion}`"
+      @click="workspace.installUpdate()"
+    >
+      <Download :size="14" />
+      <span>
+        {{
+          workspace.updateInstalling
+            ? "Mise à jour…"
+            : `Mettre à jour v${workspace.updateInfo.latestVersion}`
+        }}
+      </span>
+    </button>
 
     <button
       type="button"
@@ -238,6 +257,18 @@ function onOptChange(e: Event) {
   color: var(--danger);
   border-color: var(--danger);
   font-weight: 600;
+}
+
+.btn-update {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-color: var(--amber);
+  font-weight: 600;
+}
+
+.btn-update:hover:not(:disabled) {
+  background: var(--amber);
+  color: #111827;
 }
 
 .opt-select {

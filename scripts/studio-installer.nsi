@@ -16,6 +16,7 @@ Unicode True
 Name "AlgoLang Studio ${VERSION}"
 OutFile "${OUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\Algo"
+InstallDirRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AlgoLangStudio" "InstallDir"
 Icon "${SRC_ROOT}\icons\algo.ico"
 UninstallIcon "${SRC_ROOT}\icons\algo.ico"
 RequestExecutionLevel user
@@ -88,6 +89,11 @@ Function ProjectsPageLeave
 FunctionEnd
 
 Section "AlgoLang Studio & CLI" SecMain
+  ; Close running Studio / compiler binaries cleanly so upgrades overwrite all files
+  nsExec::Exec 'taskkill /F /IM algolang-studio.exe /T'
+  nsExec::Exec 'taskkill /F /IM algoc.exe /T'
+  nsExec::Exec 'taskkill /F /IM algo.exe /T'
+
   SetOutPath "$INSTDIR\bin"
   File "/oname=algo.exe" "${SRC_ROOT}\ide\src-tauri\binaries\algo-x86_64-pc-windows-gnu.exe"
   File "/oname=algoc.exe" "${SRC_ROOT}\ide\src-tauri\binaries\algoc-x86_64-pc-windows-gnu.exe"
@@ -156,6 +162,7 @@ Section "AlgoLang Studio & CLI" SecMain
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AlgoLangStudio" "DisplayIcon" "$INSTDIR\share\icons\algo.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AlgoLangStudio" "Publisher" "AlgoLang"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AlgoLangStudio" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AlgoLangStudio" "InstallDir" "$INSTDIR"
 SectionEnd
 
 Section "Uninstall"

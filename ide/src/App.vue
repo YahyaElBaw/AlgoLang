@@ -59,6 +59,7 @@ onMounted(async () => {
   window.addEventListener("keydown", handleKeydown);
   await workspace.loadSettings();
   void lspClient.start();
+  void workspace.checkForUpdates(true);
 });
 
 onBeforeUnmount(() => {

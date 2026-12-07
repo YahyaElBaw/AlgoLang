@@ -1,11 +1,13 @@
 mod lsp_bridge;
 mod pty_runner;
+mod updater;
 
 use lsp_bridge::{lsp_send, lsp_start, lsp_stop, shutdown_lsp, LspState};
 use pty_runner::{
     compile_program, ensure_directory, get_studio_settings, pty_resize, pty_write, run_program,
     save_studio_settings, shutdown_pty, stop_program, PtyState,
 };
+use updater::{check_app_update, get_app_version, install_app_update};
 use tauri::{Manager, RunEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -28,6 +30,9 @@ pub fn run() {
             pty_resize,
             stop_program,
             compile_program,
+            get_app_version,
+            check_app_update,
+            install_app_update,
         ])
         .build(tauri::generate_context!())
         .expect("Erreur lors du démarrage d'AlgoLang Studio");
